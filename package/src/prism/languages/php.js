@@ -6,7 +6,7 @@ import './markup.js';
 var backslashPunctuation = {
 	'punctuation': /\\/
 };
-var comment = /\/\*[\s\S]*?\*\/|\/\/.*|#(?!\[).*/;
+var comment = /\/\*[\s\S]*?\*\/|(?:\/\/|#(?!\[))(?:[^\n?]|\?(?!>$))*/g;
 var constant = [
 	{
 		pattern: /\b(?:false|true)\b/i,
