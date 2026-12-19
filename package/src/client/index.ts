@@ -67,7 +67,7 @@ const mountEditorsUnder = <T extends {} = {}>(
 		const tempOptions: EditorOptions & T = Object.assign(
 			{
 				language: /language-(\S*)/.exec(tempClass)![1],
-				value: element.textContent!.slice(overlays.textContent!.length, -1),
+				value: element.textContent.slice(overlays.textContent.length, -1),
 				lineNumbers: tempClass.includes(" show"),
 				readOnly: tempClass.includes(" pce-read"),
 				rtl: tempClass.includes(" pce-rtl"),

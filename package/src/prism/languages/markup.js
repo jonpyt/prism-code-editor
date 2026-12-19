@@ -17,7 +17,7 @@ var addInlined = (tagName, lang) => ({
 		'included-cdata': {
 			pattern: /<!\[CDATA\[[\s\S]*?\]\]>/i,
 			inside: addLang({
-				'cdata': /^<!\[CDATA\[|\]\]>$/i
+				'cdata': /^<!\[CDATA\[|\]\]>$/gi
 			}, lang)
 		}
 	}, lang)

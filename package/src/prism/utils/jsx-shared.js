@@ -26,8 +26,7 @@ var tokenizer = (code, grammar) => {
 		}
 	};
 
-	for ( ; token = tokens[i]; i++, position += length) {
-		var length = token.length;
+	for ( ; token = tokens[i]; i++, position += token.length) {
 		var isNeverText = token.type;
 		var tag, start;
 

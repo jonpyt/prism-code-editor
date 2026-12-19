@@ -33,18 +33,11 @@ insertBefore(vel, 'comment', {
 			'punctuation': /^...|\]\]#$/g
 		}
 	},
-	'velocity-comment': [
-		{
-			pattern: /(^|[^\\])#\*[\s\S]*?\*#/g,
-			lookbehind: true,
-			alias: 'comment'
-		},
-		{
-			pattern: /(^|[^\\])##.*/g,
-			lookbehind: true,
-			alias: 'comment'
-		}
-	],
+	'velocity-comment': {
+		pattern: /(^|[^\\])#\*[\s\S]*?\*#|##.*/g,
+		lookbehind: true,
+		alias: 'comment'
+	},
 	'directive': {
 		pattern: /(^|[^\\](?:\\\\)*)#@?(?:[a-z][\w-]*|\{[a-z][\w-]*\})(?:\s*\((?:[^()]|\([^)]*\))*\))?/i,
 		lookbehind: true,

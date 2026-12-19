@@ -128,9 +128,8 @@ const HighlightBracketPairsOnHover = ({
 		"punctuation",
 		useCallback(
 			(token, stack, map) => {
-				const text = token.textContent!
-				const last = text.length - 1
-				const bracketType = testBracket(text, pairs, last)
+				const text = token.textContent
+				const bracketType = testBracket(text, pairs, text.length - 1)
 
 				if (bracketType) {
 					if (bracketType % 2) stack[sp++] = [token, bracketType + 1]
@@ -141,7 +140,7 @@ const HighlightBracketPairsOnHover = ({
 								map.set(token, el)
 								map.set(el, token)
 								if (el.nextSibling == token) {
-									el.textContent += token.textContent!
+									el.textContent += text
 									token.textContent = ""
 								}
 								sp = i
@@ -170,9 +169,9 @@ const HighlightTagPairsOnHover = (): undefined => {
 		map: WeakMap<Element, Element>,
 	) => {
 		const noVoidTags = voidlessLangs.has(getTokenLanguage(nameEl))
-		const name = nameEl.textContent!
+		const name = nameEl.textContent
 		const tagName = noVoidTags ? name : name.toLowerCase()
-		const notSelfClosing = !lastChild.textContent![1] && (noVoidTags || !voidTags.test(tagName))
+		const notSelfClosing = !lastChild.textContent[1] && (noVoidTags || !voidTags.test(tagName))
 		if (notSelfClosing) {
 			if (isClosing) {
 				for (let i = sp, entry: [Element, string]; (entry = stack[--i]); ) {
@@ -194,16 +193,16 @@ const HighlightTagPairsOnHover = (): undefined => {
 		"tag",
 		useStableRef((token, stack, map) => {
 			const children = token.children
-			const text = token.textContent!
+			const isClosingTag = token.textContent[1] == "/"
 			const lastChild = children[children.length - 1]
 			const second = children[1]
 			const hasClosingPunctuation = lastChild?.matches(".punctuation")
 
 			if (second?.matches(".tag")) {
 				if (hasClosingPunctuation) {
-					matchTag(second, text[1] == "/", lastChild, stack, map)
+					matchTag(second, isClosingTag, lastChild, stack, map)
 				} else {
-					partialTags.push([second, text[1] == "/"])
+					partialTags.push([second, isClosingTag])
 				}
 			} else if (hasClosingPunctuation && partialTags[0]) {
 				matchTag(...partialTags.pop()!, lastChild, stack, map)

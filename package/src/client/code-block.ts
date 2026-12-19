@@ -47,7 +47,7 @@ const forEachCodeBlock = <T extends {}>(
 
 		const wrapper = element.firstChild as HTMLElement
 		const lines = wrapper.children as HTMLCollectionOf<HTMLDivElement>
-		const code = wrapper.textContent!.slice(0, -1)
+		const code = wrapper.textContent.slice(0, -1)
 		const codeBlock = {
 			container: element,
 			wrapper,

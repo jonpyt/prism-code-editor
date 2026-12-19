@@ -22,7 +22,7 @@ const getOptions = (el: HTMLElement) => {
 	for (let key in attributeMap) // @ts-expect-error
 		options[attributeMap[key][1] || key] = attributeMap[key][0](el.getAttribute(key))
 
-	options.value = el.textContent!
+	options.value = el.textContent
 	el.textContent = ""
 	return options
 }

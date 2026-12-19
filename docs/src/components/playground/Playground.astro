@@ -78,7 +78,7 @@ const example = await readFile("./public/examples/xml.txt", { encoding: "utf-8" 
 	const [themeSelect, langSelect] = playground.getElementsByTagName("select")
 	const inputs = playground.getElementsByTagName("input")
 	const themeElement = playground.firstElementChild as HTMLStyleElement
-	const initialTheme = themeElement.textContent!
+	const initialTheme = themeElement.textContent
 	const initialThemeName = themeSelect.value
 
 	;(["lineNumbers", "wordWrap", "readOnly"] as const).forEach((prop, i) => {

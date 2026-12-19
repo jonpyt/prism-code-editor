@@ -43,7 +43,7 @@ export const highlightBracketPairs = (): BasicExtension => editor => {
 					)
 
 					if (els[0] != els[1] && opening[2] == closing[1]) {
-						els[0].textContent += els[1].textContent!
+						els[0].textContent += els[1].textContent
 						els[1].textContent = ""
 						els[1] = els[0]
 					}
