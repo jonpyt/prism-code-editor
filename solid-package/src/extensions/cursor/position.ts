@@ -9,7 +9,7 @@ import {
 	updateNode,
 } from "../../utils/local"
 import { template } from "solid-js/web"
-import { defaultCommands } from "../commands"
+import { editorCommands } from "../commands"
 
 /** Postion of the cursor relative to the editor's overlays. */
 export type CursorPosition = {
@@ -33,7 +33,7 @@ const cursorTemplate = /* @__PURE__ */ template(
 
 /**
  * Extension making it easier to calculate the position of the cursor and scroll it into view.
- * This is used by {@link defaultCommands} to keep the cursor in view while typing.
+ * This is used by {@link editorCommands} to keep the cursor in view while typing.
  *
  * Once called, the extension can be accessed from `editor.extensions.cursor`.
  */

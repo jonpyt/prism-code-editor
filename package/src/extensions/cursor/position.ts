@@ -8,7 +8,7 @@ import {
 	getPosition,
 	updateNode,
 } from "../../utils/local.js"
-import { defaultCommands } from "../commands/index.js"
+import { editorCommands } from "../commands/index.js"
 
 /** Postion of the cursor relative to the editor's overlays. */
 export type CursorPosition = {
@@ -34,7 +34,7 @@ const cursorTemplate = /* @__PURE__ */ createTemplate(
 
 /**
  * Extension which can be used to calculate the position of the cursor and scroll it into view.
- * This is used by the {@link defaultCommands} extension to keep the cursor in view while typing.
+ * This is used by the {@link editorCommands} extension to keep the cursor in view while typing.
  *
  * The extension can also be accessed from `editor.extensions.cursor` when added.
  */

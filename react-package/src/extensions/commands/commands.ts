@@ -10,7 +10,6 @@ import {
 } from "../../utils/index.js"
 import { getLineEnd, getLineStart } from "../../utils/local"
 import { getStyleValue } from "../../utils/other.js"
-import { useDefaultCommands } from "./deprecated.js"
 import { EditorHotkey } from "./types.js"
 
 let ignoreTab = false

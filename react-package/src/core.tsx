@@ -4,7 +4,6 @@ import type {
 	PrismEditor,
 	InputCommandCallback,
 	InputSelection,
-	KeyCommandCallback,
 	EditorEventMap,
 } from "./types"
 import { TokenStream, highlightTokens, languages, tokenizeText } from "./prism/index"
@@ -47,12 +46,6 @@ const Editor = memo(
 		const listeners: {
 			[P in keyof EditorEventMap]?: Set<EditorEventMap[P]>
 		} = {}
-
-		const keyCommandMap: Record<string, KeyCommandCallback | null> = {
-			Escape() {
-				textarea.blur()
-			},
-		}
 
 		const inputCommandMap: Record<string, InputCommandCallback | null> = {}
 
@@ -133,7 +126,6 @@ const Editor = memo(
 
 		const editor = useStableRef({
 			inputCommandMap,
-			keyCommandMap,
 			extensions: {},
 			get value() {
 				return value
@@ -161,9 +153,6 @@ const Editor = memo(
 			if (el && !textarea) {
 				editor.textarea = textarea = el
 
-				addListener(textarea, "keydown", e => {
-					keyCommandMap[e.key]?.(e, getInputSelection(), value) && preventDefault(e)
-				})
 				addListener(textarea, "beforeinput", e => {
 					if (
 						editor.props.readOnly ||

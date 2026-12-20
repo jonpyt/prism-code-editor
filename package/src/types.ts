@@ -4,7 +4,7 @@ import { Cursor } from "./extensions/cursor/index.js"
 import { SearchWidget } from "./extensions/search/widget.js"
 import { ReadOnlyCodeFolding } from "./extensions/folding/index.js"
 import { TokenStream } from "./prism/types.js"
-import { EditHistory, addEditorHotkey } from "./extensions/commands/index.js"
+import { EditHistory } from "./extensions/commands/index.js"
 import { AutoComplete } from "./extensions/autocomplete/types.js"
 
 export type EditorOptions<T extends {} = {}> = {
@@ -77,16 +77,6 @@ export type Language = {
 }
 
 /**
- * Function called when a certain key is pressed.
- * If true is returned, `e.preventDefault()` and `e.stopImmediatePropagation()` is called automatically.
- * @deprecated
- */
-export type KeyCommandCallback = (
-	e: KeyboardEvent,
-	selection: InputSelection,
-	value: string,
-) => void | boolean
-/**
  * Function called when a certain input is typed.
  * If true is returned, `e.preventDefault()` and `e.stopImmediatePropagation()` is called automatically.
  */
@@ -142,11 +132,6 @@ export interface PrismEditor<T extends {} = {}> {
 	readonly options: EditorOptions<T> & Omit<T, keyof EditorOptions>
 	/** Record mapping an input to a function called when that input is typed. */
 	readonly inputCommandMap: Record<string, InputCommandCallback | null | undefined>
-	/**
-	 * Record mapping KeyboardEvent.key to a function called when that key is pressed.
-	 * @deprecated Consider using {@link addEditorHotkey} instead.
-	 */
-	readonly keyCommandMap: Record<string, KeyCommandCallback | null | undefined>
 	/** Tokens currently displayed in the editor. */
 	readonly tokens: TokenStream
 	/** Object storing some of the extensions added to the editor. */

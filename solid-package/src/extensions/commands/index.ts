@@ -1,5 +1,5 @@
 import { addTextareaListener } from "../../utils/local"
-import { Extension, InputSelection } from "../../types"
+import { Extension, InputCommandCallback, InputSelection } from "../../types"
 import { createEffect, on, onCleanup } from "solid-js"
 import {
 	getLanguage,
@@ -12,7 +12,6 @@ import {
 	setSelection,
 } from "../../utils"
 import { languageMap, preventDefault } from "../../core"
-import { addCommand } from "./deprecated"
 import { scroll } from "./commands"
 import { addEditorHotkey, mod } from "./utils"
 import { EditorHotkey } from "./types"
@@ -73,16 +72,16 @@ const editorCommands = (
 		}
 
 		const cleanUps: (() => void)[] = []
+		const addCommand = (key: string, command: InputCommandCallback) => {
+			inputCommandMap[key] = command
+			cleanUps.push(() => delete inputCommandMap[key])
+		}
 
-		addCommand(cleanUps, inputCommandMap, "<", (_e, selection, value) =>
-			selfClose(selection, "<>", value, true),
-		)
+		addCommand("<", (_e, selection, value) => selfClose(selection, "<>", value, true))
 
 		selfClosePairs.forEach(([open, close]) => {
 			const isQuote = open == close
 			addCommand(
-				cleanUps,
-				inputCommandMap,
 				open,
 				(_e, selection, value) =>
 					((isQuote && skipIfEqual(selection, close, value)) ||
@@ -91,14 +90,12 @@ const editorCommands = (
 			)
 			if (!isQuote)
 				addCommand(
-					cleanUps,
-					inputCommandMap,
 					close,
 					(_e, selection, value) => skipIfEqual(selection, close, value) && scroll(editor),
 				)
 		})
 
-		addCommand(cleanUps, inputCommandMap, ">", (e, selection, value) => {
+		addCommand(">", (e, selection, value) => {
 			const closingTag = languageMap[getLanguage(editor)]?.autoCloseTags?.(selection, value, editor)
 			if (closingTag) {
 				insertText(editor, ">" + closingTag, null, null, selection[0] + 1)
@@ -282,6 +279,5 @@ export {
 	defaultKeymap,
 	ignoreTab,
 } from "./commands.js"
-export { defaultCommands } from "./deprecated.js"
 export * from "./types.js"
 export * from "./format.js"

@@ -1,4 +1,4 @@
-import { defaultCommands, editHistory } from "./extensions/commands"
+import { defaultKeymap, editHistory, editorCommands } from "./extensions/commands"
 import { copyButton } from "./extensions/copy-button"
 import { cursorPosition } from "./extensions/cursor"
 import {
@@ -20,7 +20,7 @@ import { highlightSelectionMatches, searchWidget, showInvisibles } from "./exten
  * - {@link highlightBracketPairs}
  * - {@link matchTags}
  * - {@link highlightMatchingTags}
- * - {@link defaultCommands}
+ * - {@link editorCommands}
  * - {@link editHistory}
  * - {@link searchWidget}
  * - {@link highlightSelectionMatches}
@@ -36,7 +36,7 @@ const basicSetup = [
 	/* @__PURE__ */ highlightBracketPairs(),
 	/* @__PURE__ */ matchTags(),
 	/* @__PURE__ */ highlightMatchingTags(),
-	/* @__PURE__ */ defaultCommands(),
+	/* @__PURE__ */ editorCommands(defaultKeymap),
 	/* @__PURE__ */ editHistory(),
 	/* @__PURE__ */ searchWidget(),
 	/* @__PURE__ */ highlightSelectionMatches(),

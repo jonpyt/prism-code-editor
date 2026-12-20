@@ -1,4 +1,4 @@
-import { useDefaultCommands, useEditHistory } from "./extensions/commands"
+import { defaultKeymap, useEditHistory, useEditorCommands } from "./extensions/commands"
 import { useCursorPosition } from "./extensions/cursor"
 import { IndentGuides } from "./extensions/guides"
 import { useBracketMatcher } from "./extensions/match-brackets"
@@ -25,7 +25,7 @@ import { usePrismEditor } from "./extensions"
  * - {@link useHighlightBracketPairs}
  * - {@link useTagMatcher}
  * - {@link useHighlightMatchingTags}
- * - {@link useDefaultCommands}
+ * - {@link useEditorCommands}
  * - {@link useEditHistory}
  * - {@link useSearchWidget}
  * - {@link useHighlightSelectionMatches}
@@ -42,7 +42,7 @@ const BasicSetup = () => {
 	useHighlightBracketPairs(editor)
 	useTagMatcher(editor)
 	useHighlightMatchingTags(editor)
-	useDefaultCommands(editor)
+	useEditorCommands(editor, defaultKeymap)
 	useEditHistory(editor)
 	useSearchWidget(editor)
 	useHighlightSelectionMatches(editor)

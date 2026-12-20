@@ -1,7 +1,6 @@
 import type {
 	EditorOptions,
 	PrismEditor,
-	KeyCommandCallback,
 	Language,
 	InputCommandCallback,
 	EditorEventMap,
@@ -134,12 +133,6 @@ const createEditor = <T extends {} = {}>(
 		textarea.selectionDirection,
 	]
 
-	const keyCommandMap: Record<string, KeyCommandCallback | null> = {
-		Escape() {
-			textarea.blur()
-		},
-	}
-
 	const inputCommandMap: Record<string, InputCommandCallback | null> = {}
 
 	const dispatchEvent = <T extends keyof EditorEventMap>(
@@ -187,7 +180,6 @@ const createEditor = <T extends {} = {}>(
 			return tokens
 		},
 		inputCommandMap,
-		keyCommandMap,
 		extensions: {},
 		setOptions,
 		update,
@@ -203,10 +195,6 @@ const createEditor = <T extends {} = {}>(
 			scrollContainer.remove()
 		},
 	}
-
-	addListener(textarea, "keydown", e => {
-		keyCommandMap[e.key]?.(e, getInputSelection(), value) && preventDefault(e)
-	})
 
 	addListener(textarea, "beforeinput", e => {
 		if (

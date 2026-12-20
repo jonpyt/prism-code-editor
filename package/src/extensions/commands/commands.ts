@@ -9,7 +9,6 @@ import {
 	regexEscape,
 } from "../../utils/index.js"
 import { getLineEnd, getLineStart, getStyleValue } from "../../utils/local"
-import { defaultCommands } from "./deprecated.js"
 import { EditorHotkey } from "./types.js"
 
 let ignoreTab = false

@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { languageMap, preventDefault, useStableRef } from "../../core"
-import { InputSelection, PrismEditor } from "../../types"
+import { InputCommandCallback, InputSelection, PrismEditor } from "../../types"
 import {
 	getLanguage,
 	getLineBefore,
@@ -14,7 +14,6 @@ import {
 import { addListener2, addTextareaListener } from "../../utils/local"
 import { addEditorHotkey, mod } from "./utils"
 import { scroll } from "./commands"
-import { addCommand } from "./deprecated"
 import { EditorHotkey } from "./types"
 
 const defaultPairs = ['""', "''", "``", "()", "[]", "{}"]
@@ -78,16 +77,16 @@ const useEditorCommands = (
 		}
 
 		const cleanUps: (() => void)[] = []
+		const addCommand = (key: string, command: InputCommandCallback) => {
+			inputCommandMap[key] = command
+			cleanUps.push(() => delete inputCommandMap[key])
+		}
 
-		addCommand(cleanUps, inputCommandMap, "<", (_e, selection, value) =>
-			selfClose(selection, "<>", value, true),
-		)
+		addCommand("<", (_e, selection, value) => selfClose(selection, "<>", value, true))
 
 		selfClosePairs.forEach(([open, close]) => {
 			const isQuote = open == close
 			addCommand(
-				cleanUps,
-				inputCommandMap,
 				open,
 				(_e, selection, value) =>
 					((isQuote && skipIfEqual(selection, close, value)) ||
@@ -96,14 +95,12 @@ const useEditorCommands = (
 			)
 			if (!isQuote)
 				addCommand(
-					cleanUps,
-					inputCommandMap,
 					close,
 					(_e, selection, value) => skipIfEqual(selection, close, value) && scroll(editor),
 				)
 		})
 
-		addCommand(cleanUps, inputCommandMap, ">", (e, selection, value) => {
+		addCommand(">", (e, selection, value) => {
 			const closingTag = languageMap[getLanguage(editor)]?.autoCloseTags?.(selection, value, editor)
 			if (closingTag) {
 				insertText(editor, ">" + closingTag, null, null, selection[0] + 1)
@@ -284,6 +281,5 @@ export {
 	defaultKeymap,
 	ignoreTab,
 } from "./commands.js"
-export { useDefaultCommands } from "./deprecated.js"
 export * from "./types.js"
 export * from "./format.js"

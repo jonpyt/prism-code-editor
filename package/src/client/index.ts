@@ -4,7 +4,6 @@ import {
 	EditorOptions,
 	InputCommandCallback,
 	InputSelection,
-	KeyCommandCallback,
 	numLines,
 	PrismEditor,
 } from "../index.js"
@@ -30,6 +29,7 @@ const mountEditorsUnder = <T extends {} = {}>(
 	let els = root.getElementsByClassName("prism-code-editor") as HTMLCollectionOf<HTMLDivElement>
 	let i = 0
 	let result: PrismEditor<T>[] = []
+	let handleSelectionChange = true
 
 	while (i < els.length) {
 		const element = els[i++]
@@ -48,7 +48,6 @@ const mountEditorsUnder = <T extends {} = {}>(
 		let value: string
 		let activeLineNumber: number
 		let focused = textarea.matches(":focus")
-		let handleSelectionChange = true
 		let tokens: TokenStream = []
 		let readOnly: boolean
 		let lineCount: number
@@ -166,12 +165,6 @@ const mountEditorsUnder = <T extends {} = {}>(
 			textarea.selectionDirection,
 		]
 
-		const keyCommandMap: Record<string, KeyCommandCallback | null> = {
-			Escape() {
-				textarea.blur()
-			},
-		}
-
 		const inputCommandMap: Record<string, InputCommandCallback | null> = {}
 
 		const dispatchEvent = <T extends keyof EditorEventMap>(
@@ -219,7 +212,6 @@ const mountEditorsUnder = <T extends {} = {}>(
 				return tokens
 			},
 			inputCommandMap,
-			keyCommandMap,
 			extensions: {},
 			setOptions,
 			update,
@@ -246,10 +238,6 @@ const mountEditorsUnder = <T extends {} = {}>(
 			.replace(/&gt;/g, ">")
 			.replace(/&nbsp;/g, "\xa0")
 			.split("\n")
-
-		addListener(textarea, "keydown", e => {
-			keyCommandMap[e.key]?.(e, getInputSelection(), value) && preventDefault(e)
-		})
 
 		addListener(textarea, "beforeinput", e => {
 			if (

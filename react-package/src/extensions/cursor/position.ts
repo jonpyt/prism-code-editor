@@ -3,7 +3,7 @@ import { PrismEditor } from "../../types"
 import { getLineBefore } from "../../utils"
 import { getLineEnd, getPosition, scrollToEl, updateNode } from "../../utils/local"
 import { createTemplate, addTextareaListener } from "../../utils/local"
-import { useDefaultCommands } from "../commands"
+import { useEditorCommands } from "../commands"
 
 /** Postion of the cursor relative to the editor's overlays. */
 export type CursorPosition = {
@@ -26,7 +26,7 @@ const cursorTemplate = /* @__PURE__ */ createTemplate(
 )
 /**
  * Hook making it easier to calculate the position of the cursor and scroll it into view.
- * This is used by {@link useDefaultCommands} to keep the cursor in view while typing.
+ * This is used by {@link useEditorCommands} to keep the cursor in view while typing.
  *
  * The extension can be accessed from `editor.extensions.cursor` after layout effects
  * have been run.

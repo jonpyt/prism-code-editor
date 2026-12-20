@@ -3,7 +3,7 @@ import { matchBrackets } from "../extensions/matchBrackets/index.js"
 import { highlightBracketPairs } from "../extensions/matchBrackets/highlight.js"
 import { indentGuides } from "../extensions/guides.js"
 import { cursorPosition } from "../extensions/cursor/index.js"
-import { defaultCommands, editHistory } from "../extensions/commands/index.js"
+import { defaultKeymap, editHistory, editorCommands } from "../extensions/commands/index.js"
 import { EditorExtension } from "../index.js"
 import {
 	searchWidget,
@@ -15,7 +15,7 @@ import searchStyle from "../extensions/search/search.css?inline"
 import invisibles from "../extensions/search/invisibles.css?inline"
 
 export const basic = (): EditorExtension[] => [
-	defaultCommands(),
+	editorCommands(defaultKeymap),
 	indentGuides(),
 	matchBrackets(),
 	highlightBracketPairs(),

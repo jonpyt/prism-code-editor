@@ -1,6 +1,6 @@
 import { EditorOptions, createEditor } from "../index.js"
 import { doc, getElement } from "../core.js"
-import { defaultCommands, editHistory } from "../extensions/commands/index.js"
+import { editorCommands, editHistory } from "../extensions/commands/index.js"
 import { copyButton } from "../extensions/copyButton/index.js"
 import { readOnlyCodeFolding } from "../extensions/folding/index.js"
 import { indentGuides } from "../extensions/guides.js"
@@ -72,7 +72,7 @@ const minimalEditor = (
 /**
  * Same as {@link minimalEditor}, but also adds the {@link indentGuides},
  * {@link highlightSelectionMatches}, {@link matchBrackets}, {@link highlightBracketPairs},
- * {@link defaultCommands}, {@link editHistory}, {@link searchWidget},
+ * {@link editorCommands}, {@link editHistory}, {@link searchWidget},
  * {@link showInvisibles}, and {@link matchTags} extensions and language specific
  * behavior.
  */
