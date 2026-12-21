@@ -1,8 +1,11 @@
+diff --git a/.npmignore b/.npmignore
+deleted file mode 100644
+index e5d26b7b697cee57860bf7f5305549816392061a..0000000000000000000000000000000000000000
 diff --git a/libs/typedoc.ts b/libs/typedoc.ts
-index aac6cd1dae63e7b5bc1fda564ac36b4d75e52901..91fd0c172dc30a879a922b91370e824cbd1d827e 100644
+index 81a342fdc8a70667803b1368699a85633ddb1a60..00da6fd15ffbdd4e4bf72a9e24425ed0008c3a73 100644
 --- a/libs/typedoc.ts
 +++ b/libs/typedoc.ts
-@@ -161,6 +161,17 @@ function onRendererPageEnd(event: MarkdownPageEvent, outputDirectory: string, pa
+@@ -214,6 +214,17 @@ function onRendererPageEnd(
      return true
    }
  
@@ -20,7 +23,7 @@ index aac6cd1dae63e7b5bc1fda564ac36b4d75e52901..91fd0c172dc30a879a922b91370e824c
    if (!event.frontmatter) {
      event.contents = addFrontmatter(
        event.contents,
-@@ -170,6 +181,7 @@ function onRendererPageEnd(event: MarkdownPageEvent, outputDirectory: string, pa
+@@ -223,6 +234,7 @@ function onRendererPageEnd(
          prev: pagination,
          // Wrap in quotes to prevent issue with special characters in frontmatter
          title: `"${event.model.name}"`,
