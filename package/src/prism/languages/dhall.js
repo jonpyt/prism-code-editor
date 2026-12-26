@@ -4,8 +4,7 @@ import { languages } from '../core.js';
 // https://github.com/dhall-lang/dhall-lang/blob/master/standard/dhall.abnf
 
 var expression = {
-	pattern: /(^..)[\s\S]+(?=.)/,
-	lookbehind: true,
+	pattern: /[\s\S]+/,
 	alias: 'language-dhall'
 }
 
@@ -20,8 +19,8 @@ expression.inside = languages.dhall = {
 			'interpolation': {
 				pattern: /\$\{[^{}]*\}/,
 				inside: {
+					'punctuation': /^..|\}$/g,
 					'expression': expression,
-					'punctuation': /.+/
 				}
 			}
 		}

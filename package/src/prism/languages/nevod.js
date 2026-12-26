@@ -9,10 +9,7 @@ languages.nevod = {
 			'string-attrs': /!$|!?\*$/,
 		},
 	},
-	'namespace': {
-		pattern: /(@namespace\s+)[a-zA-Z\d.-]+(?=\s*\{)/,
-		lookbehind: true,
-	},
+	'namespace': /(?<=@namespace\s+(?!\s))[a-zA-Z\d.-]+(?=\s*\{)/,
 	'pattern': {
 		pattern: /(@pattern\s+)?#?[a-zA-Z\d.-]+(?:\s*\(\s*(?:~\s*)?[a-zA-Z\d.-]+\s*(?:,\s*(?:~\s*)?[a-zA-Z\d.-]*)*\))?(?=\s*=)/,
 		lookbehind: true,
@@ -38,9 +35,8 @@ languages.nevod = {
 		},
 	},
 	'search': {
-		pattern: /(@search\s+|#)[a-zA-Z\d.-]+(?:\.\*)?(?=\s*;)/,
-		alias: 'function',
-		lookbehind: true,
+		pattern: /(?<=@search\s+(?!\s)|#)[a-zA-Z\d.-]+(?:\.\*)?(?=\s*;)/,
+		alias: 'function'
 	},
 	'keyword': /@(?:having|inside|namespace|outside|pattern|require|search|where)\b/,
 	'standard-pattern': {
@@ -99,29 +95,16 @@ languages.nevod = {
 			alias: 'span',
 		},
 	],
-	'field-capture': [
-		{
-			pattern: /([a-zA-Z\d.-]+\s*\()\s*[a-zA-Z\d.-]+\s*:\s*[a-zA-Z\d.-]+(?:\s*,\s*[a-zA-Z\d.-]+\s*:\s*[a-zA-Z\d.-]+)*(?=\s*\))/,
-			lookbehind: true,
-			inside: {
-				'field-name': {
-					pattern: /[a-zA-Z\d.-]+/,
-					alias: 'variable',
-				},
-				'colon': /:/,
+	'field-capture': {
+		pattern: /(?<=[a-zA-Z\d.-]+\s*\()\s*[a-zA-Z\d.-]+\s*:\s*[a-zA-Z\d.-]+(?:\s*,\s*[a-zA-Z\d.-]+\s*:\s*[a-zA-Z\d.-]+)*(?=\s*\))|[a-zA-Z\d.-]+\s*:/,
+		inside: {
+			'field-name': {
+				pattern: /[a-zA-Z\d.-]+/,
+				alias: 'variable',
 			},
+			'colon': /:/,
 		},
-		{
-			pattern: /[a-zA-Z\d.-]+\s*:/,
-			inside: {
-				'field-name': {
-					pattern: /[a-zA-Z\d.-]+/,
-					alias: 'variable',
-				},
-				'colon': /:/,
-			},
-		},
-	],
+	},
 	'punctuation': /[(),:;]/,
 	'name': /[a-zA-Z\d.-]+/
 };

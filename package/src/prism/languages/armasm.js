@@ -5,10 +5,7 @@ languages['arm-asm'] = languages.armasm = {
 	'string': {
 		pattern: /"(?:[^\n"]|"")*"/g,
 		inside: {
-			'variable': {
-				pattern: /((?:^|[^$])(?:\$\$)*)\$\w+/,
-				lookbehind: true
-			}
+			'variable': /(?<=(?<!\$)(?:\$\$)*(?=\$\w))\$\w+/
 		}
 	},
 	'char': /'(?:[^\n']{0,4}|'')'/g,
@@ -23,8 +20,7 @@ languages['arm-asm'] = languages.armasm = {
 		alias: 'property'
 	},
 	'instruction': {
-		pattern: /((?:^|(?:^|[^\\])\n)[ \t]*(?:(?:[A-Z][A-Z\d_]*[a-z]\w*|[a-z]\w*|\d+)[ \t]+)?)\b[A-Z.]+\b/,
-		lookbehind: true,
+		pattern: /(?<=(?:^|(?<!\\)\n)[ \t]*(?:(?:[A-Z][A-Z\d_]*[a-z]\w*|[a-z]\w*|\d+)[ \t]+)?\b)[A-Z.]+\b/,
 		alias: 'keyword'
 	},
 	'variable': /\$\w+/,

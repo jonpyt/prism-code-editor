@@ -10,8 +10,7 @@ var percentExpression = /(?:([^a-zA-Z\d\s{([<=])(?:\\[\s\S]|(?!\1)[^\\])*\1|\((?
 var symbolName = /(?:"(?:\\.|[^\\\n"])*"|(?:\b(?!\d)\w+|[^\s\0-\x7f]+)[?!]?|\$.)/.source;
 
 var interpolation = {
-	pattern: /((?:^|[^\\])(?:\\\\)*)#\{(?:[^{}]|\{[^}]*\})*\}/,
-	lookbehind: true,
+	pattern: /(?<=(?<!\\)(?:\\\\)*(?=#))#\{(?:[^{}]|\{[^}]*\})*\}/,
 	inside: {
 		'delimiter': {
 			pattern: /^..|\}$/g,
@@ -72,37 +71,25 @@ interpolationContent.inside = languages.rb = languages.ruby = {
 		}
 	},
 	'class-name': {
-		pattern: /(\b(?:class|module)\s+|\bcatch\s+\()[\w.\\]+|\b[A-Z_]\w*(?=\s*\.\s*new\b)/,
-		lookbehind: true,
+		pattern: /(?<=\b(?:class|module)\s+(?!\s)|\bcatch\s+\()[\w.\\]+|\b[A-Z_]\w*(?=\s*\.\s*new\b)/,
 		inside: {
 			'punctuation': /[\\.]/
 		}
 	},
 	'regex-literal': {
 		pattern: RegExp(
-			/(^|[^/])\/(?!\/)(?:\[[^\n\]]+\]|\\.|[^\\\n/[])+\/[egimnosux]{0,6}(?=\s*(?:$|[\n,.;})#]))/.source + '|' +
-			`%r${percentExpression.replace(/\\1/g, "\\2")}[egimnosux]{0,6}`, 'g'
+			/(?<!\/)\/(?!\/)(?:\[[^\n\]]+\]|\\.|[^\\\n/[])+\/[egimnosux]{0,6}(?=\s*(?:$|[\n,.;})#]))/.source +
+			`|%r${percentExpression}[egimnosux]{0,6}`, 'g'
 		),
-		lookbehind: true,
 		inside: {
 			'interpolation': interpolation,
 			'regex': /[\s\S]+/
 		}
 	},
 	'variable': /[@$]+(?!\d)\w+(?:[?!]|\b)/,
-	'symbol': [
-		{
-			pattern: RegExp(/(^|[^:]):/.source + symbolName, 'g'),
-			lookbehind: true
-		},
-		{
-			pattern: RegExp(/([\n{(,][ \t]*)/.source + symbolName + /(?=:(?!:))/.source, 'g'),
-			lookbehind: true
-		},
-	],
+	'symbol': RegExp(/(?<!:):/.source + symbolName + /|(?<=[\n{(,][ \t]*(?!\s))/.source + symbolName + /(?=:(?!:))/.source, 'g'),
 	'method-definition': {
-		pattern: /(\bdef\s+)\w+(?:\s*\.\s*\w+)?/,
-		lookbehind: true,
+		pattern: /(?<=\bdef\s+\b)\w+(?:\s*\.\s*\w+)?/,
 		inside: {
 			'function': /\b\w+$/,
 			'keyword': /^self\b/,

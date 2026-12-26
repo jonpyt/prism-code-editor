@@ -6,8 +6,7 @@ import { boolean } from '../utils/patterns.js';
 var higherOrderFunctions = /\b(?:algebra_solver|algebra_solver_newton|integrate_1d|integrate_ode|integrate_ode_bdf|integrate_ode_rk45|map_rect|ode_(?:adams|bdf|ckrk|rk45)(?:_tol)?|ode_adjoint_tol_ctl|reduce_sum|reduce_sum_static)\b/;
 
 var expression = {
-	pattern: /(=\s*)\S(?:\S|\s+(?!\s))*?(?=\s*(?:>$|,\s*\w+\s*=))/,
-	lookbehind: true
+	pattern: /(?<==\s*(?!\s))[\s\S]*?\S(?=\s*(?:>$|,\s*\w+\s*=))/
 };
 
 expression.inside = languages.stan = {
@@ -18,21 +17,18 @@ expression.inside = languages.stan = {
 		pattern: /"[ !#-[\]-~]*"/g
 	},
 	'directive': {
-		pattern: /^([ \t]*)#include\b.*/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=#))#include\b.*/m,
 		alias: 'property'
 	},
 
 	'function-arg': {
 		pattern: RegExp(
-			`(${higherOrderFunctions.source}\\s*\\(\\s*)[a-zA-Z]\\w*`
+			`(?<=${higherOrderFunctions.source}\\s*\\(\\s*\\b)[a-zA-Z]\\w*`
 		),
-		lookbehind: true,
 		alias: 'function'
 	},
 	'constraint': {
-		pattern: /(\b(?:int|matrix|real|row_vector|vector)\s*)<[^<>]*>/,
-		lookbehind: true,
+		pattern: /(?<=\b(?:int|matrix|real|row_vector|vector)\s*(?=<))<[^<>]*>/,
 		inside: {
 			'expression': expression,
 			'property': /\b[a-z]\w*(?=\s*=)/i,

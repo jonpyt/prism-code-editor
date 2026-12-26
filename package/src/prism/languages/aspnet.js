@@ -49,8 +49,7 @@ insertBefore(aspnet, 'comment', {
 // script runat="server" contains csharp, not javascript
 insertBefore(aspnet, 'script', {
 	'asp-script': {
-		pattern: /(<script(?=.*runat=["']?server\b)[^>]*>)(?!<\/script>)[\s\S]+?(?=<\/script>)/i,
-		lookbehind: true,
+		pattern: /(?<=<script\s[^>]*(?<=runat=["']?server\b[^>]*(?=>))>)(?!<\/script>)[\s\S]+?(?=<\/script>)/i,
 		alias: 'language-csharp',
 		inside: 'cs'
 	}

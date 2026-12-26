@@ -5,14 +5,10 @@ import { languages } from '../core.js';
 var vectorMatching = 'on|ignoring|group_right|group_left|by|without';
 
 languages.promql = {
-	'comment': {
-		pattern: /(^[ \t]*)#.*/m,
-		lookbehind: true
-	},
+	'comment': /(?<=^[ \t]*(?=#)).+/m,
 	'vector-match': {
 		// Match the comma-separated label lists inside vector matching:
-		pattern: RegExp('((?:' + vectorMatching + ')\\s*)\\([^)]*\\)'),
-		lookbehind: true,
+		pattern: RegExp('(?<=(?:' + vectorMatching + ')\\s*(?=\\())[^)]+\\)'),
 		inside: {
 			'label-key': {
 				pattern: /\b[^,]+\b/,
@@ -35,28 +31,16 @@ languages.promql = {
 			'punctuation': /\{|\}|=~?|![=~]|,/,
 		},
 	},
-	'context-range': [
-		{
-			pattern: /\[[\w\s:]+\]/, // [1m]
-			inside: {
-				'punctuation': /[[\]:]/,
-				'range-duration': {
-					pattern: /\b(?:\d+(?:[smhdwy]|ms))+\b/i,
-					alias: 'number',
-				},
+	'context-range': {
+		pattern: /\[[\w\s:]+\]|(?<=\boffset\s+\b)\w+/, // [1m]
+		inside: {
+			'punctuation': /[[\]:]/,
+			'range-duration': {
+				pattern: /\b(?:\d+(?:[smhdwy]|ms))+\b/i,
+				alias: 'number',
 			},
 		},
-		{
-			pattern: /(\boffset\s+)\w+/, // offset 1m
-			lookbehind: true,
-			inside: {
-				'range-duration': {
-					pattern: /\b(?:\d+(?:[smhdwy]|ms))+\b/i,
-					alias: 'number',
-				},
-			},
-		},
-	],
+	},
 	'keyword': RegExp('\\b(?:sum|min|max|avg|group|stddev|stdvar|count|count_values|bottomk|topk|quantile|' + vectorMatching + '|offset)\\b', 'i'),
 	'function': /\b[a-z_]\w*(?=\s*\()/i,
 	'number': /[+-]?(?:(?:\b\d+(?:\.\d+)?|\B\.\d+)(?:e[+-]?\d+)?\b|\b(?:0x[a-f\d]+|nan|inf)\b)/i,

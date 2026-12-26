@@ -4,8 +4,7 @@ languages.editorconfig = {
 	// https://editorconfig-specification.readthedocs.io
 	'comment': /[;#].*/,
 	'section': {
-		pattern: /(^[ \t]*)\[.+\]/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=\[))\[.+\]/m,
 		alias: 'selector',
 		inside: {
 			'regex': /\\\\[[\]{}.,?!*]/, // Escape special characters with '\\'
@@ -14,8 +13,7 @@ languages.editorconfig = {
 		}
 	},
 	'key': {
-		pattern: /(^[ \t]*)[^\s=]+(?=[ \t]*=)/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?!\s))[^\s=]+(?=[ \t]*=)/m,
 		alias: 'attr-name'
 	},
 	'value': {

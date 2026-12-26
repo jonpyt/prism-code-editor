@@ -5,10 +5,7 @@ var keywords = /\b(?:about|and|animate|as|at|attributes|by|case|catch|collect|co
 
 languages.maxscript = {
 	'comment': /\/\*[\s\S]*?(?:\*\/|$)|--.*/g,
-	'string': {
-		pattern: /(^|[^\\"@])(?:"(?:\\[\s\S]|[^\\"])*"|@"[^"]*")/g,
-		lookbehind: true
-	},
+	'string': /(?<![\\"@])(?:"(?:\\[\s\S]|[^\\"])*"|@"[^"]*")/g,
 	'path': {
 		pattern: /\$(?:[\w/\\.*?]|'[^']*')*/g,
 		alias: 'string'
@@ -23,8 +20,7 @@ languages.maxscript = {
 	},
 
 	'function-definition': {
-		pattern: /(\b(?:fn|function)\s+)\w+/i,
-		lookbehind: true,
+		pattern: /(?<=\b(?:fn|function)\s+\b)\w+/i,
 		alias: 'function'
 	},
 
@@ -37,17 +33,10 @@ languages.maxscript = {
 	'boolean': boolean,
 
 	'time': {
-		pattern: /(^|[^\w.])(?:(?:(?:\d+(?:\.\d*)?|\.\d+)(?:[eEdD][+-]\d+|[LP])?[msft])+|\d+:\d+(?:\.\d*)?)(?![\w.:])/,
-		lookbehind: true,
+		pattern: /(?<![\w.])(?:(?:(?:\d+(?:\.\d*)?|\.\d+)(?:[eEdD][+-]\d+|[LP])?[msft])+|\d+:\d+(?:\.\d*)?)(?![\w.:])/,
 		alias: 'number'
 	},
-	'number': [
-		{
-			pattern: /(^|[^\w.])(?:(?:\d+(?:\.\d*)?|\.\d+)(?:[eEdD][+-]\d+|[LP])?|0x[a-fA-F\d]+)(?![\w.:])/,
-			lookbehind: true
-		},
-		/\b(?:e|pi)\b/
-	],
+	'number': /(?<![\w.])(?:(?:\d+(?:\.\d*)?|\.\d+)(?:[eEdD][+-]\d+|[LP])?|0x[a-fA-F\d]+)(?![\w.:])|\b(?:e|pi)\b/,
 
 	'constant': /\b(?:dontcollect|ok|silentValue|undefined|unsupplied)\b/,
 	'color': {

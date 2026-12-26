@@ -12,8 +12,7 @@ var haml = languages.haml = {
 	},
 
 	'multiline-code': {
-		pattern: /(^([ \t]*)(?:[~-]|[&!]?=)).*(?:,[ \t]*(?:\n\2[ \t].*,[ \t]*)*(?:\n\2[ \t].+)|\|[ \t]*(?:\n\2[ \t].*\|[ \t]*)*)/m,
-		lookbehind: true,
+		pattern: /(?<=^([ \t]*)(?:[~-]|[&!]?=)).*(?:,[ \t]*(?:\n\1[ \t].*,[ \t]*)*(?:\n\1[ \t].+)|\|[ \t]*(?:\n\1[ \t].*\|[ \t]*)*)/m,
 		inside: 'ruby'
 	}
 };
@@ -63,34 +62,25 @@ Object.assign(haml, {
 	},
 
 	'markup': {
-		pattern: /(^[ \t]*)<.+/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=<))<.+/m,
 		inside: 'markup'
 	},
-	'doctype': {
-		pattern: /(^[ \t]*)!!!(?: .+)?/m,
-		lookbehind: true
-	},
+	'doctype': /(?<=^[ \t]*(?=!))!!!(?: .+)?/m,
 	'tag': {
 		// Allows for one nested group of braces
-		pattern: /(^[ \t]*)[%.#][\w#.-]*[\w-](?:\([^)]*\)|\{(?:[^{}]|\{[^}]*\})*\}|\[[^\]]*\])*[<>/]*/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?!\s))[%.#][\w#.-]*[\w-](?:\([^)]*\)|\{(?:[^{}]|\{[^}]*\})*\}|\[[^\]]*\])*[<>/]*/m,
 		inside: {
 			'attributes': [
 				{
 					// Lookbehind tries to prevent interpolations from breaking it all
 					// Allows for one nested group of braces
-					pattern: /(^|[^#])\{(?:[^{}]|\{[^}]*\})*\}/,
-					lookbehind: true,
+					pattern: /(?<!#)\{(?:[^{}]|\{[^}]*\})*\}/,
 					inside: 'ruby'
 				},
 				{
 					pattern: /\([^)]+\)/,
 					inside: {
-						'attr-value': {
-							pattern: /(=\s*)(?:"(?:\\.|[^\\\n"])*"|[^)\s]+)/,
-							lookbehind: true
-						},
+						'attr-value': /(?<==\s*(?!\s))(?:"(?:\\.|[^\\\n"])*"|[^)\s]+)/,
 						'attr-name': /[\w:-]+(?=\s*!?=|\s*[,)])/,
 						'punctuation': /[=(),]/
 					}
@@ -104,8 +94,7 @@ Object.assign(haml, {
 		}
 	},
 	'code': {
-		pattern: /(^[ \t]*(?:[~-]|[&!]?=)).+/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?:[~-]|[&!]?=)).+/m,
 		inside: 'ruby'
 	},
 	// Interpolations in plain text
@@ -122,8 +111,5 @@ Object.assign(haml, {
 			}
 		}
 	},
-	'punctuation': {
-		pattern: /(^[ \t]*)[~=&!-]+/m,
-		lookbehind: true
-	}
+	'punctuation': /(?<=^[ \t]*(?!\s))[~=&!-]+/m
 });

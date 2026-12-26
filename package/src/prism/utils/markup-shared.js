@@ -10,10 +10,7 @@ import { re } from './shared.js';
 var addInlined = (tagName, tagInside, getLang) => ({
 	pattern: RegExp(`<${tagName}(?:\\s[^>]*)?>[\\s\\S]*?</${tagName}\\s*>`, 'g'),
 	inside: {
-		'code-block': {
-			pattern: /(>)[\s\S]+(?=<)/,
-			lookbehind: true
-		},
+		'code-block': /(?<=>)[\s\S]+(?=<)/,
 		'tag': {
 			pattern: /[^>]+>/,
 			inside: tagInside

@@ -14,41 +14,29 @@ css.selector.inside = css['atrule'].inside['selector-function-argument'].inside 
 		inside: {
 			'punctuation': /^\[|\]$/,
 			'case-sensitivity': {
-				pattern: /(\s)[si]$/i,
-				lookbehind: true,
+				pattern: /(?<=\s)[si]$/i,
 				alias: 'keyword'
 			},
 			'namespace': {
-				pattern: /^(\s*)(?:(?!\s)[-*\w\xa0-\uffff])*\|(?!=)/,
-				lookbehind: true,
+				pattern: /(?<=^\s*(?!\s))(?:(?!\s)[-*\w\xa0-\uffff])*\|(?!=)/,
 				inside: {
 					'punctuation': /\|$/
 				}
 			},
-			'attr-name': {
-				pattern: /^(\s*)(?:(?!\s)[-\w\xa0-\uffff])+/,
-				lookbehind: true
-			},
-			'attr-value': {
-				pattern: /(=\s*)(?:(?!\s)[-\w\xa0-\uffff])+(?=\s*$)|(["'])(?:\\[\s\S]|(?!\2)[^\\\n])*\2/,
-				lookbehind: true
-			},
+			'attr-name': /(?<=^\s*(?!\s))(?:(?!\s)[-\w\xa0-\uffff])+/,
+			'attr-value': /(?<==\s*(?!\s))(?:(?!\s)[-\w\xa0-\uffff])+(?=\s*$)|(["'])(?:\\[\s\S]|(?!\1)[^\\\n])*\1/,
 			'operator': /[|~*^$]?=/
 		}
 	},
 	'n-th': [
 		{
-			pattern: /(\(\s*)[+-]?\d*[\dn](?:\s*[+-]\s*\d+)?(?=\s*\))/,
-			lookbehind: true,
+			pattern: /(?<=\(\s*(?!\s))[+-]?\d*[\dn](?:\s*[+-]\s*\d+)?(?=\s*\))/,
 			inside: {
 				'number': /[\dn]+/,
 				'operator': /[+-]/
 			}
 		},
-		{
-			pattern: /(\(\s*)(?:even|odd)(?=\s*\))/i,
-			lookbehind: true
-		}
+		/(?<=\(\s*\b)(?:even|odd)(?=\s*\))/i
 	],
 	'combinator': /[>+~]|\|\|/,
 
@@ -60,23 +48,14 @@ css.selector.inside = css['atrule'].inside['selector-function-argument'].inside 
 };
 
 insertBefore(css, 'function', {
-	'operator': {
-		pattern: /(\s)[/*+-](?!\S)/,
-		lookbehind: true
-	},
+	'operator': /(?<=\s)[/*+-](?!\S)/,
 	'hexcode': {
 		pattern: /\B#[a-f\d]{3,8}\b/i,
 		alias: 'color'
 	},
 	// it's important that there is no boundary assertion after the hex digits
 	'entity': /\\[a-f\d]{1,8}/i,
-	'unit': {
-		pattern: /(\b\d+)(?:%|[a-z]+(?![\w-]))/,
-		lookbehind: true
-	},
+	'unit': /(?<=\b\d+(?!\d))(?:%|[a-z]+(?![\w-]))/,
 	// 123 -123 .123 -.123 12.3 -12.3
-	'number': {
-		pattern: /(^|[^\w.-])-?(?:\d+(?:\.\d+)?|\.\d+)/,
-		lookbehind: true
-	}
+	'number': /(?<![\w.-])-?(?:\d+(?:\.\d+)?|\.\d+)/,
 });

@@ -7,8 +7,7 @@ var expression = {
 }
 
 var interpolation = {
-	pattern: /((?:^|[^\\$])(?:\\\\)*)\$(?:\w+|\{[^{}]*\})/,
-	lookbehind: true,
+	pattern: /(?<=(?<![\\$])(?:\\\\)*(?=\$))\$(?:\w+|\{[^{}]*\})/,
 	inside: {
 		'interpolation-punctuation': {
 			pattern: /^.\{?|\}$/g,
@@ -37,16 +36,12 @@ expression.inside = languages.gradle = {
 		/\b(?:apply|def|dependencies|else|if|implementation|import|plugins?|project|repositories|repository|sourceSets|tasks|val)\b/,
 	'boolean': boolean,
 	'annotation': {
-		pattern: /(^|[^.])@\w+/,
-		lookbehind: true,
+		pattern: /(?<!\.)@\w+/,
 		alias: 'punctuation',
 	},
 	'function': /\b\w+(?=\()/,
 	'number': /\b(?:0b[01_]+|0x[a-f\d_]+(?:\.[a-f\d_p-]+)?|[\d_]+(?:\.[\d_]+)?(?:e[+-]?\d+)?)[glidf]?\b/i,
-	'operator': {
-		pattern: /(^|[^.])(?:~|==?~?|\?[.:]?|\*\.|\.[@&]|\.\.<|\.\.(?!\.)|--|\+\+|&&|\|\||\*\*=?|->|>>>?=?|<<=?|<=>?|[%&|^!=<>/*+-]=?)/,
-		lookbehind: true,
-	},
+	'operator': /(?<!\.)(?:~|==?~?|\?[.:]?|\*\.|\.[@&]|\.\.<|\.\.(?!\.)|--|\+\+|&&|\|\||\*\*=?|->|>>>?=?|<<=?|<=>?|[%&|^!=<>/*+-]=?)/,
 	'spock-block': /\b(?:and|cleanup|expect|given|setup|[tw]hen|where):/,
 	'punctuation': /\.+|[()[\]{},:;$]/,
 };

@@ -2,8 +2,7 @@ import { languages } from '../core.js';
 
 var stringFunction = {
 	// Allow for one level of nesting
-	pattern: /(^|[^`])\$\((?:\$\([^\n()]*\)|(?!\$\()[^\n)])*\)/,
-	lookbehind: true
+	pattern: /(?<!`)\$\((?:\$\([^\n()]*\)|(?!\$\()[^\n)])*\)/
 };
 
 var variable = /\$\w+/;
@@ -11,10 +10,7 @@ var variable = /\$\w+/;
 var boolean = /\$(?:false|true)\b/i;
 
 stringFunction.inside = languages.powershell = {
-	'comment': {
-		pattern: /(^|[^`])(?:#.*|<#[\s\S]*?#>)/,
-		lookbehind: true
-	},
+	'comment': /(?<!`)(?:#.*|<#[\s\S]*?#>)/g,
 	'string': [
 		{
 			pattern: /"(?:`[\s\S]|[^`"])*"/g,
@@ -41,9 +37,6 @@ stringFunction.inside = languages.powershell = {
 	],
 	// per http://technet.microsoft.com/en-us/library/hh847744.aspx
 	'keyword': /\b(?:begin|break|catch|class|continue|data|define|do|dynamicparam|else|elseif|end|exit|filter|finally|for|foreach|from|function|if|inlinescript|parallel|param|process|return|sequence|switch|throw|trap|try|until|using|var|while|workflow)\b/i,
-	'operator': {
-		pattern: /(^|\W)(?:!|-(?:b?and|b?x?or|as|(?:not)?(?:contains|in|like|match)|eq|[gl][et]|isnot|is|join|ne|not|replace|sh[lr])\b|--|\+\+|[%/*+-]=?)/i,
-		lookbehind: true
-	},
+	'operator': /(?<!\w)(?:!|-(?:b?and|b?x?or|as|(?:not)?(?:contains|in|like|match)|eq|[gl][et]|isnot|is|join|ne|not|replace|sh[lr])\b|--|\+\+|[%/*+-]=?)/i,
 	'punctuation': /[()[\]{}.,;|]/
 };

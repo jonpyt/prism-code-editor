@@ -6,34 +6,22 @@ import './markup.js';
 var numberPattern = /\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b|\b0x[A-F\d]+\b/;
 
 languages.soy = {
-	'ignore-literal': {
-		pattern: /(\{literal\})(?!\{\/literal\})[\s\S]+?(?=\{\/literal\})/g,
-		lookbehind: true
-	},
+	'ignore-literal': /(?<=\{literal\})(?!\{\/literal\})[\s\S]+?(?=\{\/literal\})/g,
 	'soy': {
-		pattern: /\{\{.+?\}\}|\{.+?\}|(^|\s)\/\/.*|\/\*[\s\S]*?\*\//g,
-		lookbehind: true,
+		pattern: /\{\{.+?\}\}|\{.+?\}|(?<!\S)\/\/.*|\/\*[\s\S]*?\*\//g,
 		alias: 'language-soy',
 		inside: {
-			'comment': {
-				pattern: /(^|\s)\/\/.*|\/\*[\s\S]*?\*\//,
-				lookbehind: true
-			},
+			'comment': /(?<!\S)\/\/.*|\/\*[\s\S]*?\*\//,
 			'command-arg': {
-				pattern: /(\{+\/?\s*(?:alias|call|delcall|delpackage|deltemplate|namespace|template)\s+)\.?[\w.]+/,
-				lookbehind: true,
+				pattern: /(?<=\{+\/?\s*(?:alias|call|delcall|delpackage|deltemplate|namespace|template)\s+(?!\s))\.?[\w.]+/,
 				alias: 'string',
 				inside: dotPunctuation
 			},
 			'parameter': {
-				pattern: /(\{+\/?\s*@?param\??\s+)\.?[\w.]+/,
-				lookbehind: true,
+				pattern: /(?<=\{+\/?\s*@?param\??\s+(?!\s))\.?[\w.]+/,
 				alias: 'variable'
 			},
-			'keyword': {
-				pattern: /(\{+\/?[^\S\n]*)(?:\\[nrt]|alias|call|case|css|default|delcall|delpackage|deltemplate|elseif|else|fallbackmsg|foreach|for|ifempty|if|lb|let|literal|msg|namespace|nil|@?param\??|rb|sp|switch|template|xid)|\b(?:any|as|attributes|bool|css|float|html|int?|js|list|map|null|number|string|uri)\b/,
-				lookbehind: true
-			},
+			'keyword': /(?<=\{+\/?[^\S\n]*(?![\s{]))(?:\\[nrt]|alias|call|case|css|default|delcall|delpackage|deltemplate|elseif|else|fallbackmsg|foreach|for|ifempty|if|lb|let|literal|msg|namespace|nil|@?param\??|rb|sp|switch|template|xid)|\b(?:any|as|attributes|bool|css|float|html|int?|js|list|map|null|number|string|uri)\b/,
 			'delimiter': {
 				pattern: /^\{+\/?|\/?\}+$/g,
 				alias: 'punctuation'
@@ -48,10 +36,7 @@ languages.soy = {
 				}
 			},
 			'string': clikeString,
-			'function': {
-				pattern: /\w+(?=\()|(\|[^\S\n]*)\w+/,
-				lookbehind: true
-			},
+			'function': /\w+(?=\()|(?<=\|[^\S\n]*\b)\w+/,
 			'boolean': boolean,
 			'number': numberPattern,
 			'operator': /\?:?|[=<>]=?|!=|[%/*+-]|\b(?:and|not|or)\b/,

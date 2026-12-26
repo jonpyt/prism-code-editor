@@ -11,14 +11,10 @@ var punctuation = /[()[\]{}.,:]/;
 var number = /\b\d+\b/;
 
 var variable = {
-	pattern: /(^|[^\\](?:\\\\)*)\$!?(?:[a-z][\w-]*(?:\([^)]*\))?(?:\.[a-z][\w-]*(?:\([^)]*\))?|\[[^\]]+\])*|\{[^}]+\})/i,
-	lookbehind: true,
+	pattern: /(?<=(?<!\\)(?:\\\\)*(?=\$))\$!?(?:[a-z][\w-]*(?:\([^)]*\))?(?:\.[a-z][\w-]*(?:\([^)]*\))?|\[[^\]]+\])*|\{[^}]+\})/i,
 	inside: {
 		'string': string,
-		'function': {
-			pattern: /([^\w-])[a-z][\w-]*(?=\()/,
-			lookbehind: true
-		},
+		'function': /(?<![\w-])[a-z][\w-]*(?=\()/,
 		'number': number,
 		'boolean': boolean,
 		'punctuation': punctuation
@@ -27,20 +23,17 @@ var variable = {
 
 insertBefore(vel, 'comment', {
 	'unparsed': {
-		pattern: /(^|[^\\])#\[\[[\s\S]*?\]\]#/g,
-		lookbehind: true,
+		pattern: /(?<!\\)#\[\[[\s\S]*?\]\]#/g,
 		inside: {
 			'punctuation': /^...|\]\]#$/g
 		}
 	},
 	'velocity-comment': {
-		pattern: /(^|[^\\])#\*[\s\S]*?\*#|##.*/g,
-		lookbehind: true,
+		pattern: /(?<!\\)#\*[\s\S]*?\*#|##.*/g,
 		alias: 'comment'
 	},
 	'directive': {
-		pattern: /(^|[^\\](?:\\\\)*)#@?(?:[a-z][\w-]*|\{[a-z][\w-]*\})(?:\s*\((?:[^()]|\([^)]*\))*\))?/i,
-		lookbehind: true,
+		pattern: /(?<=(?<!\\)(?:\\\\)*(?=#))#@?(?:[a-z][\w-]*|\{[a-z][\w-]*\})(?:\s*\((?:[^()]|\([^)]*\))*\))?/i,
 		inside: {
 			'keyword': {
 				pattern: /^#@?(?:[a-z][\w-]*|\{[a-z][\w-]*\})|\bin\b/,

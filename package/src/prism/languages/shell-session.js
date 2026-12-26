@@ -21,8 +21,7 @@ languages['sh-session'] = languages.shellsession = languages['shell-session'] = 
 				}
 			},
 			'bash': {
-				pattern: /(^[$#%]\s*)\S[\s\S]*/,
-				lookbehind: true,
+				pattern: /(?<=^[$#%]\s*(?!\s))[\s\S]+/,
 				alias: 'language-bash',
 				inside: languages.bash
 			},

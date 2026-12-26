@@ -19,35 +19,26 @@ macroExpression.inside = languages.c = {
 	'macro': {
 		// allow for multiline macro definitions
 		// spaces after the # character compile fine with gcc
-		pattern: /(^[ \t]*)#\s*[a-z](?:[^\\\n/]|\/(?!\*)|\/\*(?:[^*]|\*(?!\/))*\*\/|\\[\s\S])*/img,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=#))#\s*[a-z](?:[^\\\n/]|\/(?!\*)|\/\*(?:[^*]|\*(?!\/))*\*\/|\\[\s\S])*/img,
 		alias: 'property',
 		inside: {
 			'string': [
-				{
-					// highlight the path of the include statement as a string
-					pattern: /^(#\s*include\s*)<[^>]+>/,
-					lookbehind: true
-				},
+				// highlight the path of the include statement as a string
+				/(?<=^#\s*include\s*(?=<))[^>]+>/,
 				string
 			],
 			'char': char,
 			'comment': comment,
 			'macro-name': [
+				/(?<=^#\s*define\s+\b)\w+\b(?!\()/i,
 				{
-					pattern: /(^#\s*define\s+)\w+\b(?!\()/i,
-					lookbehind: true
-				},
-				{
-					pattern: /(^#\s*define\s+)\w+/i,
-					lookbehind: true,
+					pattern: /(?<=^#\s*define\s+\b)\w+/i,
 					alias: 'function'
 				}
 			],
 			// highlight macro directives as keywords
 			'directive': {
-				pattern: /^(#\s*)[a-z]+/,
-				lookbehind: true,
+				pattern: /(?<=^#\s*\b)[a-z]+/,
 				alias: 'keyword'
 			},
 			'directive-hash': /^#/g,

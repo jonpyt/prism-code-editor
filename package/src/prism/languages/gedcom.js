@@ -3,8 +3,7 @@ import { languages } from '../core.js';
 languages.gedcom = {
 	'line-value': {
 		// Preceded by level, optional pointer, and tag
-		pattern: /(^[ \t]*\d+ +(?:@\w[\w!"$%&'()*+,./:;<=>?[\\\]^`{|}~\x80-\xfe #-]*@ +)?\w+ ).+/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\d+ +(?:@\w[\w!"$%&'()*+,./:;<=>?[\\\]^`{|}~\x80-\xfe #-]*@ +)?\w+ ).+/m,
 		inside: {
 			'pointer': {
 				pattern: /^@\w[\w!"$%&'()*+,./:;<=>?[\\\]^`{|}~\x80-\xfe #-]*@$/,
@@ -14,13 +13,11 @@ languages.gedcom = {
 	},
 	'record': {
 		// Preceded by level and optional pointer
-		pattern: /(^[ \t]*\d+ +(?:@\w[\w!"$%&'()*+,./:;<=>?[\\\]^`{|}~\x80-\xfe #-]*@ +)?)\w+/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\d+ +(?:@\w[\w!"$%&'()*+,./:;<=>?[\\\]^`{|}~\x80-\xfe #-]*@ +)?\b)\w+/m,
 		alias: 'tag'
 	},
 	'level': {
-		pattern: /(^[ \t]*)\d+/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\b)\d+/m,
 		alias: 'number'
 	},
 	'pointer': {

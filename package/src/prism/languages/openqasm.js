@@ -12,10 +12,7 @@ languages.qasm = languages.openqasm = {
 	'function': /\b(?:cos|exp|ln|popcount|rot[lr]|sin|sqrt|tan)\b(?=\s*\()/,
 
 	'constant': /\b(?:euler|pi|tau)\b|π|𝜏|ℇ/,
-	'number': {
-		pattern: /(^|[^$\w.])(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?(?:dt|[nuµm]?s)?/i,
-		lookbehind: true
-	},
+	'number': /(?<![$\w.])(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?(?:dt|[nuµm]?s)?/i,
 	'operator': /->|--|\+\+|&&|\|\||>>=?|<<=?|[~%&|^!=<>/*+-]=?|@/,
 	'punctuation': clikePunctuation
 };

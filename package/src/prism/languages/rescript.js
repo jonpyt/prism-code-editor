@@ -1,7 +1,14 @@
 import { languages, rest } from '../core.js';
 import { boolean, clikeComment } from '../utils/patterns.js';
 
-languages.res = languages.rescript = {
+var interpolationInside = {
+	'interpolation-punctuation': {
+		pattern: /^..|\}$/g,
+		alias: 'tag'
+	}
+};
+
+interpolationInside[rest] = languages.res = languages.rescript = {
 	'comment': clikeComment,
 	'char': /'(?:[^\\\n]|\\(?:.|\w+))'/g,
 	'template-string': {
@@ -12,35 +19,21 @@ languages.res = languages.rescript = {
 				alias: 'string'
 			},
 			'interpolation': {
-				pattern: /((?:^|[^\\])(?:\\\\)*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\}/,
-				lookbehind: true,
-				inside: {
-					'interpolation-punctuation': {
-						pattern: /^..|\}$/g,
-						alias: 'tag'
-					},
-					[rest]: 'res'
-				}
+				pattern: /(?<=(?<!\\)(?:\\\\)*(?=\$))\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\}/,
+				inside: interpolationInside
 			},
 			'string': /[\s\S]+/
 		}
 	},
 	'string': /"(?:\\[\s\S]|[^\\\n"])*"/g,
 	'class-name': /\b[A-Z]\w*|@[a-z.]*|#[a-zA-Z]\w*|#\d/,
-	'function': {
-		pattern: /[a-zA-Z]\w*(?=\()|(\.)[a-z]\w*/,
-		lookbehind: true,
-	},
+	'function': /[a-zA-Z]\w*(?=\()|(?<=\.)[a-z]\w*/,
 	'number': /(?:\b0x(?:[a-f\d]+(?:\.[a-f\d]*)?|\.[a-f\d]+)(?:p[+-]?\d+)?|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:e[+-]?\d+)?)[ful]{0,4}/i,
 	'boolean': boolean,
 	'attr-value': /[a-zA-Z]\w*(?==)/,
-	'constant': {
-		pattern: /(\btype\s+)[a-z]\w*/,
-		lookbehind: true
-	},
+	'constant': /(?<=\btype\s+\b)[a-z]\w*/,
 	'tag': {
-		pattern: /(<)[a-z]\w*|(?:<\/)[a-z]\w*/,
-		lookbehind: true,
+		pattern: /(?<=<)[a-z]\w*|(?:<\/)[a-z]\w*/,
 		inside: {
 			'operator': /[<>/]/
 		}

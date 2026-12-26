@@ -1,15 +1,9 @@
 import { languages } from '../core.js';
 
 languages.autoit = {
-	'comment': {
-		// The multi-line comments delimiters can actually be commented out with ";"
-		pattern: /;.*|(^[ \t]*)#(?:comments-start|cs)[\s\S]*?^[ \t]*#(?:ce|comments-end)/m,
-		lookbehind: true
-	},
-	'url': {
-		pattern: /(^[ \t]*#include\s+)(?:<[^\n>]+>|"[^\n"]+")/m,
-		lookbehind: true
-	},
+	// The multi-line comments delimiters can actually be commented out with ";"
+	'comment': /;.*|(?<=^[ \t]*(?=#))#(?:comments-start|cs)[\s\S]*?^[ \t]*#(?:ce|comments-end)/m,
+	'url': /(?<=^[ \t]*#include\s+(?!\s))(?:<[^\n>]+>|"[^\n"]+")/m,
 	'string': {
 		pattern: /"(?:""|[^\n"])*"|'(?:''|[^\n'])*'/g,
 		inside: {
@@ -17,8 +11,7 @@ languages.autoit = {
 		}
 	},
 	'directive': {
-		pattern: /(^[ \t]*)#[\w-]+/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=#))#[\w-]+/m,
 		alias: 'keyword'
 	},
 	'function': /\b\w+(?=\()/,

@@ -8,13 +8,11 @@ var insertKey = pattern => re(pattern, [`(?:[\\w-]+|'[^\n']*'|"(?:\\\\.|[^\\\\"\
 languages.toml = {
 	'comment': /#.*/g,
 	'table': {
-		pattern: insertKey(/(^[ \t]*\[\s*(?:\[\s*)?)<0>(?:\s*\.\s*<0>)*(?=\s*\])/.source),
-		lookbehind: true,
+		pattern: insertKey(/(?<=^[ \t]*\[\s*(?:\[\s*)?(?!\s))<0>(?:\s*\.\s*<0>)*(?=\s*\])/.source),
 		alias: 'class-name'
 	},
 	'key': {
-		pattern: insertKey(/(^[ \t]*|[{,]\s*)<0>(?:\s*\.\s*<0>)*(?=\s*=)/.source),
-		lookbehind: true,
+		pattern: insertKey(/(?<=(?:^[ \t]*|[{,]\s*)(?!\s))<0>(?:\s*\.\s*<0>)*(?=\s*=)/.source),
 		alias: 'property'
 	},
 	'string': /"""(?:\\[\s\S]|[^\\])*?"""|'''[\s\S]*?'''|'[^\n']*'|"(?:\\.|[^\\\n"])*"/g,

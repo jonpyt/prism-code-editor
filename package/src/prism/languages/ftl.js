@@ -25,8 +25,7 @@ var ftl = interpolationInside[rest] = {
 			pattern: re(/(["'])(?:\\.|(?!\1|\$\{)[^\\]|\$\{(?:(?!\})<0>)*\})*\1/.source, FTL_EXPR, 'g'),
 			inside: {
 				'interpolation': {
-					pattern: re(/((?:^|[^\\])(?:\\\\)*)\$\{(?:(?!\})<0>)*\}/.source, FTL_EXPR),
-					lookbehind: true,
+					pattern: re(/(?<=(?<!\\)(?:\\\\)*(?=\$))\$\{(?:(?!\})<0>)*\}/.source, FTL_EXPR),
 					inside: interpolationInside
 				}
 			}
@@ -35,8 +34,7 @@ var ftl = interpolationInside[rest] = {
 	'keyword': /\b(?:as)\b/,
 	'boolean': boolean,
 	'builtin-function': {
-		pattern: /((?:^|[^?])\?\s*)\w+/,
-		lookbehind: true,
+		pattern: /(?<=(?<!\?)\?\s*\b)\w+/,
 		alias: 'function'
 	},
 	'function': /\b\w+(?=\s*\()/,

@@ -3,15 +3,13 @@ import { languages } from '../core.js';
 languages.rest = {
 	'table': [
 		{
-			pattern: /(^[ \t]*)(?:\+[=-]+)+\+\n(?:\1[+|].+[+|]\n)+\1(?:\+[=-]+)+\+/m,
-			lookbehind: true,
+			pattern: /(?<=^([ \t]*)(?!\s))(?:\+[=-]+)+\+\n(?:\1[+|].+[+|]\n)+\1(?:\+[=-]+)+\+/m,
 			inside: {
 				'punctuation': /\||(?:\+[=-]+)+\+/
 			}
 		},
 		{
-			pattern: /(^[ \t]*)=+ [ =]*=(?:\n\1.+)+\n\1=+ [ =]*=(?=\n\n|\s*$)/m,
-			lookbehind: true,
+			pattern: /(?<=^([ \t]*)(?==))=+ [ =]*=(?:\n\1.+)+\n\1=+ [ =]*=(?=\n\n|\s*$)/m,
 			inside: {
 				'punctuation': /[=-]+/
 			}
@@ -21,8 +19,7 @@ languages.rest = {
 	// Directive-like patterns
 
 	'substitution-def': {
-		pattern: /(^[ \t]*\.\. )\|(?:[^|\s](?:[^|]*[^|\s])?)\| [^:]+::/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\.\. )\|(?:[^|\s](?:[^|]*[^|\s])?)\| [^:]+::/m,
 		inside: {
 			'substitution': {
 				pattern: /^\|(?:[^|\s]|[^|\s][^|]*[^|\s])\|/,
@@ -32,8 +29,7 @@ languages.rest = {
 				}
 			},
 			'directive': {
-				pattern: /( )(?! )[^:]+::/,
-				lookbehind: true,
+				pattern: /(?<= )(?! )[^:]+::/,
 				alias: 'function',
 				inside: {
 					'punctuation': /::$/
@@ -43,16 +39,14 @@ languages.rest = {
 	},
 	'link-target': [
 		{
-			pattern: /(^[ \t]*\.\. )\[[^\]]+\]/m,
-			lookbehind: true,
+			pattern: /(?<=^[ \t]*\.\. )\[[^\]]+\]/m,
 			alias: 'string',
 			inside: {
 				'punctuation': /^.|\]$/g
 			}
 		},
 		{
-			pattern: /(^[ \t]*\.\. )_(?:`[^`]+`|(?:\\.|[^\\:])+):/m,
-			lookbehind: true,
+			pattern: /(?<=^[ \t]*\.\. )_(?:`[^`]+`|(?:\\.|[^\\:])+):/m,
 			alias: 'string',
 			inside: {
 				'punctuation': /^_+|:$/
@@ -60,18 +54,14 @@ languages.rest = {
 		}
 	],
 	'directive': {
-		pattern: /(^[ \t]*\.\. )[^:]+::/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\.\. )[^:]+::/m,
 		alias: 'function',
 		inside: {
 			'punctuation': /::$/
 		}
 	},
-	'comment': {
-		// The two alternatives try to prevent highlighting of blank comments
-		pattern: /(^[ \t]*\.\.)(?:(?: .+)?(?:\n.+)+| .+)$/m,
-		lookbehind: true
-	},
+	// The two alternatives try to prevent highlighting of blank comments
+	'comment': /(?<=^[ \t]*\.\.)(?:(?: .+)?(?:\n.+)+| .+)$/m,
 
 	'title': [
 		// Overlined and underlined
@@ -85,8 +75,7 @@ languages.rest = {
 
 		// Underlined only
 		{
-			pattern: /(^|\n\n).+\n([#$"'?@()[\]{}.,:;\\_`~%&|^!=<>/*+-])\2+(?=\n|$)/,
-			lookbehind: true,
+			pattern: /(?<=^|\n\n).+\n([#$"'?@()[\]{}.,:;\\_`~%&|^!=<>/*+-])\1+(?=\n|$)/,
 			inside: {
 				'punctuation': /[#$"'?@()[\]{}.,:;\\_`~%&|^!=<>/*+-]+$/,
 				'important': /.+/
@@ -94,18 +83,15 @@ languages.rest = {
 		}
 	],
 	'hr': {
-		pattern: /(\n\n)([#$"'?@()[\]{}.,:;\\_`~%&|^!=<>/*+-])\2{3,}(?=\n\n)/,
-		lookbehind: true,
+		pattern: /(?<=\n\n)([#$"'?@()[\]{}.,:;\\_`~%&|^!=<>/*+-])\1{3,}(?=\n\n)/,
 		alias: 'punctuation'
 	},
 	'field': {
-		pattern: /(^[ \t]*):[^\n:]+:(?= )/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=:)):[^\n:]+:(?= )/m,
 		alias: 'attr-name'
 	},
 	'command-line-option': {
-		pattern: /(^[ \t]*)(?:[+-][a-z\d]|(?:--|\/)[a-z\d-]+)(?:[ =](?:[a-z][\w-]*|<[^<>]+>))?(?:, (?:[+-][a-z\d]|(?:--|\/)[a-z\d-]+)(?:[ =](?:[a-z][\w-]*|<[^<>]+>))?)*(?=\n? {2,}\S)/im,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?!\s))(?:[+-][a-z\d]|(?:--|\/)[a-z\d-]+)(?:[ =](?:[a-z][\w-]*|<[^<>]+>))?(?:, (?:[+-][a-z\d]|(?:--|\/)[a-z\d-]+)(?:[ =](?:[a-z][\w-]*|<[^<>]+>))?)*(?=\n? {2,}\S)/im,
 		alias: 'symbol'
 	},
 	'literal-block': {
@@ -127,13 +113,11 @@ languages.rest = {
 		}
 	},
 	'list-bullet': {
-		pattern: /(^[ \t]*)(?:[*•‣⁃+-]|\(?(?:\d+|[a-z]|[ivxdclm]+)\)|(?:\d+|[a-z]|[ivxdclm]+)\.)(?= )/im,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?!\s))(?:[*•‣⁃+-]|\(?(?:\d+|[a-z]|[ivxdclm]+)\)|(?:\d+|[a-z]|[ivxdclm]+)\.)(?= )/im,
 		alias: 'punctuation'
 	},
 	'doctest-block': {
-		pattern: /(^[ \t]*)>>> .+(?:\n.+)*/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=>))>>> .+(?:\n.+)*/m,
 		inside: {
 			'punctuation': /^>>>/
 		}
@@ -141,20 +125,12 @@ languages.rest = {
 
 	'inline': [
 		{
-			pattern: /(^|[\s:/"'<([{-])(?::[^:]+:`.*?`|`.*?`:[^:]+:|(\*\*?|``?|\|)(?!\s)(?:(?!\2).)*\S\2(?![^\s.,:;!?\\/"')\]}-]))/m,
-			lookbehind: true,
+			pattern: /(?<=^|[\s:/"'<([{-])(?::[^:]+:`.*?`|`.*?`:[^:]+:|(\*\*?|``?|\|)(?!\s)(?:(?!\1).)*\S\1(?![^\s.,:;!?\\/"')\]}-]))/m,
 			inside: {
-				'bold': {
-					pattern: /(^\*\*).+(?=..)/,
-					lookbehind: true
-				},
-				'italic': {
-					pattern: /(^\*).+(?=.)/,
-					lookbehind: true
-				},
+				'bold': /(?<=^\*\*).+(?=..)/,
+				'italic':  /(?<=^\*).+(?=.)/,
 				'inline-literal': {
-					pattern: /(^``).+(?=..)/,
-					lookbehind: true,
+					pattern: /(?<=^``).+(?=..)/,
 					alias: 'symbol'
 				},
 				'role': {
@@ -165,13 +141,11 @@ languages.rest = {
 					}
 				},
 				'interpreted-text': {
-					pattern: /(^`).+(?=.)/,
-					lookbehind: true,
+					pattern: /(?<=^`).+(?=.)/,
 					alias: 'attr-value'
 				},
 				'substitution': {
-					pattern: /(^\|).+(?=.)/,
-					lookbehind: true,
+					pattern: /(?<=^\|).+(?=.)/,
 					alias: 'attr-value'
 				},
 				'punctuation': /.+/
@@ -200,8 +174,5 @@ languages.rest = {
 	// quote attribution,
 	// explicit markup start,
 	// and anonymous hyperlink target shortcut (__)
-	'punctuation': {
-		pattern: /(^[ \t]*)(?:\|(?= |$)|(?:---?|—|\.\.|__)(?= )|\.\.$)/m,
-		lookbehind: true
-	}
+	'punctuation': /(?<=^[ \t]*(?!\s))(?:\|(?= |$)|(?:---?|—|\.\.|__)(?= )|\.\.$)/m
 };

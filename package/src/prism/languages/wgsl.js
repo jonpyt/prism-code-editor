@@ -4,8 +4,7 @@ import { boolean, clikeComment } from '../utils/patterns.js';
 languages.wgsl = {
 	'comment': clikeComment,
 	'builtin-attribute': {
-		pattern: /(@)builtin\(.*?\)/,
-		lookbehind: true,
+		pattern: /(?<=@)builtin\(.*?\)/,
 		inside: {
 			'attribute': {
 				pattern: /^builtin/,
@@ -19,13 +18,11 @@ languages.wgsl = {
 		},
 	},
 	'attributes': {
-		pattern: /(@)(?:align|binding|compute|const|fragment|group|id|interpolate|invariant|location|size|vertex|workgroup_size)/i,
-		lookbehind: true,
+		pattern: /(?<=@)(?:align|binding|compute|const|fragment|group|id|interpolate|invariant|location|size|vertex|workgroup_size)/i,
 		alias: 'attr-name',
 	},
 	'functions': {
-		pattern: /\b(fn\s+)(?!\d)\w+(?=[(<])/,
-		lookbehind: true,
+		pattern: /(?<=\bfn\s+\b)(?!\d)\w+(?=[(<])/,
 		alias: 'function',
 	},
 	'keyword': /\b(?:bitcast|break|case|const|continue|continuing|default|discard|else|enable|fallthrough|fn|for|function|if|let|loop|private|return|storage|struct|switch|type|uniform|var|while|workgroup)\b/,

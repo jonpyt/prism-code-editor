@@ -12,21 +12,16 @@ var numericConstant = {
 var macroVariable = /&[a-z_]\w*/i;
 
 var macroKeyword = {
-	pattern: /(^|[\s=(])%(?:abort|by|cms|copy|display|do|else|end|eval|global|goto|go|if|inc|include|index|input|length|let|list|local|put|q?ktrim|q?scan|q?substr|q?sysfunc|q?upcase|return|run|superq|symdel|symexist|symglobl|symlocal|syscall|sysevalf|sysexec|sysget|sysrput|then|ts?o|unquote|until|while|window)\b/i,
-	lookbehind: true,
+	pattern: /(?<![^\s=(])%(?:abort|by|cms|copy|display|do|else|end|eval|global|goto|go|if|inc|include|index|input|length|let|list|local|put|q?ktrim|q?scan|q?substr|q?sysfunc|q?upcase|return|run|superq|symdel|symexist|symglobl|symlocal|syscall|sysevalf|sysexec|sysget|sysrput|then|ts?o|unquote|until|while|window)\b/i,
 	alias: 'keyword'
 };
 
 var step = {
-	pattern: /(^|\s)(?:proc\s+\w+|data(?!=)|quit|run)\b/i,
-	alias: 'keyword',
-	lookbehind: true
+	pattern: /(?<!\S)(?:proc\s+\w+|data(?!=)|quit|run)\b/i,
+	alias: 'keyword'
 };
 
-var comment = {
-	pattern: /\/\*[\s\S]*?\*\/|(^[ \t]*|;\s*)\*[^;]*;/m,
-	lookbehind: true
-};
+var comment = /\/\*[\s\S]*?\*\/|(?<=(?:^[ \t]*|;\s*)(?=\*))[^;]+;/m;
 
 var string = RegExp(stringPattern, 'g');
 
@@ -37,10 +32,7 @@ var func = {
 	alias: 'keyword'
 };
 
-var argValue = {
-	pattern: /(=\s*)[a-z\.]+/i,
-	lookbehind: true
-};
+var argValue = /(?<==\s*(?!\s))[a-z\.]+/i;
 
 var arg = {
 	pattern: /[a-z]+/i,
@@ -83,22 +75,19 @@ var altformat = {
 };
 
 var globalStatements = {
-	pattern: /((?:^|\s)=?)(?:catname|checkpoint execute_always|dm|endsas|filename|footnote|%include|libname|%list|lock|missing|options|page|resetline|%run|sasfile|skip|sysecho|title\d?)\b/i,
-	lookbehind: true,
+	pattern: /(?<=^=?|\s=?)(?:catname|checkpoint execute_always|dm|endsas|filename|footnote|%include|libname|%list|lock|missing|options|page|resetline|%run|sasfile|skip|sysecho|title\d?)\b/i,
 	alias: 'keyword'
 };
 
 var submitStatement = {
-	pattern: /(^|\s)(?:submit(?:\s+(?:load|norun|parseonly))?|endsubmit)\b/i,
-	lookbehind: true,
+	pattern: /(?<!\S)(?:submit(?:\s+(?:load|norun|parseonly))?|endsubmit)\b/i,
 	alias: 'keyword'
 };
 
 var actionSets = /astore|accesscontrol|aggregation|audio|autotune|bayesiannetclassifier|biomedimage|boolrule|builtins|cardinality|cdm|clustering|conditionalrandomfields|configuration|copula|countreg|datadiscovery|datapreprocess|datasciencepilot|datastep|decisiontree|deduplication|deeplearn|deepneural|deeprnn|ds2|ecm|entityres|espcluster|explainmodel|factmac|fastknn|fcmpact|fedsql|freqtab|gvarcluster|gam|gleam|graphsemisuplearn|hiddenmarkovmodel|hypergroup|[ip]ca|image|iml|kernalpca|langmodel|ldatopic|loadstreams|mbc|mixed|mltools|modelpublishing|network|neuralnet|nmf|nonparametricbayes|nonlinear|optnetwork|optimization|panel|percentile|phreg|pls|qkb|qlim|quantreg|recommend|regression|reinforcementlearn|robustpca|rulemining|sampling|sandwich|sccasl|search(?:analytics)?|sentimentanalysis|sequence|session(?:prop)?|severity|simsystem|simple|smartdata|sparkembeddedprocess|sparseml|spatialreg|spc|stabilitymonitoring|svdatadescription|svm|table|text(?:filters|frequency|mining|parse|rule(?:develop|score)|topic|util)|timedata|transpose|tsinfo|tsreconcile|unitimeseries|varreduce/.source;
 
 var casActions = {
-	pattern: re(/(^|\s)(?:action\s+)?<0>\.[a-z]+\b[^;]+/.source, [actionSets], 'i'),
-	lookbehind: true,
+	pattern: re(/(?<!\S)(?:action\s+)?<0>\.[a-z]+\b[^;]+/.source, [actionSets], 'i'),
 	inside: {
 		'keyword': re(/<0>\.[a-z]+\b/.source, [actionSets], 'i'),
 		'action': {
@@ -117,15 +106,11 @@ var casActions = {
 	}
 };
 
-var keywords = {
-	pattern: /((?:^|\s)=?)(?:after|analysis|and|array|barchart|barwidth|begingraph|by|call|cas|cbarline|cfill|class|classlev|close|column|computed?|contains|continue|data(?==)|define|delete|describe|document|do\s+over|dol?|drop|dul|else|end(?:comp|source)?|entrytitle|evaluate|eval|execute|exec|exit|filename|fillattrs|fil[el]|flist|fnc|functionlist|function|global|goto|groupby|group|headline|headskip|histogram|if|infile|keep|keylabel|keyword|label|layout|leave|legendlabel|length|libname|loadactionset|merge|midpoints|_?null_|name|noobs|nowd|ods|options|or|otherwise|output|[op]ut|overlay|over|plot|print|raise|ranexp|rannor|rbreak|retain|return|select|session|sessref|set|source|statgraph|sum|summarize|table|temp|terminate|then\s+do|[tw]hen|title\d?|to|var|where|xaxisopts|y2?axisopts)\b/i,
-	lookbehind: true,
-};
+var keywords = /(?<=^=?|\s=?)(?:after|analysis|and|array|barchart|barwidth|begingraph|by|call|cas|cbarline|cfill|class|classlev|close|column|computed?|contains|continue|data(?==)|define|delete|describe|document|do\s+over|dol?|drop|dul|else|end(?:comp|source)?|entrytitle|evaluate|eval|execute|exec|exit|filename|fillattrs|fil[el]|flist|fnc|functionlist|function|global|goto|groupby|group|headline|headskip|histogram|if|infile|keep|keylabel|keyword|label|layout|leave|legendlabel|length|libname|loadactionset|merge|midpoints|_?null_|name|noobs|nowd|ods|options|or|otherwise|output|[op]ut|overlay|over|plot|print|raise|ranexp|rannor|rbreak|retain|return|select|session|sessref|set|source|statgraph|sum|summarize|table|temp|terminate|then\s+do|[tw]hen|title\d?|to|var|where|xaxisopts|y2?axisopts)\b/i;
 
 languages.sas = {
 	'datalines': {
-		pattern: /^([ \t]*)(?:cards|(?:data)?lines);[\s\S]+?^[ \t]*;/im,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\b)(?:cards|(?:data)?lines);[\s\S]+?^[ \t]*;/im,
 		alias: 'string',
 		inside: {
 			'keyword': /^(?:cards|(?:data)?lines)/i,
@@ -134,8 +119,7 @@ languages.sas = {
 	},
 
 	'proc-sql': {
-		pattern: /(^proc\s+(?:fed)?sql(?:\s+[\w|=]+)?;)[\s\S]+?(?=^(?:proc\s+\w+|data|quit|run);|(?![\s\S]))/im,
-		lookbehind: true,
+		pattern: /(?<=^proc\s+(?:fed)?sql(?:\s+[\w|=]+)?;)[\s\S]+?(?=^(?:proc\s+\w+|data|quit|run);|(?![\s\S]))/im,
 		inside: {
 			'sql': {
 				pattern: re(/^[ \t]*(?:select|alter\s+table|(?:create|describe|drop)\s+(?:index|table(?:\s+constraints)?|view)|create\s+unique\s+index|insert\s+into|update)(?:<0>|[^;"'])+;/.source, [stringPattern], 'im'),
@@ -144,8 +128,7 @@ languages.sas = {
 			},
 			'global-statements': globalStatements,
 			'sql-statements': {
-				pattern: /(^|\s)(?:disconnect\s+from|begin|commit|exec(?:ute)?|reset|rollback|validate)\b/i,
-				lookbehind: true,
+				pattern: /(?<!\S)(?:disconnect\s+from|begin|commit|exec(?:ute)?|reset|rollback|validate)\b/i,
 				alias: 'keyword'
 			},
 			'number': number,
@@ -156,8 +139,7 @@ languages.sas = {
 	},
 
 	'proc-groovy': {
-		pattern: /(^proc\s+groovy(?:\s+[\w|=]+)?;)[\s\S]+?(?=^(?:proc\s+\w+|data|quit|run);|(?![\s\S]))/im,
-		lookbehind: true,
+		pattern: /(?<=^proc\s+groovy(?:\s+[\w|=]+)?;)[\s\S]+?(?=^(?:proc\s+\w+|data|quit|run);|(?![\s\S]))/im,
 		inside: {
 			'comment': comment,
 			'groovy': {
@@ -177,13 +159,11 @@ languages.sas = {
 	},
 
 	'proc-lua': {
-		pattern: /(^proc\s+lua(?:\s+[\w|=]+)?;)[\s\S]+?(?=^(?:proc\s+\w+|data|quit|run);|(?![\s\S]))/im,
-		lookbehind: true,
+		pattern: /(?<=^proc\s+lua(?:\s+[\w|=]+)?;)[\s\S]+?(?=^(?:proc\s+\w+|data|quit|run);|(?![\s\S]))/im,
 		inside: {
 			'comment': comment,
 			'lua': {
-				pattern: re(/(^[ \t]*submit(?:\s+(?:load|norun|parseonly))?)(?:<0>|[^"'])+?(?=endsubmit;)/.source, [stringPattern], 'im'),
-				lookbehind: true,
+				pattern: re(/(?<=^[ \t]*submit(?:\s+(?:load|norun|parseonly))?)(?:<0>|[^"'])+?(?=endsubmit;)/.source, [stringPattern], 'im'),
 				alias: 'language-lua',
 				inside: 'lua'
 			},
@@ -198,15 +178,12 @@ languages.sas = {
 	},
 
 	'proc-cas': {
-		pattern: /(^proc\s+cas(?:\s+[\w|=]+)?;)[\s\S]+?(?=^(?:proc\s+\w+|quit|data);|(?![\s\S]))/im,
-		lookbehind: true,
+		pattern: /(?<=^proc\s+cas(?:\s+[\w|=]+)?;)[\s\S]+?(?=^(?:proc\s+\w+|quit|data);|(?![\s\S]))/im,
 		inside: {
 			'comment': comment,
 			'statement-var': {
-				pattern: /((?:^|\s)=?)saveresult\s[^;]+/im,
-				lookbehind: true,
+				pattern: /(?<=^=?|\s=?)saveresult\s[^;]+/im,
 				inside: {
-
 					'statement': {
 						pattern: /^saveresult\s+\S+/i,
 						inside: {
@@ -218,8 +195,7 @@ languages.sas = {
 			},
 			'cas-actions': casActions,
 			'statement': {
-				pattern: /((?:^|\s)=?)(?:default|(?:un)?set|on|output|upload)[^;]+/im,
-				lookbehind: true,
+				pattern: /(?<=^=?|\s=?)(?:default|(?:un)?set|on|output|upload)[^;]+/im,
 				inside: args
 			},
 			'step': step,
@@ -236,16 +212,14 @@ languages.sas = {
 	},
 
 	'proc-args': {
-		pattern: re(/(^proc\s+\w+\s+)(?!\s)(?:[^;"']|<0>)+;/.source, [stringPattern], 'im'),
-		lookbehind: true,
+		pattern: re(/(?<=^proc\s+\w+\s+(?!\s))(?:[^;"']|<0>)+;/.source, [stringPattern], 'im'),
 		inside: args
 	},
 	/*Special keywords within macros*/
 	'macro-keyword': macroKeyword,
 	'macro-variable': macroVariable,
 	'macro-string-functions': {
-		pattern: /(^|\s|=)%(?:nr)?(?:b?quote|str)\(.*?(?:[^%]\))/i,
-		lookbehind: true,
+		pattern: /(?<=^|\s|=)%(?:nr)?(?:b?quote|str)\(.*?(?:[^%]\))/i,
 		inside: {
 			'function': {
 				pattern: /^[^(]+/,
@@ -287,8 +261,7 @@ languages.sas = {
 		}
 	},
 	'options-args': {
-		pattern: /(^options)[()"'|:\\\w\s=<>/*+-]+(?=;)/im,
-		lookbehind: true,
+		pattern: /(?<=^options)[()"'|:\\\w\s=<>/*+-]+(?=;)/im,
 		inside: args
 	},
 	'cas-actions': casActions,

@@ -7,8 +7,7 @@ languages.cil = {
 	'string': clikeString,
 
 	'directive': {
-		pattern: /(^|\W)\.[a-z]+(?!\S)/,
-		lookbehind: true,
+		pattern: /(?<!\w)\.[a-z]+(?!\S)/,
 		alias: 'class-name'
 	},
 

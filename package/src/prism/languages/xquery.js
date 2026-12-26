@@ -15,39 +15,26 @@ var xquery = languages.xquery = extend('xml', {
 	},
 	'variable': /\$[-\w:]+/,
 	'axis': {
-		pattern: /(^|[^-])(?:ancestor(?:-or-self)?|attribute|child|descendant(?:-or-self)?|following(?:-sibling)?|parent|preceding(?:-sibling)?|self)(?=::)/,
-		lookbehind: true,
+		pattern: /(?<!-)(?:ancestor(?:-or-self)?|attribute|child|descendant(?:-or-self)?|following(?:-sibling)?|parent|preceding(?:-sibling)?|self)(?=::)/,
 		alias: 'operator'
 	},
 	'keyword-operator': {
-		pattern: /(^|[^:-])\b(?:and|castable as|eq|except|[gl][et]|i?div|instance of|intersect|is|mod|ne|or|union)\b(?=$|[^:-])/,
-		lookbehind: true,
+		pattern: /(?<![:-])\b(?:and|castable as|eq|except|[gl][et]|i?div|instance of|intersect|is|mod|ne|or|union)\b(?=$|[^:-])/,
 		alias: 'operator'
 	},
-	'keyword': {
-		pattern: /(^|[^:-])\b(?:as|ascending|at|base-uri|boundary-space|case|cast as|collation|construction|copy-namespaces|declare|default|descending|else|empty (?:greatest|least)|encoding|every|external|for|function|if|import|in|inherit|lax|let|map|module|namespace|no-inherit|no-preserve|option|order(?: by|ed|ing)?|preserve|return|satisfies|schema|some|stable|strict|strip|then|to|treat as|typeswitch|unordered|validate|variable|version|where|xquery)\b(?=$|[^:-])/,
-		lookbehind: true
-	},
+	'keyword': /(?<![:-])\b(?:as|ascending|at|base-uri|boundary-space|case|cast as|collation|construction|copy-namespaces|declare|default|descending|else|empty (?:greatest|least)|encoding|every|external|for|function|if|import|in|inherit|lax|let|map|module|namespace|no-inherit|no-preserve|option|order(?: by|ed|ing)?|preserve|return|satisfies|schema|some|stable|strict|strip|then|to|treat as|typeswitch|unordered|validate|variable|version|where|xquery)\b(?=$|[^:-])/,
 	'function': /[\w-]+(?::[\w-]+)*(?=\s*\()/,
 	'xquery-element': {
-		pattern: /(element\s+)[\w-]+(?::[\w-]+)*/,
-		lookbehind: true,
+		pattern: /(?<=element\s+(?!\s))[\w-]+(?::[\w-]+)*/,
 		alias: 'tag'
 	},
 	'xquery-attribute': {
-		pattern: /(attribute\s+)[\w-]+(?::[\w-]+)*/,
-		lookbehind: true,
+		pattern: /(?<=attribute\s+(?!\s))[\w-]+(?::[\w-]+)*/,
 		alias: 'attr-name'
 	},
-	'builtin': {
-		pattern: /(^|[^:-])\b(?:attribute|comment|document|element|processing-instruction|text|xs:(?:ENTITIES|ENTITY|ID|IDREFS?|NCName|NMTOKENS?|NOTATION|Q?Name|anyAtomicType|anyType|anyURI|base64Binary|boolean|byte|date|dateTime|dayTimeDuration|decimal|double|duration|float|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|int|integer|language|long|negativeInteger|nonNegativeInteger|nonPositiveInteger|normalizedString|positiveInteger|short|string|time|token|unsigned(?:Byte|Int|Long|Short)|untyped(?:Atomic)?|yearMonthDuration))\b(?=$|[^:-])/,
-		lookbehind: true
-	},
+	'builtin': /(?<![:-])\b(?:attribute|comment|document|element|processing-instruction|text|xs:(?:ENTITIES|ENTITY|ID|IDREFS?|NCName|NMTOKENS?|NOTATION|Q?Name|anyAtomicType|anyType|anyURI|base64Binary|boolean|byte|date|dateTime|dayTimeDuration|decimal|double|duration|float|gDay|gMonth|gMonthDay|gYear|gYearMonth|hexBinary|int|integer|language|long|negativeInteger|nonNegativeInteger|nonPositiveInteger|normalizedString|positiveInteger|short|string|time|token|unsigned(?:Byte|Int|Long|Short)|untyped(?:Atomic)?|yearMonthDuration))\b(?=$|[^:-])/,
 	'number': /\b\d+(?:\.\d+)?(?:E[+-]?\d+)?/,
-	'operator': {
-		pattern: /[=?|@*+]|\.\.?|:=|!=|<[=<]?|>[=>]?|(\s)-(?!\S)/,
-		lookbehind: true
-	},
+	'operator': /[=?|@*+]|\.\.?|:=|!=|<[=<]?|>[=>]?|(?<=\s)-(?!\S)/,
 	'punctuation': /[()[\]{},:;/]/,
 	[tokenize](code, grammar) {
 		var position = 0, tokens = withoutTokenizer(code, grammar);
@@ -135,7 +122,7 @@ var expression = [/\{(?!\{)(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\}/.source];
 tag.pattern = re(/<\/?(?!\d)[^\s/=>$<%]+(?:\s+[^\s/=>]+(?:\s*=\s*(["'])(?:\{\{|<0>|(?!\1)[^{])*\1)?)*\s*\/?>/.source, expression, 'g');
 attrValue.pattern = re(/(=\s*)(["'])(?:\{\{|<0>|(?!\2)[^{])*\2/.source, expression, 'g');
 attrValue.inside['expression'] = {
-	pattern: re(/((?:^|[^{])(?:\{\{)*)<0>/.source, expression),
+	pattern: re(/((?<!\{)(?:\{\{)*)<0>/.source, expression),
 	lookbehind: true,
 	alias: 'language-xquery',
 	inside: xquery

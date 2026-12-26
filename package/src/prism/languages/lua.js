@@ -8,9 +8,6 @@ languages.lua = {
 	'keyword': /\b(?:and|break|do|else|elseif|end|false|true|f?or|function|goto|if|in|local|nil|not|repeat|return|then|until|while)\b/,
 	'function': /(?!\d)\w+(?=\s*(?:[({]))/,
 	// Match ".." but don't break "..."
-	'operator': {
-		pattern: /[%&|^#*+-]|\/\/?|<[<=]?|>[>=]?|[=~]=?|(^|[^.])\.\.(?!\.)/,
-		lookbehind: true
-	},
+	'operator': /[%&|^#*+-]|\/\/?|<[<=]?|>[>=]?|[=~]=?|(?<!\.)\.\.(?!\.)/,
 	'punctuation': /[()[\]{},;]|\.+|:+/
 };

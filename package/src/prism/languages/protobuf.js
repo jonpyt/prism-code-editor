@@ -7,16 +7,7 @@ var builtinTypes = /\b(?:bool|bytes|double|s?fixed(?:32|64)|float|[su]?int(?:32|
 
 insertBefore(
 	languages.protobuf = extend('clike', {
-		'class-name': [
-			{
-				pattern: /(\b(?:enum|extend|message|service)\s+)(?!\d)\w+(?=\s*\{)/,
-				lookbehind: true
-			},
-			{
-				pattern: /(\b(?:rpc\s+\w+|returns)\s*\(\s*(?:stream\s+)?)\.?(?!\d)\w+(?:\.(?!\d)\w+)*(?=\s*\))/,
-				lookbehind: true
-			}
-		],
+		'class-name': /(?<=\b(?:enum|extend|message|service)\s+\b)(?!\d)\w+(?=\s*\{)|(?<=\b(?:rpc\s+\w+|returns)\s*\(\s*(?:stream\s+)?(?!\s))\.?(?!\d)\w+(?:\.(?!\d)\w+)*(?=\s*\))/,
 		'keyword': /\b(?:enum|extend|extensions|import|message|oneof|option|optional|package|public|repeated|required|reserved|returns|rpc(?=\s+\w)|service|stream|syntax|to)\b(?!\s*=\s*\d)/,
 		'function': /\b[a-z_]\w*(?=\s*\()/i
 	}),
@@ -35,9 +26,6 @@ insertBefore(
 			alias: 'class-name',
 			inside: dotPunctuation
 		},
-		'annotation': {
-			pattern: /(\[\s*)[a-z_]\w*(?=\s*=)/i,
-			lookbehind: true
-		}
+		'annotation': /(?<=\[\s*\b)[a-z_]\w*(?=\s*=)/i
 	}
 );

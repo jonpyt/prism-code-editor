@@ -13,53 +13,28 @@ var stringSrc = string.source;
 var option = replace(/--[\w-]+=(?:<0>|(?!["'])(?:\\.|[^\\\s])+)/.source, [stringSrc]);
 
 var stringRule = string;
-var commentRule = {
-	pattern: /(^[ \t]*)#.*/mg,
-	lookbehind: true
-};
+var commentRule = /(?<=^[ \t]*(?=#)).+/mg;
 
 languages.dockerfile = languages.docker = {
 	'instruction': {
-		pattern: /(^[ \t]*)(?:add|arg|cmd|copy|entrypoint|env|expose|from|healthcheck|label|maintainer|onbuild|run|shell|stopsignal|user|volume|workdir)(?=\s)(?:\\.|[^\\\n])*(?:\\$(?:\s|#.*$)*(?![\s#])(?:\\.|[^\\\n])*)*/img,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\b)(?:add|arg|cmd|copy|entrypoint|env|expose|from|healthcheck|label|maintainer|onbuild|run|shell|stopsignal|user|volume|workdir)(?=\s)(?:\\.|[^\\\n])*(?:\\$(?:\s|#.*$)*(?![\s#])(?:\\.|[^\\\n])*)*/img,
 		inside: {
 			'options': {
-				pattern: re(/(^(?:onbuild<0>)?\w+<0>)<1>(?:<0><1>)*/.source, [space, option], 'gi'),
-				lookbehind: true,
+				pattern: re(/(?<=^(?:onbuild<0>)?\w+<0>(?=--))<1>(?:<0><1>)*/.source, [space, option], 'gi'),
 				inside: {
-					'property': {
-						pattern: /(^|\s)--[\w-]+/,
-						lookbehind: true
-					},
+					'property': /(?<!\S)--[\w-]+/,
 					'string': [
 						stringRule,
-						{
-							pattern: /(=)(?!["'])(?:\\.|[^\\\s])+/,
-							lookbehind: true
-						}
+						/(?<==)(?!["'])(?:\\.|[^\\\s])+/,
 					],
 					'operator': /\\$/m,
 					'punctuation': /=/
 				}
 			},
-			'keyword': [
-				{
-					// https://docs.docker.com/engine/reference/builder/#healthcheck
-					pattern: re(/(^(?:onbuild<0>)?healthcheck<0>(?:<1><0>)*)(?:cmd|none)\b/.source, [space, option], 'gi'),
-					lookbehind: true
-				},
-				{
-					// https://docs.docker.com/engine/reference/builder/#from
-					pattern: re(/(^(?:onbuild<0>)?from<0>(?:<1><0>)*(?!--)[^\\ \t]+<0>)as/.source, [space, option], 'gi'),
-					lookbehind: true
-				},
-				{
-					// https://docs.docker.com/engine/reference/builder/#onbuild
-					pattern: re(/(^onbuild<0>)\w+/.source, [space], 'gi'),
-					lookbehind: true
-				},
-				/^\w+/g
-			],
+			// https://docs.docker.com/engine/reference/builder/#healthcheck
+			// https://docs.docker.com/engine/reference/builder/#from
+			// https://docs.docker.com/engine/reference/builder/#onbuild
+			'keyword': re(/(?<=^(?:onbuild<0>)?healthcheck<0>(?:<1><0>)*\b)(?:cmd|none)\b|(?<=^(?:onbuild<0>)?from<0>(?:<1><0>)*(?!--)[^\\ \t]+<0>\b)as|(?<=^onbuild<0>\b)\w+|^\w+/.source, [space, option], 'gi'),
 			'comment': commentRule,
 			'string': stringRule,
 			'variable': /\$(?:\w+|\{[^\\{}"']*\})/,

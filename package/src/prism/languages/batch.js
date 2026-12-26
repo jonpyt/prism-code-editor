@@ -12,10 +12,7 @@ var string = /"(?:[\\"]"|[^"])*"(?!")/;
 var number = /(?:\b|-)\d+\b/;
 
 languages.batch = {
-	'comment': {
-		pattern: /^::.*|((?:^|[&(])[ \t]*)rem\b(?:[^^&)\n]|\^[\s\S])*/im,
-		lookbehind: true
-	},
+	'comment': /^::.*|(?<=(?:^|[&(])[ \t]*\b)rem\b(?:[^^&)\n]|\^[\s\S])*/im,
 	'label': {
 		pattern: /^:.*/m,
 		alias: 'property'
@@ -23,8 +20,7 @@ languages.batch = {
 	'command': [
 		{
 			// FOR command
-			pattern: /((?:^|[&(])[ \t]*)for(?: \/[a-z?](?:[ :](?:"[^"]*"|[^\s"/]\S*))?)* \S+ in \([^)]+\) do/im,
-			lookbehind: true,
+			pattern: /(?<=(?:^|[&(])[ \t]*\b)for(?: \/[a-z?](?:[ :](?:"[^"]*"|[^\s"/]\S*))?)* \S+ in \([^)]+\) do/im,
 			inside: {
 				'keyword': /\b(?:do|in)\b|^for\b/i,
 				'string': string,
@@ -36,8 +32,7 @@ languages.batch = {
 		},
 		{
 			// IF command
-			pattern: /((?:^|[&(])[ \t]*)if(?: \/[a-z?](?:[ :](?:"[^"]*"|[^\s"/]\S*))?)* (?:not )?(?:cmdextversion \d+|defined \w+|errorlevel \d+|exist \S+|(?:"[^"]*"|(?!")(?:(?!==)\S)+)?(?:==| (?:equ|[gln]eq|gtr|lss) )(?:"[^"]*"|[^\s"]\S*))/im,
-			lookbehind: true,
+			pattern: /(?<=(?:^|[&(])[ \t]*\b)if(?: \/[a-z?](?:[ :](?:"[^"]*"|[^\s"/]\S*))?)* (?:not )?(?:cmdextversion \d+|defined \w+|errorlevel \d+|exist \S+|(?:"[^"]*"|(?!")(?:(?!==)\S)+)?(?:==| (?:equ|[gln]eq|gtr|lss) )(?:"[^"]*"|[^\s"]\S*))/im,
 			inside: {
 				'keyword': /\b(?:cmdextversion|defined|errorlevel|exist|not)\b|^if\b/i,
 				'string': string,
@@ -49,16 +44,14 @@ languages.batch = {
 		},
 		{
 			// ELSE command
-			pattern: /((?:^|[&()])[ \t]*)else\b/im,
-			lookbehind: true,
+			pattern: /(?<=(?:^|[&()])[ \t]*\b)else\b/im,
 			inside: {
 				'keyword': /.+/
 			}
 		},
 		{
 			// SET command
-			pattern: /((?:^|[&(])[ \t]*)set(?: \/[a-z](?:[ :](?:"[^"]*"|[^\s"/]\S*))?)* (?:[^^&)\n]|\^[\s\S])*/im,
-			lookbehind: true,
+			pattern: /(?<=(?:^|[&(])[ \t]*\b)set(?: \/[a-z](?:[ :](?:"[^"]*"|[^\s"/]\S*))?)* (?:[^^&)\n]|\^[\s\S])*/im,
 			inside: {
 				'keyword': /^set\b/i,
 				'string': string,
@@ -74,15 +67,13 @@ languages.batch = {
 		},
 		{
 			// Other commands
-			pattern: /((?:^|[&(])[ \t]*@?)\w+\b(?:"(?:[\\"]"|[^"])*"(?!")|[^"^&)\n]|\^[\s\S])*/m,
-			lookbehind: true,
+			pattern: /(?<=(?:^|[&(])[ \t]*@?\b)\w+\b(?:"(?:[\\"]"|[^"])*"(?!")|[^"^&)\n]|\^[\s\S])*/m,
 			inside: {
 				'keyword': /^\w+/,
 				'string': string,
 				'parameter': parameter,
 				'label': {
-					pattern: /(^\s*):\S+/m,
-					lookbehind: true,
+					pattern: /(?<=^\s*(?=:)):\S+/m,
 					alias: 'property'
 				},
 				'variable': variable,

@@ -26,10 +26,7 @@ statement.inside = languages.mel = {
 		alias: 'operator'
 	},
 	'keyword': /\b(?:break|case|continue|default|do|else|float|for|global|if|int?|matrix|proc|return|string|switch|vector|while)\b/,
-	'function': {
-		pattern: /((?:^|[{;])[ \t]*)[a-z_]\w*\b(?!\s*(?:\.(?!\.)|[[{=]))|\b[a-z_]\w*(?=[ \t]*\()/img,
-		lookbehind: true
-	},
+	'function': /(?<=(?:^|[{;])[ \t]*\b)[a-z_]\w*\b(?!\s*(?:\.(?!\.)|[[{=]))|\b[a-z_]\w*(?=[ \t]*\()/img,
 
 	'tensor-punctuation': {
 		pattern: /<<|>>/,

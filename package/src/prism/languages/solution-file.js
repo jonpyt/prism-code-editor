@@ -23,13 +23,11 @@ languages['solution-file'] = {
 		//   EndBar
 		//   Prop = TRUE
 		// EndFoo
-		pattern: /^([ \t]*)(?:([A-Z]\w*)\b(?=.*\n(?:\1[ \t].*\n)*\1End\2(?=[ \t]*$))|End[A-Z]\w*(?=[ \t]*$))/mg,
-		lookbehind: true,
+		pattern: /(?<=^([ \t]*)\b)(?:([A-Z]\w*)\b(?=.*\n(?:\1[ \t].*\n)*\1End\2(?=[ \t]*$))|End[A-Z]\w*(?=[ \t]*$))/mg,
 		alias: 'keyword'
 	},
 	'property': {
-		pattern: /^([ \t]*)(?!\s)[^\n"#=()]*[^\s"#=()](?=\s*=)/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?!\s))[^\n"#=()]*[^\s"#=()](?=\s*=)/m,
 		inside: {
 			'guid': guid
 		}

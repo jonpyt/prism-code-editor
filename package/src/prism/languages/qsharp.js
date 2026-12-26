@@ -21,45 +21,34 @@ var regularString = /"(?:\\.|[^\\"])*"/.source;
 // single line
 var interpolationExpr = nested(replace(/\{(?:[^"{}]|<0>|<self>)*\}/.source, [regularString]), 2);
 
-languages.qs = languages.qsharp = {
+var expression = {
+	pattern: /[\s\S]+/,
+	alias: 'language-qsharp'
+};
+
+expression.inside = languages.qs = languages.qsharp = {
 	'comment': /\/\/.*/,
 	'interpolation-string': {
 		pattern: re(/\$"(?:\\.|<0>|[^\\"{])*"/.source, [interpolationExpr], 'g'),
 		inside: {
 			'interpolation': {
-				pattern: re(/((?:^|[^\\])(?:\\\\)*)<0>/.source, [interpolationExpr]),
-				lookbehind: true,
+				pattern: re(/(?<=(?<!\\)(?:\\\\)*(?=\{))<0>/.source, [interpolationExpr]),
 				inside: {
 					'punctuation': /^.|\}$/g,
-					'expression': {
-						pattern: /[\s\S]+/,
-						alias: 'language-qsharp',
-						inside: 'qs'
-					}
+					'expression': expression
 				}
 			},
 			'string': /[\s\S]+/
 		}
 	},
-	'string': {
-		pattern: re(/(^|[^\\$])<0>/.source, [regularString], 'g'),
-		lookbehind: true
+	'string': re(/(?<![\\$])<0>/.source, [regularString], 'g'),
+	'class-name': {
+		// open Microsoft.Quantum.Canon;
+		// open Microsoft.Quantum.Canon as CN;
+		// namespace Quantum.App1;
+		pattern: re(/(?<=\b(?:as|open)\s+\b)<0>(?=\s*(?:;|as\b))|(?<=\bnamespace\s+\b)<0>(?=\s*\{)/.source, [qualifiedName]),
+		inside: typeInside
 	},
-	'class-name': [
-		{
-			// open Microsoft.Quantum.Canon;
-			// open Microsoft.Quantum.Canon as CN;
-			pattern: re(/(\b(?:as|open)\s+)<0>(?=\s*(?:;|as\b))/.source, [qualifiedName]),
-			lookbehind: true,
-			inside: typeInside
-		},
-		{
-			// namespace Quantum.App1;
-			pattern: re(/(\bnamespace\s+)<0>(?=\s*\{)/.source, [qualifiedName]),
-			lookbehind: true,
-			inside: typeInside
-		},
-	],
 	'keyword': keywords,
 	'boolean': boolean,
 	'function': /\b\w+(?=\()/,

@@ -20,10 +20,7 @@ languages.trig = languages.turtle = {
 	'function': {
 		pattern: /(?:(?![-.\d\xb7])[-.\w\xb7\xc0-\ufffd]+)?:(?:(?![-.])(?:[-.:\w\xc0-\ufffd]|%[a-f\d]{2}|\\.)+)?/i,
 		inside: {
-			'local-name': {
-				pattern: /(:)[\s\S]+/,
-				lookbehind: true
-			},
+			'local-name': /(?<=:)[\s\S]+/,
 			'prefix': {
 				pattern: /[\s\S]+/,
 				inside: {

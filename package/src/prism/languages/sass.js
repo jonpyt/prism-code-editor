@@ -3,17 +3,11 @@ import { extend, insertBefore } from '../utils/language.js';
 import './css.js';
 
 var variable = /\$[-\w]+|#\{\$[-\w]+\}/;
-var operator = {
-	pattern: /[%/*+]|[!=]=|<=?|>=?|\b(?:and|not|or)\b|(\s)-(?!\S)/,
-	lookbehind: true
-};
+var operator = /[%/*+]|[!=]=|<=?|>=?|\b(?:and|not|or)\b|(?<=\s)-(?!\S)/;
 
 var sass = languages.sass = extend('css', {
 	// Sass comments don't need to be closed, only indented
-	'comment': {
-		pattern: /^([ \t]*)\/[/*].*(?:$\s*?\n\1[ \t]+\S.*)*/mg,
-		lookbehind: true
-	}
+	'comment': /(?<=^([ \t]*)(?=\/))\/[/*].*(?:$\s*?\n\1[ \t]+\S.*)*/mg
 });
 
 insertBefore(sass, 'atrule', {
@@ -42,13 +36,7 @@ insertBefore(sass, 'property', {
 	'property-line': {
 		pattern: /^[ \t]*(?:[^:\s]+ *:.*|:[^:\s].*)/mg,
 		inside: {
-			'property': [
-				/[^:\s]+(?=\s*:)/,
-				{
-					pattern: /(:)[^:\s]+/,
-					lookbehind: true
-				}
-			],
+			'property': /[^:\s]+(?=\s*:)|(?<=:)[^:\s]+/,
 			'punctuation': /:/,
 			'variable': variable,
 			'operator': operator,
@@ -62,8 +50,5 @@ delete sass.important;
 // Now that whole lines for other patterns are consumed,
 // what's left should be selectors
 insertBefore(sass, 'punctuation', {
-	'selector': {
-		pattern: /^([ \t]*)\S(?:,[^\n,]+|[^\n,]*)(?:,[^\n,]+)*(?:,\n\1[ \t]+\S(?:,[^\n,]+|[^\n,]*)(?:,[^\n,]+)*)*/mg,
-		lookbehind: true
-	}
+	'selector': /(?<=^([ \t]*)(?!\s))\S(?:,[^\n,]+|[^\n,]*)(?:,[^\n,]+)*(?:,\n\1[ \t]+\S(?:,[^\n,]+|[^\n,]*)(?:,[^\n,]+)*)*/mg
 });

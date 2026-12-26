@@ -2,22 +2,22 @@ import { languages } from '../core.js';
 
 var interpolationPattern = /#\{(?:[^"{}]|\{[^{}]*\}|"(?:\\[\s\S]|[^\\\n"])*")*\}/.source;
 
-languages.trickle = languages.troy = languages.tremor = {
+var expression = {
+	pattern: /[\s\S]+/
+};
+
+expression.inside = languages.trickle = languages.troy = languages.tremor = {
 	'comment': /\/\*[\s\S]*?\*\/|(?:--|\/\/|#).*/,
 	'interpolated-string': {
 		pattern: RegExp(
-			`(^|[^\\\\])(?:"""(?:\\\\[\\s\\S]|[^\\\\"#]|"(?!"")|#(?!\\{)|${interpolationPattern})*"""|"(?:\\\\[\\s\\S]|[^\\\\\n"#]|#(?!\\{)|${interpolationPattern})*")`, 'g'
+			`(?<!\\\\)(?:"""(?:\\\\[\\s\\S]|[^\\\\"#]|"(?!"")|#(?!\\{)|${interpolationPattern})*"""|"(?:\\\\[\\s\\S]|[^\\\\\n"#]|#(?!\\{)|${interpolationPattern})*")`, 'g'
 		),
-		lookbehind: true,
 		inside: {
 			'interpolation': {
 				pattern: RegExp(interpolationPattern),
 				inside: {
 					'punctuation': /^..|\}$/g,
-					'expression': {
-						pattern: /[\s\S]+/,
-						inside: 'tremor'
-					}
+					'expression': expression
 				}
 			},
 			'string': /[\s\S]+/
@@ -26,10 +26,7 @@ languages.trickle = languages.troy = languages.tremor = {
 	'extractor': {
 		pattern: /\b[a-z_]\w*\|(?:\\[\s\S]|[^\\\n|])*\|/gi,
 		inside: {
-			'regex': {
-				pattern: /(^re)\|[\s\S]+/,
-				lookbehind: true
-			},
+			'regex': /(?<=^re)\|[\s\S]+/,
 			'function': /^\w+/,
 			'value': /\|[\s\S]+/
 		}

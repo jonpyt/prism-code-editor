@@ -19,15 +19,13 @@ var range = RegExp(rangeChar + '-' + rangeChar);
 
 // the name of a capturing group
 var groupName = {
-	pattern: /(<|')[^<>']+(?=[>']$)/,
-	lookbehind: true,
+	pattern: /(?<=<|')[^<>']+(?=[>']$)/,
 	alias: 'variable'
 };
 
 languages.regex = {
 	'char-class': {
-		pattern: /((?:^|[^\\])(?:\\\\)*)\[(?:\\[\s\S]|[^\\\]])*\]/,
-		lookbehind: true,
+		pattern: /(?<=(?<!\\)(?:\\\\)*(?=\[))\[(?:\\[\s\S]|[^\\\]])*\]/,
 		inside: {
 			'char-class-punctuation': {
 				pattern: /^.|.$/g,
@@ -79,8 +77,7 @@ languages.regex = {
 			// https://docs.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference?view=netframework-4.7.2#grouping-constructs
 
 			// (), (?<name>), (?'name'), (?>), (?:), (?=), (?!), (?<=), (?<!), (?is-m), (?i-m:)
-			pattern: /(\()\?(?:<[^<>']+>|'[^<>']+'|[>:]|<?[!=]|[idmnsuxU]+(?:-[idmnsuxU]+)?:?)/,
-			lookbehind: true,
+			pattern: /(?<=\()\?(?:<[^<>']+>|'[^<>']+'|[>:]|<?[!=]|[idmnsuxU]+(?:-[idmnsuxU]+)?:?)/,
 			inside: {
 				'group-name': groupName
 			}

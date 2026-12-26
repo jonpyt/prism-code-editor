@@ -5,19 +5,14 @@ import { languages } from '../core.js';
 languages['go-mod'] = languages['go-module'] = {
 	'comment': /\/\/.*/,
 	'version': {
-		pattern: /(^|[\s()[\],])v\d+\.\d+\.\d+(?:[+-][\w.+-]*)?(?![^\s()[\],])/,
-		lookbehind: true,
+		pattern: /(?<=^|[\s()[\],])v\d+\.\d+\.\d+(?:[+-][\w.+-]*)?(?![^\s()[\],])/,
 		alias: 'number'
 	},
 	'go-version': {
-		pattern: /((?:^|\s)go\s+)\d+(?:\.\d+){1,2}/,
-		lookbehind: true,
+		pattern: /(?<=(?<!\S)go\s+\b)\d+(?:\.\d+){1,2}/,
 		alias: 'number'
 	},
-	'keyword': {
-		pattern: /^([ \t]*)(?:exclude|go|module|replace|require|retract)\b/m,
-		lookbehind: true
-	},
+	'keyword': /(?<=^[ \t]*\b)(?:exclude|go|module|replace|require|retract)\b/m,
 	'operator': /=>/,
 	'punctuation': /[()[\],]/
 };

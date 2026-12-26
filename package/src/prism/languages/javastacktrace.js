@@ -12,22 +12,14 @@ languages.javastacktrace = {
 	// Caused by: MidLevelException: LowLevelException
 	// Suppressed: Resource$CloseFailException: Resource ID = 0
 	'summary': {
-		pattern: /^([ \t]*)(?:(?:Caused by:|Suppressed:|Exception in thread "[^"]*")[ \t]+)?[$\w.]+(?::.*)?$/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?!\s))(?:(?:Caused by:|Suppressed:|Exception in thread "[^"]*")[ \t]+)?[$\w.]+(?::.*)?$/m,
 		inside: {
-			'keyword': {
-				pattern: /^([ \t]*)(?:(?:Caused by|Suppressed)(?=:)|Exception in thread)/m,
-				lookbehind: true
-			},
+			'keyword': /(?<=^[ \t]*\b)(?:(?:Caused by|Suppressed)(?=:)|Exception in thread)/m,
 
 			// the current thread if the summary starts with 'Exception in thread'
-			'string': {
-				pattern: /^(\s*)"[^"]*"/,
-				lookbehind: true
-			},
+			'string': /(?<=^\s*(?="))"[^"]*"/,
 			'exceptions': {
-				pattern: /^(:?\s*)[$\w.]+(?=:|$)/,
-				lookbehind: true,
+				pattern: /(?<=^:?\s*(?!\s))[$\w.]+(?=:|$)/,
 				inside: {
 					'class-name': /[$\w]+$/,
 					'namespace': /\b[a-z]\w*\b/,
@@ -35,8 +27,7 @@ languages.javastacktrace = {
 				}
 			},
 			'message': {
-				pattern: /(:\s*)\S.*/,
-				lookbehind: true,
+				pattern: /(?<=:\s*(?!\s)).+/,
 				alias: 'string'
 			},
 			'punctuation': /:/
@@ -65,19 +56,14 @@ languages.javastacktrace = {
 	// https://github.com/matcdac/jdk/blob/2305df71d1b7710266ae0956d73927a225132c0f/src/java.base/share/classes/java/lang/module/ModuleDescriptor.java#L1108
 	// However, to keep this simple, a version will be matched by the pattern /@[$\w.+-]*/.
 	'stack-frame': {
-		pattern: /^([ \t]*)at (?:[$\w./]|@[$\w.+-]*\/)+(?:<init>)?\([^()]*\)/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\b)at (?:[$\w./]|@[$\w.+-]*\/)+(?:<init>)?\([^()]*\)/m,
 		inside: {
-			'keyword': {
-				pattern: /^(\s*)at(?= )/,
-				lookbehind: true
-			},
+			'keyword': /(?<=^\s*\b)at(?= )/,
 			'source': [
 				// (Main.java:15)
 				// (Main.scala:15)
 				{
-					pattern: /(\()\w+\.\w+:\d+(?=\))/,
-					lookbehind: true,
+					pattern: /(?<=\()\w+\.\w+:\d+(?=\))/,
 					inside: {
 						'file': /^\w+\.\w+/,
 						'punctuation': /:/,
@@ -91,8 +77,7 @@ languages.javastacktrace = {
 				// (Native Method)
 				// (...something...)
 				{
-					pattern: /(\()[^()]+(?=\))/,
-					lookbehind: true,
+					pattern: /(?<=\()[^()]+(?=\))/,
 					inside: {
 						'keyword': /^(?:Native Method|Unknown Source)$/
 					}
@@ -101,18 +86,15 @@ languages.javastacktrace = {
 			'class-name': /[$\w]+(?=\.(?:<init>|[$\w]+)\()/,
 			'function': /(?:<init>|[$\w]+)(?=\()/,
 			'class-loader': {
-				pattern: /(\s)[a-z]\w*(?:\.[a-z]\w*)*(?=\/[\w@$.]*\/)/,
-				lookbehind: true,
+				pattern: /(?<=\s)[a-z]\w*(?:\.[a-z]\w*)*(?=\/[\w@$.]*\/)/,
 				alias: 'namespace',
 				inside: dotPunctuation
 			},
 			'module': {
-				pattern: /([\s/])[a-z]\w*(?:\.[a-z]\w*)*(?:@[$\w.+-]*)?(?=\/)/,
-				lookbehind: true,
+				pattern: /(?<=[\s/])[a-z]\w*(?:\.[a-z]\w*)*(?:@[$\w.+-]*)?(?=\/)/,
 				inside: {
 					'version': {
-						pattern: /(@)[\s\S]+/,
-						lookbehind: true,
+						pattern: /(?<=@)[\s\S]+/,
 						alias: 'number'
 					},
 					'punctuation': /[@.]/
@@ -129,8 +111,7 @@ languages.javastacktrace = {
 	// ... 32 more
 	// ... 32 common frames omitted
 	'more': {
-		pattern: /^([ \t]*)\.{3} \d+ [a-z]+(?: [a-z]+)*/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?!\s))\.{3} \d+ [a-z]+(?: [a-z]+)*/m,
 		inside: {
 			'punctuation': /\.{3}/,
 			'number': /\d+/,

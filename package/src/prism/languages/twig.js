@@ -9,8 +9,7 @@ languages.twig = {
 		inside: {
 			'comment': /^\{#[\s\S]+/,
 			'tag-name': {
-				pattern: /(^\{%-?\s*)\w+/,
-				lookbehind: true,
+				pattern: /(?<=^\{%-?\s*\b)\w+/,
 				alias: 'keyword'
 			},
 			'delimiter': {
@@ -27,13 +26,7 @@ languages.twig = {
 			'keyword': /\b(?:even|if|odd)\b/,
 			'boolean': /\b(?:false|true|null)\b/,
 			'number': /\b0x[a-fA-F\d]+|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:[Ee][+-]?\d+)?/,
-			'operator': [
-				{
-					pattern: /(\s)(?:and|b-and|b-x?or|ends with|in|is|matches|not|or|same as|starts with)(?!\S)/,
-					lookbehind: true
-				},
-				/[=<>]=?|!=|\*\*?|\/\/?|\?:?|[~%|+-]/
-			],
+			'operator': /(?<=\s)(?:and|b-and|b-x?or|ends with|in|is|matches|not|or|same as|starts with)(?!\S)|[=<>]=?|!=|\*\*?|\/\/?|\?:?|[~%|+-]/,
 			'punctuation': /[()[\]{}.,:]/
 		}
 	},

@@ -20,24 +20,9 @@ languages.erlang = {
 		/(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:e[+-]?\d+)?/i
 	],
 	'function': /\b[a-z][\w@]*(?=\()/,
-	'variable': {
-		// Look-behind is used to prevent wrong highlighting of atoms containing "@"
-		pattern: /(^|[^@])(?:\b|\?)[A-Z_][\w@]*/,
-		lookbehind: true
-	},
-	'operator': [
-		/[:=<>/]=|=[:/]=|\+\+?|--?|[!=/*]|\b(?:andalso|b?and|b?not|b?x?or|bs[lr]|div|orelse|rem)\b/,
-		{
-			// We don't want to match <<
-			pattern: /(^|[^<])<(?!<)/,
-			lookbehind: true
-		},
-		{
-			// We don't want to match >>
-			pattern: /(^|[^>])>(?!>)/,
-			lookbehind: true
-		}
-	],
+	// Look-behind is used to prevent wrong highlighting of atoms containing "@"
+	'variable': /(?<!@)(?:\b|\?)[A-Z_][\w@]*/,
+	'operator': /[:=<>/]=|=[:/]=|\+\+?|--?|[!=/*]|\b(?:andalso|b?and|b?not|b?x?or|bs[lr]|div|orelse|rem)\b|(?<!<)<(?!<)|(?<!>)>(?!>)/,
 	'atom': /\b[a-z][\w@]*/,
 	'punctuation': /[()[\]{}.,:;#|]|<<|>>/
 

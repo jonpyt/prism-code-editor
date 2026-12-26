@@ -5,8 +5,7 @@ import { languages } from '../core.js';
  * @param {string} lang
  */
 var headerValueOf = (name, lang) => ({
-	pattern: RegExp('(^(?:' + name + '):[ \t]*)\\S[^]*', 'i'),
-	lookbehind: true,
+	pattern: RegExp('(?<=^(?:' + name + '):[ \t]*(?!\\s))[^]+', 'i'),
 	alias: lang && 'language-' + lang,
 	inside: lang
 });
@@ -22,8 +21,7 @@ var http = languages.http = {
 			},
 			// Request Target e.g. http://example.com, /path/to/file
 			'request-target': {
-				pattern: /^(\s)[h/]\S*/,
-				lookbehind: true,
+				pattern: /(?<=^\s)[h/]\S*/,
 				alias: 'url',
 				inside: 'uri'
 			},
@@ -44,8 +42,7 @@ var http = languages.http = {
 			},
 			// Status Code
 			'status-code': {
-				pattern: /^( )\d+(?= )/,
-				lookbehind: true,
+				pattern: /(?<=^ )\d+(?= )/,
 				alias: 'number'
 			},
 			// Reason Phrase
@@ -73,8 +70,7 @@ var http = languages.http = {
 		? '(?:' + contentType + '|\\w+/(?:[\\w.-]+\\+)+' + lang + '(?![\\w.+-]))' : contentType;
 
 	http[contentType.replace('/', '-')] = {
-		pattern: RegExp('(content-type:\\s*'+ pattern + '(?:;.*)?(?:\n[\\w-].*)*\n)[^\\w \t-][^]*', 'i'),
-		lookbehind: true,
+		pattern: RegExp('(?<=content-type:\\s*'+ pattern + '(?:;.*)?(?:\n[\\w-].*)*\n)[^\\w \t-][^]*', 'i'),
 		alias: 'language-' + lang,
 		inside: lang == 'json' ? languages.json || 'js' : lang
 	};

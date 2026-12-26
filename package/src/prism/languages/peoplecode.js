@@ -5,13 +5,11 @@ languages.pcode = languages.peoplecode = {
 	'string': /'(?:''|[^\n'])*'(?!')|"(?:""|[^\n"])*"(?!")/g,
 	'variable': /%\w+/,
 	'function-definition': {
-		pattern: /((?:^|[^\w-])(?:function|method)\s+)\w+/i,
-		lookbehind: true,
+		pattern: /(?<=(?<![\w-])(?:function|method)\s+\b)\w+/i,
 		alias: 'function'
 	},
 	'class-name': {
-		pattern: /((?:^|[^-\w])(?:as|catch|class|component|create|extends|global|implements|instance|local|of|property|returns)\s+)\w+(?::\w+)*/i,
-		lookbehind: true,
+		pattern: /(?<=(?<![-\w])(?:as|catch|class|component|create|extends|global|implements|instance|local|of|property|returns)\s+\b)\w+(?::\w+)*/i,
 		inside: {
 			'punctuation': /:/
 		}

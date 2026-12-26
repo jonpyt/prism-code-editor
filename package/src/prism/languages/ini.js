@@ -8,13 +8,9 @@ languages.ini = {
 	 * @see {@link https://github.com/PrismJS/prism/issues/2775#issuecomment-787477723}
 	 */
 
-	'comment': {
-		pattern: /(^[ \f\t\v]*)[#;].*/m,
-		lookbehind: true
-	},
+	'comment': /(?<=^[ \f\t\v]*(?=[#;])).+/m,
 	'section': {
-		pattern: /(^[ \f\t\v]*)\[[^\n\]]*\]?/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \f\t\v]*(?=\[))[^\n\]]+\]?/m,
 		inside: {
 			'section-name': {
 				pattern: /(^\[[ \f\t\v]*)[^ \f\t\v\]]+(?:[ \f\t\v]+[^ \f\t\v\]]+)*/,
@@ -34,10 +30,7 @@ languages.ini = {
 		lookbehind: true,
 		alias: 'attr-value',
 		inside: {
-			'inner-value': {
-				pattern: /^(["']).+(?=\1$)/,
-				lookbehind: true
-			}
+			'inner-value': /(?<=^(["'])).+(?=\1$)/,
 		}
 	},
 	'punctuation': /=/

@@ -8,16 +8,11 @@ languages.smali = {
 	'string': /"(?:\\.|[^\\\n"])*"|'(?:[^\\\n']|\\(?:.|u[a-fA-F\d]{4}))'/g,
 
 	'class-name': {
-		pattern: /(^|[^L])L(?:(?:\w+|`[^\n`]*`)\/)*(?:[$\w]+|`[^\n`]*`)(?=\s*;)/,
-		lookbehind: true,
+		pattern: /(?<!L)L(?:(?:\w+|`[^\n`]*`)\/)*(?:[$\w]+|`[^\n`]*`)(?=\s*;)/,
 		inside: {
-			'class-name': {
-				pattern: /(^L|\/)(?:[$\w]+|`[^\n`]*`)$/,
-				lookbehind: true
-			},
+			'class-name': /(?<=^L|\/)(?:[$\w]+|`[^\n`]*`)$/,
 			'namespace': {
-				pattern: /^(L)(?:(?:\w+|`[^\n`]*`)\/)+/,
-				lookbehind: true,
+				pattern: /(?<=^L)(?:(?:\w+|`[^\n`]*`)\/)+/,
 				inside: {
 					'punctuation': /\//
 				}
@@ -25,59 +20,28 @@ languages.smali = {
 			'builtin': /^L/
 		}
 	},
-	'builtin': [
-		{
-			// Reference: https://github.com/JesusFreke/smali/wiki/TypesMethodsAndFields#types
-			pattern: /([()[;])[BCDFIJSVZ]+/,
-			lookbehind: true
-		},
-		{
-			// e.g. .field mWifiOnUid:I
-			pattern: /([$\w>]:)[BCDFIJSVZ]/,
-			lookbehind: true
-		}
-	],
+	// Reference: https://github.com/JesusFreke/smali/wiki/TypesMethodsAndFields#types
+	'builtin': /(?<=[()[;])[BCDFIJSVZ]+|(?<=[$\w>]:)[BCDFIJSVZ]/,
 	'keyword': [
-		{
-			pattern: /(\.end\s+)[\w-]+/,
-			lookbehind: true
-		},
-		{
-			pattern: /(^|[^\w.-])\.(?!\d)[\w-]+/,
-			lookbehind: true
-		},
-		{
-			pattern: /(^|[^\w.-])(?:abstract|annotation|bridge|constructor|enum|final|interface|private|protected|public|runtime|static|synthetic|system|transient)(?![\w.-])/,
-			lookbehind: true
-		}
+		/(?<=\.end\s+(?!\s))[\w-]+/,
+		/(?<![\w.-])(?:\.(?!\d)[\w-]+|(?:abstract|annotation|bridge|constructor|enum|final|interface|private|protected|public|runtime|static|synthetic|system|transient)(?![\w.-]))/
 	],
-	'function': {
-		pattern: /(^|[^\w.-])(?:\w+|<[$\w-]+>)(?=\()/,
-		lookbehind: true
-	},
+	'function': /(?<![\w.-])(?:\w+|<[$\w-]+>)(?=\()/,
 
 	'field': {
 		pattern: /[$\w]+(?=:)/,
 		alias: 'variable'
 	},
 	'register': {
-		pattern: /(^|[^\w.-])[vp]\d(?![\w.-])/,
-		lookbehind: true,
+		pattern: /(?<![\w.-])[vp]\d(?![\w.-])/,
 		alias: 'variable'
 	},
 
-	'boolean': {
-		pattern: /(^|[^\w.-])(?:false|true)(?![\w.-])/,
-		lookbehind: true
-	},
-	'number': {
-		pattern: /(^|[^/\w.-])-?(?:NaN|Infinity|0x(?:[a-f\d]+(?:\.[a-f\d]*)?|\.[a-f\d]+)(?:p[+-]?[a-f\d]+)?|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)[dflst]?(?![\w.-])/i,
-		lookbehind: true
-	},
+	'boolean': /(?<![\w.-])(?:false|true)(?![\w.-])/,
+	'number': /(?<![\w./-])-?(?:NaN|Infinity|0x(?:[a-f\d]+(?:\.[a-f\d]*)?|\.[a-f\d]+)(?:p[+-]?[a-f\d]+)?|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)[dflst]?(?![\w.-])/i,
 
 	'label': {
-		pattern: /(:)\w+/,
-		lookbehind: true,
+		pattern: /(?<=:)\w+/,
 		alias: 'property'
 	},
 

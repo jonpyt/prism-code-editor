@@ -18,8 +18,7 @@ var classInside = {
 
 // based on the java naming conventions
 var className = {
-	pattern: RegExp(`(^|[^\\w.])${classNamePrefix}[A-Z](?:[\\d_A-Z]*[a-z]\\w*)?\\b`),
-	lookbehind: true,
+	pattern: RegExp(`(?<![\\w.])${classNamePrefix}[A-Z](?:[\\d_A-Z]*[a-z]\\w*)?\\b`),
 	inside: classInside
 };
 
@@ -36,13 +35,9 @@ languages.java = {
 		alias: 'string'
 	},
 	'char': /'(?:\\.|[^\\\n']){1,6}'/g,
-	'string': {
-		pattern: /(^|[^\\])"(?:\\.|[^\\\n"])*"/g,
-		lookbehind: true
-	},
+	'string': /(?<!\\)"(?:\\.|[^\\\n"])*"/g,
 	'annotation': {
-		pattern: /(^|[^.])@\w+(?:\s*\.\s*\w+)*/,
-		lookbehind: true,
+		pattern: /(?<!\.)@\w+(?:\s*\.\s*\w+)*/,
 		alias: 'punctuation'
 	},
 	'generics': {
@@ -56,8 +51,7 @@ languages.java = {
 	},
 	'import': [
 		{
-			pattern: RegExp(`(\\bimport\\s+)${classNamePrefix}(?:[A-Z]\\w*|\\*)(?=\\s*;)`),
-			lookbehind: true,
+			pattern: RegExp(`(?<=\\bimport\\s+(?!\\s))${classNamePrefix}(?:[A-Z]\\w*|\\*)(?=\\s*;)`),
 			inside: {
 				'namespace': namespace,
 				'punctuation': /\./,
@@ -66,8 +60,7 @@ languages.java = {
 			}
 		},
 		{
-			pattern: RegExp(`(\\bimport\\s+static\\s+)${classNamePrefix}(?:\\w+|\\*)(?=\\s*;)`),
-			lookbehind: true,
+			pattern: RegExp(`(?<=\\bimport\\s+static\\s+(?!\\s))${classNamePrefix}(?:\\w+|\\*)(?=\\s*;)`),
 			alias: 'static',
 			inside: {
 				'namespace': namespace,
@@ -79,10 +72,7 @@ languages.java = {
 		}
 	],
 	'namespace': {
-		pattern: RegExp(
-			`(\\b(?:exports|import(?:\\s+static)?|module|opens?|package|provides|requires|to|transitive|uses|with)\\s+)(?!${keywords.source})[a-z]\\w*(?:\\.[a-z]\\w*)*\\.?`
-		),
-		lookbehind: true,
+		pattern: RegExp(`(?<=\\b(?:exports|import(?:\\s+static)?|module|opens?|package|provides|requires|to|transitive|uses|with)\\s+\\b)(?!${keywords.source})[a-z]\\w*(?:\\.[a-z]\\w*)*\\.?`),
 		inside: dotPunctuation
 	},
 	'class-name': [
@@ -90,29 +80,17 @@ languages.java = {
 		{
 			// variables, parameters, and constructor references
 			// this to support class names (or generic parameters) which do not contain a lower case letter (also works for methods)
-			pattern: RegExp(`(^|[^\\w.])${classNamePrefix}[A-Z]\\w*(?=\\s+\\w+\\s*[;,=()]|\\s*(?:\\[[\\s,]*\\]\\s*)?::\\s*new\\b)`),
-			lookbehind: true,
-			inside: classInside
-		},
-		{
 			// class names based on keyword
 			// this to support class names (or generic parameters) which do not contain a lower case letter (also works for methods)
-			pattern: RegExp(`(\\b(?:class|enum|extends|implements|instanceof|interface|new|record|throws)\\s+)${classNamePrefix}[A-Z]\\w*\\b`),
-			lookbehind: true,
+			pattern: RegExp(`(?<![\\w.])${classNamePrefix}[A-Z]\\w*(?=\\s+\\w+\\s*[;,=()]|\\s*(?:\\[[\\s,]*\\]\\s*)?::\\s*new\\b)|(?<=\\b(?:class|enum|extends|implements|instanceof|interface|new|record|throws)\\s+\\b)${classNamePrefix}[A-Z]\\w*\\b`),
 			inside: classInside
-		}
+		},
 	],
 	'keyword': keywords,
 	'boolean': boolean,
-	'function': {
-		pattern: /\b\w+(?=\()|(::\s*)[a-z_]\w*/,
-		lookbehind: true
-	},
+	'function': /\b\w+(?=\()|(?<=::\s*\b)[a-z_]\w*/,
 	'number': /\b0b[01][01_]*l?\b|\b0x(?:\.[a-f\d_p+-]+|[a-f\d_]+(?:\.[a-f\d_p+-]+)?)\b|(?:\b\d[\d_]*(?:\.[\d_]*)?|\B\.\d[\d_]*)(?:e[+-]?\d[\d_]*)?[dfl]?/i,
 	'constant': /\b[A-Z][A-Z_\d]+\b/,
-	'operator': {
-		pattern: /(^|[^.])(?:<<=?|>>>?=?|->|--|\+\+|&&|\|\||::|[?:~]|[%&|^!=<>/*+-]=?)/m,
-		lookbehind: true
-	},
+	'operator': /(?<!\.)(?:<<=?|>>>?=?|->|--|\+\+|&&|\|\||::|[?:~]|[%&|^!=<>/*+-]=?)/m,
 	'punctuation': clikePunctuation
 };

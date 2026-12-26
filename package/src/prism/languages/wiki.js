@@ -7,8 +7,7 @@ var tagInside = languages.html.tag.inside;
 insertBefore(
 	languages.wiki = extend('html', {
 		'block-comment': {
-			pattern: /(^|[^\\])\/\*[\s\S]*?\*\//,
-			lookbehind: true,
+			pattern: /(?<!\\)\/\*[\s\S]*?\*\//,
 			alias: 'comment'
 		},
 		'heading': {
@@ -23,14 +22,10 @@ insertBefore(
 			pattern: /('{2,5}).+?\1/,
 			inside: {
 				'bold-italic': {
-					pattern: /(''''').+?(?=\1)/,
-					lookbehind: true,
+					pattern: /(?<=''''').+?(?=''''')/,
 					alias: 'bold italic'
 				},
-				'bold': {
-					pattern: /(''')[^'].*(?=\1)/,
-					lookbehind: true
-				},
+				'bold': /(?<=''')[^'].*(?=''')/,
 				'italic': /[^'].*(?='')/,
 				'punctuation': /.+/
 			}
@@ -59,8 +54,7 @@ insertBefore(
 		// ! style="text-align:left;"| Item
 		// |}
 		'table-tag': {
-			pattern: /((?:^|[|!])[|!])[^\n|]+\|(?!\|)/m,
-			lookbehind: true,
+			pattern: /(?<=(?:^|[|!])[|!])[^\n|]+\|(?!\|)/m,
 			inside: {
 				'table-bar': {
 					pattern: /\|$/,

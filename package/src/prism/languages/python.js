@@ -2,10 +2,7 @@ import { languages, rest } from '../core.js';
 import { clikePunctuation, dotPunctuation } from '../utils/patterns.js';
 
 var inside = {
-	'format-spec': {
-		pattern: /(:)[^(){}:]+(?=\}$)/,
-		lookbehind: true
-	},
+	'format-spec': /(?<=:)[^(){}:]+(?=\}$)/,
 	'conversion-option': {
 		pattern: /![sra](?=[:}]$)/,
 		alias: 'punctuation'
@@ -19,8 +16,7 @@ inside[rest] = languages.py = languages.python = {
 		inside: {
 			'interpolation': {
 				// "{" <expression> <optional "!s", "!r", or "!a"> <optional ":" format specifier> "}"
-				pattern: /((?:^|[^{])(?:\{\{)*)\{(?!\{)(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\}/,
-				lookbehind: true,
+				pattern: /(?<=(?<!\{)(?:\{\{)*(?!\{\{))\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\}/,
 				inside: inside
 			},
 			'string': /[\s\S]+/
@@ -31,17 +27,10 @@ inside[rest] = languages.py = languages.python = {
 		alias: 'string'
 	},
 	'string': /(?:br?|rb?|u)?(["'])(?:\\[\s\S]|(?!\1)[^\\\n])*\1/gi,
-	'function': {
-		pattern: /((?:^|\s)def[ \t]+)(?!\d)\w+(?=\s*\()/,
-		lookbehind: true
-	},
-	'class-name': {
-		pattern: /(\bclass\s+)\w+/i,
-		lookbehind: true
-	},
+	'function': /(?<=(?<!\S)def[ \t]+\b)(?!\d)\w+(?=\s*\()/,
+	'class-name': /(?<=\bclass\s+\b)\w+/i,
 	'decorator': {
-		pattern: /(^[ \t]*)@\w+(?:\.\w+)*/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=@))@\w+(?:\.\w+)*/m,
 		alias: 'annotation punctuation',
 		inside: dotPunctuation
 	},

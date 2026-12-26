@@ -6,10 +6,7 @@ import { clikeComment } from '../utils/patterns.js';
 
 languages.avdl =languages['avro-idl'] = {
 	'comment': clikeComment,
-	'string': {
-		pattern: /(^|[^\\])"(?:\\.|[^\\\n"])*"/g,
-		lookbehind: true
-	},
+	'string': /(?<![\\])"(?:\\.|[^\\\n"])*"/g,
 
 	'annotation': {
 		pattern: /@(?:[$\w.-]|`[^\n`]+`)+/g,
@@ -21,18 +18,12 @@ languages.avdl =languages['avro-idl'] = {
 	},
 	'identifier': /`[^\n`]+`/g,
 
-	'class-name': {
-		pattern: /(\b(?:enum|error|protocol|record|throws)\b\s+)[$\w]+/g,
-		lookbehind: true
-	},
+	'class-name': /(?<=\b(?:enum|error|protocol|record|throws)\b\s+(?!\s))[$\w]+/g,
 	'keyword': /\b(?:array|boolean|bytes|date|decimal|double|enum|error|false|true|fixed|float|idl|import|int|local_timestamp_ms|long|map|null|oneway|protocol|record|schema|string|throws|time_ms|timestamp_ms|union|uuid|void)\b/,
 	'function': /\b[a-z_]\w*(?=\s*\()/i,
 
 	'number': [
-		{
-			pattern: /(^|[^\w.])-?(?:(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|0x(?:[a-f\d]+(?:\.[a-f\d]*)?|\.[a-f\d]+)(?:p[+-]?\d+)?)[dfl]?(?![\w.])/i,
-			lookbehind: true
-		},
+		/(?<![\w.])-?(?:(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|0x(?:[a-f\d]+(?:\.[a-f\d]*)?|\.[a-f\d]+)(?:p[+-]?\d+)?)[dfl]?(?![\w.])/i,
 		/-?\b(?:Infinity|NaN)\b/
 	],
 

@@ -7,8 +7,7 @@ languages.smalltalk = {
 	'string': /'(?:''|[^'])*'/g,
 	'symbol': /#[a-z\d]+|#(?:-|([+/\\*~<>=@%|&?!])\1?)|#(?=\()/i,
 	'block-arguments': {
-		pattern: /(\[\s*):[^\[|]*\|/,
-		lookbehind: true,
+		pattern: /(?<=\[\s*(?=:))[^\[|]+\|/,
 		inside: {
 			'variable': /:[a-z\d]+/i,
 			'punctuation': /\|/

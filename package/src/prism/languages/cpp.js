@@ -8,21 +8,16 @@ var keyword = /\b(?:alignas|alignof|asm|auto|bool|break|case|catch|char|char16_t
 
 var cpp = languages.cpp = extend('c', {
 	'class-name': [
-		{
-			pattern: RegExp(`(\\b(?:class|concept|enum|struct|typename)\\s+)(?!${keyword.source})\\w+`),
-			lookbehind: true
-		},
+		RegExp(`(?<=\\b(?:class|concept|enum|struct|typename)\\s+\\b)(?!${keyword.source})\\w+`),
 		// This is intended to capture the class name of method implementations like:
 		//   void foo::bar() const {}
 		// However! The `foo` in the above example could also be a namespace, so we only capture the class name if
 		// it starts with an uppercase letter. This approximation should give decent results.
-		/\b[A-Z]\w*(?=\s*::\s*\w+\s*\()/,
 		// This will capture the class name before destructors like:
 		//   Foo::~Foo() {}
-		/\b[a-z_]\w*(?=\s*::\s*~\w+\s*\()/i,
 		// This also intends to capture the class name of method implementations but here the class has template
 		// parameters, so it can't be a namespace (until C++ adds generic namespaces).
-		/\b\w+(?=\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>\s*::\s*\w+\s*\()/
+		/\b[A-Z]\w*(?=\s*::\s*\w+\s*\()|\b(?!\d)\w+(?=\s*::\s*~\w+\s*\()|\b\w+(?=\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>\s*::\s*\w+\s*\()/
 	],
 	'keyword': keyword,
 	'number': /(?:\b0b[01']+|\b0x(?:[a-f\d']+(?:\.[a-f\d']*)?|\.[a-f\d']+)(?:p[+-]?[\d']+)?|(?:\b[\d']+(?:\.[\d']*)?|\B\.[\d']+)(?:e[+-]?[\d']+)?)[ful]{0,4}/gi,
@@ -34,9 +29,8 @@ insertBefore(cpp, 'string', {
 	'module': {
 		// https://en.cppreference.com/w/cpp/language/modules
 		pattern: re(
-			/(\b(?:import|module)\s+)(?:"(?:\\[\s\S]|[^\\\n"])*"|<[^<>\n]*>|<0>(?:\s*:\s*<0>)?|:\s*<0>)/.source, [`\\b(?!${keyword.source})\\w+(?:\\s*\\.\\s*\\w+)*\\b`], 'g'
+			/(?<=\b(?:import|module)\s+(?!\s))(?:"(?:\\[\s\S]|[^\\\n"])*"|<[^<>\n]*>|<0>(?:\s*:\s*<0>)?|:\s*<0>)/.source, [`\\b(?!${keyword.source})\\w+(?:\\s*\\.\\s*\\w+)*\\b`], 'g'
 		),
-		lookbehind: true,
 		inside: {
 			'string': /^[<"][\s\S]+/,
 			'operator': /:/,
@@ -76,8 +70,7 @@ insertBefore(cpp, 'class-name', {
 	// the base clause is an optional list of parent classes
 	// https://en.cppreference.com/w/cpp/language/class
 	'base-clause': {
-		pattern: /(\b(?:class|struct)\s+\w+\s*:\s*)[^;{}"'\s]+(?:\s+[^;{}"'\s]+)*(?=\s*[;{])/g,
-		lookbehind: true,
+		pattern: /(?<=\b(?:class|struct)\s+\w+\s*:\s*(?!\s))[^;{}"'\s]+(?:\s+[^;{}"'\s]+)*(?=\s*[;{])/g,
 		inside: baseClauseInside
 	}
 });

@@ -10,12 +10,10 @@ var expression = {
 expression.inside = languages.gni = languages.gn = {
 	'comment': /#.*/,
 	'string-literal': {
-		pattern: /(^|[^\\"])"(?:\\.|[^\\\n"])*"/g,
-		lookbehind: true,
+		pattern: /(?<![\\"])"(?:\\.|[^\\\n"])*"/g,
 		inside: {
 			'interpolation': {
-				pattern: /((?:^|[^\\])(?:\\\\)*)\$(?:\{[\s\S]*?\}|(?!\d)\w+|0x[a-fA-F\d]{2})/,
-				lookbehind: true,
+				pattern: /(?<=(?<!\\)(?:\\\\)*(?=\$))\$(?:\{[\s\S]*?\}|(?!\d)\w+|0x[a-fA-F\d]{2})/,
 				inside: {
 					'number': /^\$0.+/,
 					'variable': /^\$\w+/,

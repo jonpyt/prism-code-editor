@@ -12,22 +12,14 @@ var constant = [
 		pattern: /\b(?:false|true)\b/i,
 		alias: 'boolean'
 	},
-	{
-		pattern: /(::\s*)\b[a-z_]\w*\b(?!\s*\()/gi,
-		lookbehind: true
-	},
-	{
-		pattern: /(\b(?:case|const)\s+)\b[a-z_]\w*(?=\s*[;=])/gi,
-		lookbehind: true
-	},
+	/(?<=::\s*\b)[a-z_]\w*\b(?!\s*\()|(?<=\b(?:case|const)\s+\b)[a-z_]\w*(?=\s*[;=])/gi,
 	/\b(?:null)\b/i,
 	/\b[A-Z_][A-Z\d_]*\b(?!\s*\()/,
 ];
 var number = /\b0b[01]+(?:_[01]+)*\b|\b0o[0-7]+(?:_[0-7]+)*\b|\b0x[a-f\d]+(?:_[a-f\d]+)*\b|(?:\b\d+(?:_\d+)*\.?(?:\d+(?:_\d+)*)?|\B\.\d+)(?:e[+-]?\d+)?/i;
 var operator = /<?=>|\?\?=?|\.{3}|\??->|[!=]==|::|--|\+\+|&&|\*\*=?|\|\||>>|<<|[?~]|[.%&|^!=<>/*+-]=?/;
 var stringInterpolation = {
-	pattern: /\{\$(?:[^{}]|\{(?:[^{}]|\{[^}]+\})*\})*\}|(^|[^\\{])\$+(?:\w+(?:\[[^\n[\]]*\]|->\w+)?)/,
-	lookbehind: true
+	pattern: /\{\$(?:[^{}]|\{(?:[^{}]|\{[^}]+\})*\})*\}|(?<![\\{])\$+(?:\w+(?:\[[^\n[\]]*\]|->\w+)?)/
 };
 var string = [
 	{
@@ -90,21 +82,18 @@ var php = stringInterpolation.inside = {
 		pattern: /#\[(?:[^"'\/#]|\/(?![*/])|\/\/.*$|#(?!\[).*$|\/\*(?:[^*]|\*(?!\/))*\*\/|"(?:\\[\s\S]|[^\\"])*"|'(?:\\[\s\S]|[^\\'])*')+\](?=\s*[a-z$#])/img,
 		inside: {
 			'attribute-content': {
-				pattern: /^(..)[\s\S]+(?=.)/,
-				lookbehind: true,
+				pattern: /(?<=^..)[\s\S]+(?=.)/,
 				// inside can appear subset of php
 				inside: {
 					'comment': comment,
 					'string': string,
 					'attribute-class-name': [
 						{
-							pattern: /([^:]|^)\b[a-z_]\w*(?!\\)\b/gi,
-							lookbehind: true,
+							pattern: /(?<!:)\b[a-z_]\w*(?!\\)\b/gi,
 							alias: 'class-name'
 						},
 						{
-							pattern: /([^:]|^)(?:\\?\b[a-z_]\w*)+/gi,
-							lookbehind: true,
+							pattern: /(?<!:)(?:\\?\b[a-z_]\w*)+/gi,
 							alias: 'class-name class-name-fully-qualified',
 							inside: backslashPunctuation
 						}
@@ -128,77 +117,47 @@ var php = stringInterpolation.inside = {
 		inside: backslashPunctuation
 	},
 	'class-name-definition': {
-		pattern: /(\b(?:class|enum|interface|trait)\s+)\b[a-z_]\w*(?!\\)\b/i,
-		lookbehind: true,
+		pattern: /(?<=\b(?:class|enum|interface|trait)\s+\b)[a-z_]\w*(?!\\)\b/i,
 		alias: 'class-name'
 	},
 	'function-definition': {
-		pattern: /(\bfunction\s+)[a-z_]\w*(?=\s*\()/i,
-		lookbehind: true,
+		pattern: /(?<=\bfunction\s+\b)[a-z_]\w*(?=\s*\()/i,
 		alias: 'function'
 	},
 	'keyword': [
 		{
-			pattern: /(\(\s*)\b(?:array|bool|boolean|float|int|integer|object|string)\b(?=\s*\))/gi,
-			lookbehind: true,
+			pattern: /(?<=\(\s*\b)(?:array|bool|boolean|float|int|integer|object|string)\b(?=\s*\))/gi,
 			alias: 'type-casting'
 		},
 		{
-			pattern: /([(,?]\s*)\b(?:array(?!\s*\()|bool|callable|(?:false|null)(?=\s*\|)|float|int|iterable|mixed|object|self|static|string)\b(?=\s*\$)/gi,
-			lookbehind: true,
+			pattern: /(?<=[(,?]\s*\b)(?:array(?!\s*\()|bool|callable|(?:false|null)(?=\s*\|)|float|int|iterable|mixed|object|self|static|string)\b(?=\s*\$)/gi,
 			alias: 'type-hint'
 		},
 		{
-			pattern: /(\)\s*:\s*(?:\?\s*)?)\b(?:array(?!\s*\()|bool|callable|(?:false|null)(?=\s*\|)|float|int|iterable|mixed|never|object|self|static|string|void)\b/gi,
-			lookbehind: true,
+			pattern: /(?<=\)\s*:\s*(?:\?\s*)?\b)(?:array(?!\s*\()|bool|callable|(?:false|null)(?=\s*\|)|float|int|iterable|mixed|never|object|self|static|string|void)\b/gi,
 			alias: 'return-type'
 		},
 		{
-			pattern: /\b(?:array(?!\s*\()|bool|float|int|iterable|mixed|object|string|void)\b|(\|\s*)(?:false|null)\b|\b(?:false|null)(?=\s*\|)/gi,
-			lookbehind: true,
+			pattern: /\b(?:array(?!\s*\()|bool|float|int|iterable|mixed|object|string|void)\b|(?<=\|\s*\b)(?:false|null)\b|\b(?:false|null)(?=\s*\|)/gi,
 			alias: 'type-declaration'
 		},
 		{
 			pattern: /\b(?:parent|self|static)(?=\s*::)/gi,
 			alias: 'static-context'
 		},
-		{
-			// yield from
-			// `class` is always a keyword unlike other keywords
-			pattern: /(\byield\s+)from\b|\bclass\b/gi,
-			lookbehind: true
-		},
-		{
-			// https://www.php.net/manual/en/reserved.keywords.php
-			//
-			// keywords cannot be preceded by "->"
-			// the complex lookbehind means `(?<!(?:->|::)\s*)`
-			pattern: /((?:^|[^\s>:]|(?:^|[^-])>|(?:^|[^:]):)\s*)\b(?:abstract|and|array|as|break|callable|case|catch|clone|const|continue|declare|default|die|do|echo|else|elseif|empty|enddeclare|endfor|endforeach|endif|endswitch|endwhile|enum|eval|exit|extends|final|finally|fn|[fx]?or|foreach|function|global|goto|if|implements|include|include_once|instanceof|insteadof|interface|isset|list|match|namespace|never|new|parent|print|private|protected|public|readonly|require|require_once|return|self|static|switch|throw|trait|try|unset|use|var|while|yield|__halt_compiler)\b/i,
-			lookbehind: true
-		}
+		// yield from
+		// `class` is always a keyword unlike other keywords
+		/(?<=\byield\s+\b)from\b|\bclass\b/gi,
+		// https://www.php.net/manual/en/reserved.keywords.php
+		//
+		// keywords cannot be preceded by "->"
+		/(?<!(?:->|::)\s*\b)\b(?:abstract|and|array|as|break|callable|case|catch|clone|const|continue|declare|default|die|do|echo|else|elseif|empty|enddeclare|endfor|endforeach|endif|endswitch|endwhile|enum|eval|exit|extends|final|finally|fn|[fx]?or|foreach|function|global|goto|if|implements|include|include_once|instanceof|insteadof|interface|isset|list|match|namespace|never|new|parent|print|private|protected|public|readonly|require|require_once|return|self|static|switch|throw|trait|try|unset|use|var|while|yield|__halt_compiler)\b/i
 	],
-	'argument-name': {
-		pattern: /([(,]\s*)\b[a-z_]\w*(?=\s*:(?!:))/i,
-		lookbehind: true
-	},
+	'argument-name': /(?<=[(,]\s*\b)[a-z_]\w*(?=\s*:(?!:))/i,
 	'class-name': [
+		/(?<=(?:\b(?:extends|implements|instanceof)\s+|\bnew\s+(?!self|static)|\bcatch\s*\()\b)[a-z_]\w*(?!\\)\b|(?<=\|\s*\b)[a-z_]\w*(?!\\)\b|\b[a-z_]\w*(?!\\)\b(?=\s*\|)/gi,
 		{
-			pattern: /(\b(?:extends|implements|instanceof|new(?!\s+self|\s+static))\s+|\bcatch\s*\()\b[a-z_]\w*(?!\\)\b/gi,
-			lookbehind: true
-		},
-		{
-			pattern: /(\|\s*)\b[a-z_]\w*(?!\\)\b|\b[a-z_]\w*(?!\\)\b(?=\s*\|)/gi,
-			lookbehind: true
-		},
-		{
-			pattern: /(\|\s*)(?:\\?\b[a-z_]\w*)+\b|(?:\\?\b[a-z_]\w*)+\b(?=\s*\|)/gi,
-			lookbehind: true,
-			alias: 'class-name-fully-qualified',
-			inside: backslashPunctuation
-		},
-		{
-			pattern: /(\b(?:extends|implements|instanceof|new(?!\s+self\b|\s+static\b))\s+|\bcatch\s*\()(?:\\?\b[a-z_]\w*)+\b(?!\\)/gi,
-			lookbehind: true,
+			pattern: /(?<=\|\s*(?!\s))(?:\\?\b[a-z_]\w*)+\b|(?:\\?\b[a-z_]\w*)+\b(?=\s*\|)|(?<=(?:\b(?:extends|implements|instanceof)\s+|\bnew\s+(?!self\b|static\b)|\bcatch\s*\()(?!\s))(?:\\?\b[a-z_]\w*)+\b(?!\\)/gi,
 			alias: 'class-name-fully-qualified',
 			inside: backslashPunctuation
 		},
@@ -221,38 +180,30 @@ var php = stringInterpolation.inside = {
 			inside: backslashPunctuation
 		},
 		{
-			pattern: /([(,?]\s*)[a-z_]\w*(?=\s*\$)/gi,
-			lookbehind: true,
+			pattern: /(?<=[(,?]\s*\b)[a-z_]\w*(?=\s*\$)/gi,
 			alias: 'type-hint',
 		},
 		{
-			pattern: /([(,?]\s*)(?:\\?\b[a-z_]\w*)+(?=\s*\$)/gi,
-			lookbehind: true,
+			pattern: /(?<=[(,?]\s*(?!\s))(?:\\?\b[a-z_]\w*)+(?=\s*\$)/gi,
 			alias: 'class-name-fully-qualified type-hint',
 			inside: backslashPunctuation
 		},
 		{
-			pattern: /(\)\s*:\s*(?:\?\s*)?)\b[a-z_]\w*(?!\\)\b/gi,
-			alias: 'return-type',
-			lookbehind: true,
+			pattern: /(?<=\)\s*:\s*(?:\?\s*)?\b)[a-z_]\w*(?!\\)\b/gi,
+			alias: 'return-type'
 		},
 		{
-			pattern: /(\)\s*:\s*(?:\?\s*)?)(?:\\?\b[a-z_]\w*)+\b(?!\\)/gi,
-			lookbehind: true,
+			pattern: /(?<=\)\s*:\s*(?:\?\s*)?(?!\s))(?:\\?\b[a-z_]\w*)+\b(?!\\)/gi,
 			alias: 'class-name-fully-qualified return-type',
 			inside: backslashPunctuation
 		}
 	],
 	'constant': constant,
 	'function': {
-		pattern: /(^|[^\\\w])\\?[a-z_](?:[\w\\]*\w)?(?=\s*\()/i,
-		lookbehind: true,
+		pattern: /(?<![\\\w])\\?[a-z_](?:[\w\\]*\w)?(?=\s*\()/i,
 		inside: backslashPunctuation
 	},
-	'property': {
-		pattern: /(->\s*)\w+/,
-		lookbehind: true
-	},
+	'property': /(?<=->\s*\b)\w+/,
 	'number': number,
 	'operator': operator,
 	'punctuation': clikePunctuation

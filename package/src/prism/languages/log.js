@@ -12,8 +12,7 @@ languages.log = {
 	},
 
 	'exception': {
-		pattern: /(^|[^\w.])[a-z][\w.]*(?:Error|Exception):.*(?:\n[ \t]*(?:at[ \t].+|\.{3}.*|Caused by:.*))+(?:\n[ \t]*\.{3} .*)?/g,
-		lookbehind: true,
+		pattern: /(?<![\w.])[a-z][\w.]*(?:Error|Exception):.*(?:\n[ \t]*(?:at[ \t].+|\.{3}.*|Caused by:.*))+(?:\n[ \t]*\.{3} .*)?/g,
 		alias: 'language-javastacktrace',
 		inside: languages['javastacktrace'] || {
 			'keyword': /\bat\b/,
@@ -45,21 +44,16 @@ languages.log = {
 		}
 	],
 
-	'property': {
-		pattern: /((?:^|[\]|])[ \t]*)[a-z_](?:[\w-]|\b\/\b)*(?:[. ]\(?\w(?:[\w-]|\b\/\b)*\)?)*:(?!\S)/im,
-		lookbehind: true
-	},
+	'property': /(?<=(?:^|[\]|])[ \t]*\b)[a-z_](?:[\w-]|\b\/\b)*(?:[. ]\(?\w(?:[\w-]|\b\/\b)*\)?)*:(?!\S)/im,
 
 	'separator': {
-		pattern: /(^|[^-+])-{3,}|={3,}|\*{3,}|- - /m,
-		lookbehind: true,
+		pattern: /(?<![-+])-{3,}|={3,}|\*{3,}|- - /m,
 		alias: 'comment'
 	},
 
 	'url': /\b(?:file|ftp|https?):\/\/[^\s|,;"']*[^\s|,;"'>.]/,
 	'email': {
-		pattern: /(^|\s)[-\w+.]+@[a-z][a-z\d-]*(?:\.[a-z][a-z\d-]*)+(?!\S)/,
-		lookbehind: true,
+		pattern: /(?<!\S)[-\w+.]+@[a-z][a-z\d-]*(?:\.[a-z][a-z\d-]*)+(?!\S)/,
 		alias: 'url'
 	},
 
@@ -72,8 +66,7 @@ languages.log = {
 		alias: 'constant'
 	},
 	'domain': {
-		pattern: /(^|\s)[a-z][a-z\d-]*(?:\.[a-z][a-z\d-]*)*\.[a-z][a-z\d-]+(?!\S)/,
-		lookbehind: true,
+		pattern: /(?<!\S)[a-z][a-z\d-]*(?:\.[a-z][a-z\d-]*)*\.[a-z][a-z\d-]+(?!\S)/,
 		alias: 'constant'
 	},
 
@@ -87,8 +80,7 @@ languages.log = {
 	},
 
 	'file-path': {
-		pattern: /\b[a-z]:[\\/][^\s()[\]{},:;|"']+|(^|[\s:[\](>|])\.{0,2}\/\w[^\s()[\]{},:;|"']*/gi,
-		lookbehind: true,
+		pattern: /\b[a-z]:[\\/][^\s()[\]{},:;|"']+|(?<![^\s:[\](>|])\.{0,2}\/\w[^\s()[\]{},:;|"']*/gi,
 		alias: 'string'
 	},
 
@@ -102,10 +94,7 @@ languages.log = {
 	},
 
 	'boolean': /\b(?:false|true|null)\b/i,
-	'number': {
-		pattern: /(^|[^.\w])(?:0x[a-f\d]+|0o[0-7]+|0b[01]+|v?\d[a-f\d]*(?:\.\d+)*(?:e[+-]?\d+)?[a-z]{0,3}\b)\b(?!\.\w)/i,
-		lookbehind: true
-	},
+	'number': /(?<![\w.])(?:0x[a-f\d]+|0o[0-7]+|0b[01]+|v?\d[a-f\d]*(?:\.\d+)*(?:e[+-]?\d+)?[a-z]{0,3}\b)\b(?!\.\w)/i,
 
 	'operator': /[(){}:;?~@$#%&|^!=<>/*+-]/,
 	'punctuation': /[[\].,]/

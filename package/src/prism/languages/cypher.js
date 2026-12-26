@@ -5,13 +5,9 @@ languages.cypher = {
 	// https://neo4j.com/docs/cypher-manual/current/syntax/comments/
 	'comment': /\/\/.*/,
 	'string': /"(?:\\.|[^\\\n"])*"|'(?:\\.|[^\\\n'])*'/g,
-	'class-name': {
-		pattern: /(:\s*)(?:\w+|`(?:[^\\\n`])*`)(?=\s*[{):])/g,
-		lookbehind: true
-	},
+	'class-name': /(?<=:\s*(?!\s))(?:\w+|`(?:[^\\\n`])*`)(?=\s*[{):])/g,
 	'relationship': {
-		pattern: /(-\[\s*(?:\w+\s*|`(?:[^\\\n`])*`\s*)?:\s*|\|\s*:\s*)(?:\w+|`(?:[^\\\n`])*`)/g,
-		lookbehind: true,
+		pattern: /(?<=(?:-\[\s*(?:\w+\s*|`(?:[^\\\n`])*`\s*)?:|\|\s*:)\s*(?!\s))(?:\w+|`(?:[^\\\n`])*`)/g,
 		alias: 'property'
 	},
 	'identifier': /`(?:[^\\\n`])*`/g,

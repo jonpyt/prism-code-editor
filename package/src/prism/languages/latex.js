@@ -11,46 +11,28 @@ var insideEqu = {
 languages.context = languages.tex = languages.latex = {
 	'comment': /%.*/,
 	// the verbatim environment prints whitespace to the document
-	'cdata': {
-		pattern: /(\\begin\{((?:lstlisting|verbatim)\*?)\})(?!\\end\{\2\})[\s\S]+?(?=\\end\{\2\})/,
-		lookbehind: true
-	},
+	'cdata': /(?<=\\begin\{((?:lstlisting|verbatim)\*?)\})(?!\\end\{\1\})[\s\S]+?(?=\\end\{\1\})/,
 	/*
 	 * equations can be between $$ $$ or $ $ or \( \) or \[ \]
 	 * (all are multiline)
 	 */
-	'equation': [
-		{
-			pattern: /\$\$(?:\\[\s\S]|[^\\$])+\$\$|\$(?:\\[\s\S]|[^\\$])+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]/,
-			inside: insideEqu,
-			alias: 'string'
-		},
-		{
-			pattern: /(\\begin\{((?:align|eqnarray|equation|gather|math|multline)\*?)\})(?!\\end\{\2\})[\s\S]+?(?=\\end\{\2\})/,
-			lookbehind: true,
-			inside: insideEqu,
-			alias: 'string'
-		}
-	],
+	'equation': {
+		pattern: /\$\$(?:\\[\s\S]|[^\\$])+\$\$|\$(?:\\[\s\S]|[^\\$])+\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|(?<=\\begin\{((?:align|eqnarray|equation|gather|math|multline)\*?)\})(?!\\end\{\1\})[\s\S]+?(?=\\end\{\1\})/,
+		alias: 'string',
+		inside: insideEqu
+	},
 	/*
 	 * arguments which are keywords or references are highlighted
 	 * as keywords
 	 */
-	'keyword': {
-		pattern: /(\\(?:begin|cite|documentclass|end|label|ref|usepackage)(?:\[[^\]]+\])?\{)[^}]+(?=\})/,
-		lookbehind: true
-	},
-	'url': {
-		pattern: /(\\url\{)[^}]+(?=\})/,
-		lookbehind: true
-	},
+	'keyword': /(?<=\\(?:begin|cite|documentclass|end|label|ref|usepackage)(?:\[[^\]]+\])?\{)[^}]+(?=\})/,
+	'url': /(?<=\\url\{)[^}]+(?=\})/,
 	/*
 	 * section or chapter headlines are highlighted as bold so that
 	 * they stand out more
 	 */
 	'headline': {
-		pattern: /(\\(?:chapter|frametitle|paragraph|part|section|subparagraph|subsection|subsubparagraph|subsubsection|subsubsubparagraph)\*?(?:\[[^\]]+\])?\{)[^}]+(?=\})/,
-		lookbehind: true,
+		pattern: /(?<=\\(?:chapter|frametitle|paragraph|part|section|subparagraph|subsection|subsubparagraph|subsubsection|subsubsubparagraph)\*?(?:\[[^\]]+\])?\{)[^}]+(?=\})/,
 		alias: 'class-name'
 	},
 	'function': {

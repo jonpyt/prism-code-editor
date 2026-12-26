@@ -14,8 +14,7 @@ var inside = {
 inside.inside = languages.ly = languages.lilypond = {
 	'comment': /%\{[\s\S]*?%\}|%.*/,
 	'embedded-scheme': {
-		pattern: re(/(^|[=\s])#(?:"(?:\\.|[^\\"])*"|[^\s()"]*(?:[^\s()]|<0>))/.source, [schemeExpression], 'mg'),
-		lookbehind: true,
+		pattern: re(/(?<=^|[=\s])#(?:"(?:\\.|[^\\"])*"|[^\s()"]*(?:[^\s()]|<0>))/.source, [schemeExpression], 'mg'),
 		inside: {
 			'scheme': {
 				pattern: /(?!^)[\s\S]+/,
@@ -35,10 +34,7 @@ inside.inside = languages.ly = languages.lilypond = {
 		}
 	},
 	'string': /"(?:\\.|[^\\"])*"/g,
-	'class-name': {
-		pattern: /(\\new\s+)[\w-]+/,
-		lookbehind: true
-	},
+	'class-name': /(?<=\\new\s+(?!\s))[\w-]+/,
 	'keyword': {
 		pattern: /\\[a-z][-\w]*/i,
 		inside: {
@@ -46,9 +42,6 @@ inside.inside = languages.ly = languages.lilypond = {
 		}
 	},
 	'operator': /[=|]|<<|>>/,
-	'punctuation': {
-		pattern: /(^|[a-z\d])(?:'+|,+|[_^]?-[_^]?(?:[!>._^+-]|(?=\d))|[_^]\.?|[.!])|[()[\]{}<>^~]|\\[()[\]<>\\!]|--|__/,
-		lookbehind: true
-	},
+	'punctuation': /(?<=^|[a-z\d])(?:'+|,+|[_^]?-[_^]?(?:[!>._^+-]|(?=\d))|[_^]\.?|[.!])|[()[\]{}<>^~]|\\[()[\]<>\\!]|--|__/,
 	'number': /\b\d+(?:\/\d+)?\b/
 };

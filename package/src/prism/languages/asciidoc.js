@@ -1,8 +1,7 @@
 import { languages } from '../core.js';
 
 var attributes = {
-	pattern: /(^[ \t]*)\[(?!\[)(?:(["'$`])(?:\\.|(?!\2)[^\\])*\2|\[(?:\\.|[^\\[\]])*\]|\\.|[^\\"'[\]$`])*\]/m,
-	lookbehind: true,
+	pattern: /(?<=^[ \t]*(?=\[))\[(?!\[)(?:(["'$`])(?:\\.|(?!\1)[^\\])*\1|\[(?:\\.|[^\\[\]])*\]|\\.|[^\\"'[\]$`])*\]/m,
 	inside: {
 		'quoted': {
 			pattern: /([$`])(?:\\.|(?!\1)[^\\])*\1/,
@@ -38,10 +37,7 @@ var asciidoc = languages.adoc = languages.asciidoc = {
 				pattern: /(?:(?:(?:\d+(?:\.\d+)?|\.\d+)[+*](?:[<^>](?:\.[<^>])?|\.[<^>])?|[<^>](?:\.[<^>])?|\.[<^>])[a-z]*|[a-z]+)(?=\|)/,
 				alias: 'attr-value'
 			},
-			'punctuation': {
-				pattern: /(^|[^\\])[|!]=*/,
-				lookbehind: true
-			}
+			'punctuation': /(?<![\\])[|!]=*/
 			// See rest below
 		}
 	},
@@ -72,19 +68,14 @@ var asciidoc = languages.adoc = languages.asciidoc = {
 
 	// list-punctuation and list-label must appear before indented-block
 	'list-punctuation': {
-		pattern: /(^[ \t]*)(?:-|\*{1,5}|\.{1,5}|(?:[a-z]|\d+)\.|[xvi]+\))(?= )/im,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?!\s))(?:-|\*{1,5}|\.{1,5}|(?:[a-z]|\d+)\.|[xvi]+\))(?= )/im,
 		alias: 'punctuation'
 	},
 	'list-label': {
-		pattern: /(^[ \t]*)[a-z\d].+(?::{2,4}|;;)(?!\S)/im,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\b)[a-z\d].+(?::{2,4}|;;)(?!\S)/im,
 		alias: 'symbol'
 	},
-	'indented-block': {
-		pattern: /(\n\n)([ \t]+)\S.*(?:\n\2.+)*(?=\n\n|$)/,
-		lookbehind: true
-	},
+	'indented-block': /(?<=\n\n)([ \t]+)\S.*(?:\n\1.+)*(?=\n\n|$)/,
 
 	'comment': /^\/\/.*/m,
 	'title': {
@@ -112,17 +103,10 @@ var asciidoc = languages.adoc = languages.asciidoc = {
 		pattern: /^(?:CAUTION|IMPORTANT|NOTE|TIP|WARNING):/m,
 		alias: 'keyword'
 	},
-	'callout': [
-		{
-			pattern: /(^[ \t]*)<?\d*>/m,
-			lookbehind: true,
-			alias: 'symbol'
-		},
-		{
-			pattern: /<\d+>/,
-			alias: 'symbol'
-		}
-	],
+	'callout': {
+		pattern: /(?<=^[ \t]*(?!\s))<?\d*>|<\d+>/m,
+		alias: 'symbol'
+	},
 	'macro': {
 		pattern: /\b[a-z\d][a-z\d-]*::?(?:[^\s\[\]]*\[(?:[^\]\\"']|(["'])(?:\\.|(?!\1)[^\\])*\1|\\.)*\])/,
 		inside: {
@@ -149,8 +133,7 @@ var asciidoc = languages.adoc = languages.asciidoc = {
 		Those do not have the restrictions of the constrained quotes.
 		They are, in order: __emphasis__, **strong**, ++monospace++, +++passthrough+++, ##unquoted##, $$passthrough$$, ~subscript~, ^superscript^, {attribute-reference}, [[anchor]], [[[bibliography anchor]]], <<xref>>, (((indexes))) and ((indexes))
 		 */
-		pattern: /(^|[^\\])(?:(?:\B\[(?:[^\]\\"']|(["'])(?:\\.|(?!\2)[^\\])*\2|\\.)*\])?(?:\b_(?!\s)(?: _|\\.|[^\\\n_])+(?:\n(?: _|\\.|[^\\\n_])+)*_\b|\B``(?!\s).+?(?:\n.+?)*''\B|\B`(?!\s)(?:[^`'\s]|\s+\S)+['`]\B|\B(['*+#])(?!\s)(?: \3|\\.|(?!\3)[^\\\n])+(?:\n(?: \3|\\.|(?!\3)[^\\\n])+)*\3\B)|(?:\[(?:[^\]\\"']|(["'])(?:\\.|(?!\4)[^\\])*\4|\\.)*\])?(?:(__|\*\*|\+\+\+?|##|\$\$|[~^]).+?(?:\n.+?)*\5|\{[^\n}]+\}|\[\[\[?.+?(?:\n.+?)*\]?\]\]|<<.+?(?:\n.+?)*>>|\(\(\(?.+?(?:\n.+?)*\)?\)\)))/m,
-		lookbehind: true,
+		pattern: /(?<![\\])(?:(?:\B\[(?:[^\]\\"']|(["'])(?:\\.|(?!\1)[^\\])*\1|\\.)*\])?(?:\b_(?!\s)(?: _|\\.|[^\\\n_])+(?:\n(?: _|\\.|[^\\\n_])+)*_\b|\B``(?!\s).+?(?:\n.+?)*''\B|\B`(?!\s)(?:[^`'\s]|\s+\S)+['`]\B|\B(['*+#])(?!\s)(?: \2|\\.|(?!\2)[^\\\n])+(?:\n(?: \2|\\.|(?!\2)[^\\\n])+)*\2\B)|(?:\[(?:[^\]\\"']|(["'])(?:\\.|(?!\3)[^\\])*\3|\\.)*\])?(?:(__|\*\*|\+\+\+?|##|\$\$|[~^]).+?(?:\n.+?)*\4|\{[^\n}]+\}|\[\[\[?.+?(?:\n.+?)*\]?\]\]|<<.+?(?:\n.+?)*>>|\(\(\(?.+?(?:\n.+?)*\)?\)\)))/m,
 		inside: {
 			'attributes': attributes,
 			'url': {
@@ -162,10 +145,7 @@ var asciidoc = languages.adoc = languages.asciidoc = {
 			'attribute-ref': {
 				pattern: /^\{.+\}$/,
 				inside: {
-					'variable': {
-						pattern: /(^\{)[a-z\d,+_-]+/,
-						lookbehind: true
-					},
+					'variable': /(?<=^\{)[a-z\d,+_-]+/,
 					'operator': /^[=?!#%@$]|!(?=[:}])/,
 					'punctuation': /^\{|\}$|::?/
 				}
@@ -191,8 +171,7 @@ var asciidoc = languages.adoc = languages.asciidoc = {
 	},
 	'entity': /&#?[a-z\d]{1,8};/i,
 	'line-continuation': {
-		pattern: /(^| )\+$/m,
-		lookbehind: true,
+		pattern: /(?<=^| )\+$/m,
 		alias: 'punctuation'
 	}
 };

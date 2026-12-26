@@ -17,8 +17,7 @@ languages.mustache = languages.hbs = languages.handlebars = {
 			'number': /\b0x[a-fA-F\d]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:[Ee][+-]?\d+)?/,
 			'boolean': boolean,
 			'block': {
-				pattern: /^(\s*(?:~\s*)?)[#/]\S+?(?=\s|~?\s*$)/,
-				lookbehind: true,
+				pattern: /(?<=^\s*(?:~\s*)?(?=[#/]))\S+?(?=\s|~?\s*$)/,
 				alias: 'keyword'
 			},
 			'brackets': {

@@ -3,10 +3,7 @@ import { re } from '../utils/shared.js';
 
 languages.keepalived = {
 	'comment': /[#!].*/,
-	'string': {
-		pattern: /(^|[^\\])(["'])(?:\\[\s\S]|(?!\2)[^\\\n])*\2/g,
-		lookbehind: true
-	},
+	'string': /(?<!\\)(["'])(?:\\[\s\S]|(?!\1)[^\\\n])*\1/g,
 
 	// support IPv4, IPv6, subnet mask
 	'ip': {
@@ -19,8 +16,7 @@ languages.keepalived = {
 
 	// support *nix / Windows, directory / file
 	'path': {
-		pattern: /(\s)\/(?:[^\s/]+\/)*[^\s/]*|\b[a-zA-Z]:\\(?:[^\\\s]+\\)*[^\\\s]*/,
-		lookbehind: true,
+		pattern: /(?<=\s)\/(?:[^\s/]+\/)*[^\s/]*|\b[a-zA-Z]:\\(?:[^\\\s]+\\)*[^\\\s]*/,
 		alias: 'string',
 	},
 	'variable': /\$\{?\w+\}?/,
@@ -38,10 +34,7 @@ languages.keepalived = {
 
 	'constant': /\b(?:A|AAAA|AH|BACKUP|CNAME|DR|MASTER|MX|NAT|NS|PASS|SCTP|SOA|TCP|TUN|TXT|UDP|dh|fo|lblcr?|mh|nq|ovf|sed|sh|w?lc|w?rr)\b/,
 
-	'number': {
-		pattern: /(^|[^\w.-])-?\d+(?:\.\d+)?/,
-		lookbehind: true
-	},
+	'number': /(?<![\w.-])-?\d+(?:\.\d+)?/,
 
 	'boolean': /\b(?:false|true|no|off|on|yes)\b/,
 

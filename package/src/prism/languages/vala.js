@@ -1,7 +1,14 @@
 import { languages, rest } from '../core.js';
 import { boolean, clikeComment, clikePunctuation, clikeString, dotPunctuation } from '../utils/patterns.js';
 
-languages.vala = {
+var interpolationInside = {
+	'delimiter': {
+		pattern: /^.\(?|\)$/g,
+		alias: 'punctuation'
+	}
+};
+
+interpolationInside[rest] = languages.vala = {
 	'comment': clikeComment,
 	'raw-string': {
 		pattern: /"""[\s\S]*?"""/g,
@@ -12,40 +19,21 @@ languages.vala = {
 		inside: {
 			'interpolation': {
 				pattern: /\$(?:\([^)]*\)|[a-zA-Z]\w*)/,
-				inside: {
-					'delimiter': {
-						pattern: /^.\(?|\)$/g,
-						alias: 'punctuation'
-					},
-					[rest]: 'vala'
-				}
+				inside: interpolationInside
 			},
 			'string': /[\s\S]+/
 		}
 	},
 	'string': clikeString,
 	// Classes copied from prism-csharp
-	'class-name': [
-		{
-			// (Foo bar, Bar baz)
-			// [Foo]
-			pattern: /\b[A-Z]\w*(?:\.\w+)*\b(?=(?:\?\s+|\*?\s+\*?)\w)|(\[)[A-Z]\w*(?:\.\w+)*\b/,
-			lookbehind: true,
-			inside: dotPunctuation
-		},
-		{
-			// class Foo : Bar
-			pattern: /(\b(?:class|interface)\s+[A-Z]\w*(?:\.\w+)*\s*:\s*)[A-Z]\w*(?:\.\w+)*\b/,
-			lookbehind: true,
-			inside: dotPunctuation
-		},
-		{
-			// class Foo
-			pattern: /((?:\b(?:class|enum|interface|new|struct)\s+)|(?:catch\s+\())[A-Z]\w*(?:\.\w+)*\b/,
-			lookbehind: true,
-			inside: dotPunctuation
-		}
-	],
+	'class-name': {
+		// (Foo bar, Bar baz)
+		// [Foo]
+		// class Foo : Bar
+		// class Foo
+		pattern: /\b[A-Z]\w*(?:\.\w+)*\b(?=(?:\?\s+|\*?\s+\*?)\w)|(?<=\[)[A-Z]\w*(?:\.\w+)*\b|(?<=\b(?:class|interface)\s+[A-Z]\w*(?:\.\w+)*\s*:\s*\b)[A-Z]\w*(?:\.\w+)*\b|(?<=(?:\b(?:class|enum|interface|new|struct)\s+)\b|(?:catch\s+\())[A-Z]\w*(?:\.\w+)*\b/g,
+		inside: dotPunctuation
+	},
 	'regex': {
 		pattern: /\/(?:\[(?:\\.|[^\\\n\]])*\]|\\.|[^\\\n/[])+\/[imsx]{0,4}(?=\s*(?:$|[\n,.;})\]]))/g,
 		inside: {

@@ -4,12 +4,9 @@ import './scheme.js';
 
 insertBefore(
 	languages.rkt = languages.racket = extend('scheme', {
-		'lambda-parameter': {
-			// the racket lambda syntax is a lot more complex, so we won't even attempt to capture it.
-			// this will just prevent false positives of the `function` pattern
-			pattern: /([(\[]lambda\s+[(\[])[^()[\]'\s]+/,
-			lookbehind: true
-		}
+		// the racket lambda syntax is a lot more complex, so we won't even attempt to capture it.
+		// this will just prevent false positives of the `function` pattern
+		'lambda-parameter': /(?<=[(\[]lambda\s+[(\[])[^()[\]'\s]+/,
 	}),
 	'string', {
 		'lang': {

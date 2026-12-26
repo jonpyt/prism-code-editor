@@ -8,14 +8,14 @@ import { clone } from '../utils/language.js';
  * @param {string} name
  * @returns {RegExp}
  */
-var simple_form = name => RegExp(`(\\()(?:${name})(?=[\\s\\)])`);
+var simple_form = name => RegExp(`${par}(?:${name})(?=[\\s\\)])`);
 /**
  * booleans and numbers
  *
  * @param {string} pattern
  * @returns {RegExp}
  */
-var primitive = pattern => RegExp(`([\\s([])(?:${pattern})(?=[\\s)])`);
+var primitive = pattern => RegExp(`(?<=[\\s([])(?:${pattern})(?=[\\s)])`);
 
 // Patterns in regular expressions
 
@@ -25,7 +25,7 @@ var symbol = /(?!\d)[~@$%{}\w^!=<>/*+-]+/.source;
 // symbol starting with & used in function arguments
 var marker = '&' + symbol;
 // Open parenthesis for look-behind
-var par = '(\\()';
+var par = '(?<=\\()';
 var endpar = '(?=\\))';
 // End the pattern with look-ahead space
 var space = '(?=\\s)';
@@ -58,43 +58,19 @@ var language = {
 		pattern: RegExp(',@?' + symbol),
 		alias: 'symbol variable'
 	},
-	'keyword': [
-		{
-			pattern: RegExp(
-				par +
-					'(?:and|(?:cl-)?letf|cl-loop|con[ds]|error|if|(?:lexical-)?let\\*?|message|not|null|or|provide|require|setq|unless|use-package|when|while)' +
-					space
-			),
-			lookbehind: true
-		},
-		{
-			pattern: RegExp(
-				par + '(?:append|by|collect|concat|do|finally|for|in|return)' + space
-			),
-			lookbehind: true
-		},
-	],
+	'keyword': RegExp(par + '(?:and|(?:cl-)?letf|append|by|cl-loop|collect|con[ds]|concat|do|error|finally|for|if|in|(?:lexical-)?let\\*?|message|not|null|or|provide|require|return|setq|unless|use-package|when|while)' + space),
 	'declare': {
 		pattern: simple_form(/declare/.source),
-		lookbehind: true,
 		alias: 'keyword'
 	},
 	'interactive': {
 		pattern: simple_form(/interactive/.source),
-		lookbehind: true,
 		alias: 'keyword'
 	},
-	'boolean': {
-		pattern: primitive(/nil|t/.source),
-		lookbehind: true
-	},
-	'number': {
-		pattern: primitive(/[+-]?\d+(?:\.\d*)?/.source),
-		lookbehind: true
-	},
+	'boolean': primitive(/nil|t/.source),
+	'number': primitive(/[+-]?\d+(?:\.\d*)?/.source),
 	'defvar': {
 		pattern: RegExp(par + 'def(?:const|custom|group|var)\\s+' + symbol),
-		lookbehind: true,
 		inside: {
 			'keyword': /^def[a-z]+/,
 			'variable': RegExp(symbol)
@@ -102,22 +78,17 @@ var language = {
 	},
 	'defun': {
 		pattern: RegExp(`${par}(?:cl-)?(?:defmacro|defun\\*?)\\s+${symbol}\\s+\\(${nestedPar}*\\)`, 'g'),
-		lookbehind: true,
 		inside: {
 			'keyword': /^(?:cl-)?def\S+/,
 			// See below, this property needs to be defined later so that it can
 			// reference the language object.
 			'arguments': null,
-			'function': {
-				pattern: RegExp('(^\\s)' + symbol),
-				lookbehind: true
-			},
+			'function': RegExp('(?<=^\\s)' + symbol),
 			'punctuation': /[()]/
 		}
 	},
 	'lambda': {
 		pattern: RegExp(par + 'lambda\\s+\\(\\s*(?:&?' + symbol + '(?:\\s+&?' + symbol + ')*\\s*)?\\)', 'g'),
-		lookbehind: true,
 		inside: {
 			'keyword': /^lambda/,
 			// See below, this property needs to be defined later so that it can
@@ -126,19 +97,9 @@ var language = {
 			'punctuation': /[()]/
 		}
 	},
-	'car': {
-		pattern: RegExp(par + symbol),
-		lookbehind: true
-	},
-	'punctuation': [
-		// open paren, brackets, and close paren
-		/['`,]\(|[()[\]]/,
-		// cons
-		{
-			pattern: /(\s)\.(?!\S)/,
-			lookbehind: true
-		},
-	]
+	'car': RegExp(par + symbol),
+	// open paren, brackets, and close paren
+	'punctuation': /['`,]\(|[()[\]]|(?<=\s)\.(?!\S)/
 };
 
 var arg = {
@@ -148,8 +109,7 @@ var arg = {
 		inside: language
 	},
 	'argument': {
-		pattern: RegExp('(^|[\\s(])' + symbol),
-		lookbehind: true,
+		pattern: RegExp('(?<=^|[\\s(])' + symbol),
 		alias: 'variable'
 	},
 	[rest]: language
@@ -159,7 +119,6 @@ var forms = '\\S+(?:\\s+\\S+)*';
 
 var arglist = {
 	pattern: RegExp(par + nestedPar + "+" + endpar),
-	lookbehind: true,
 	inside: {
 		'rest-vars': {
 			pattern: RegExp('&(?:body|rest)\\s+' + forms),

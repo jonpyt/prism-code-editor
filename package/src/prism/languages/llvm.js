@@ -5,8 +5,8 @@ languages.llvm = {
 	'comment': /;.*/,
 	'string': /"[^"]*"/g,
 	'boolean': boolean,
-	'variable': /[%@!#](?:(?!\d)(?:[-\w$.]|\\[a-f\d]{2})+|\d+)/i,
-	'label': /(?!\d)(?:[-\w$.]|\\[a-f\d]{2})+:/i,
+	'variable': /[%@!#](?:(?!\d)(?:[$\w.-]|\\[a-f\d]{2})+|\d+)/i,
+	'label': /(?!\d)(?:[$\w.-]|\\[a-f\d]{2})+:/i,
 	'type': {
 		pattern: /\b(?:double|float|fp128|half|i[1-9]\d*|label|metadata|ppc_fp128|token|void|x86_fp80|x86_mmx)\b/,
 		alias: 'class-name',

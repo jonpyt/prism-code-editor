@@ -4,8 +4,7 @@ languages.monkey = {
 	'comment': /^#rem\s[\s\S]*?^#end|'.+/img,
 	'string': /"[^\n"]*"/g,
 	'preprocessor': {
-		pattern: /(^[ \t]*)#.+/mg,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=#))#.+/mg,
 		alias: 'property'
 	},
 
@@ -14,10 +13,7 @@ languages.monkey = {
 		pattern: /\b[?%#$]/,
 		alias: 'class-name'
 	},
-	'number': {
-		pattern: /(\.\.)?(?:(?:\b|\B-\.?|\B\.)\d+(?:(?!\.\.)\.\d*)?|\$[a-f\d]+)/i,
-		lookbehind: true
-	},
+	'number': /(?:(?:\b|\B-\.?|(?<!\.)\B\.)\d+(?:(?!\.\.)\.\d*)?|\$[a-f\d]+)/i,
 	'keyword': /\b(?:abstract|array|bool|case|catch|class|const|continue|default|eachin|else|elseif|end|endif|exit|extends|extern|false|true|field|final|float|for|forever|function|global|if|implements|import|inline|int|interface|local|method|module|new|next|null|object|private|property|public|repeat|return|select|self|step|strict|string|super|then|throw|to|try|until|void|wend|while)\b/i,
 	'operator': /\.\.|<[=>]?|>=?|:?=|(?:[~&|/*+-]|\b(?:mod|shl|shr)\b)=?|\b(?:and|not|or)\b/i,
 	'punctuation': /[()[\].,:;]/

@@ -3,21 +3,18 @@ import { languages } from '../core.js';
 languages.px = languages.pcaxis = {
 	'string': /"[^"]*"/,
 	'keyword': {
-		pattern: /((?:^|;)\s*)[-A-Z\d]+(?:\s*\[[-\w]+\])?(?:\s*\("[^"]*"(?:,\s*"[^"]*")*\))?(?=\s*=)/g,
-		lookbehind: true,
+		pattern: /(?<=(?:^|;)\s*(?!\s))[-A-Z\d]+(?:\s*\[[-\w]+\])?(?:\s*\("[^"]*"(?:,\s*"[^"]*")*\))?(?=\s*=)/g,
 		inside: {
 			'keyword': /^[-A-Z\d]+/,
 			'language': {
-				pattern: /^(\s*)\[[-\w]+\]/,
-				lookbehind: true,
+				pattern: /(?<=^\s*(?=\[))\[[-\w]+\]/,
 				inside: {
 					'punctuation': /^\[|\]$/,
 					'property': /[-\w]+/
 				}
 			},
 			'sub-key': {
-				pattern: /^(\s*)\S[\s\S]*/,
-				lookbehind: true,
+				pattern: /(?<=^\s*(?!\s))[\s\S]+/,
 				inside: {
 					'parameter': {
 						pattern: /"[^"]*"/,
@@ -33,19 +30,13 @@ languages.px = languages.pcaxis = {
 		pattern: /TLIST\s*\(\s*\w+(?:(?:\s*,\s*"[^"]*")+|\s*,\s*"[^"]*"-"[^"]*")?\s*\)/g,
 		inside: {
 			'function': /^TLIST/,
-			'property': {
-				pattern: /^(\s*\(\s*)\w+/,
-				lookbehind: true
-			},
+			'property': /(?<=^\s*\(\s*\b)\w+/,
 			'string': /"[^"]*"/,
 			'punctuation': /[(),]/,
 			'operator': /-/
 		}
 	},
 	'punctuation': /[;,]/,
-	'number': {
-		pattern: /(^|\s)\d+(?:\.\d+)?(?!\S)/,
-		lookbehind: true
-	},
+	'number': /(?<!\S)\d+(?:\.\d+)?(?!\S)/,
 	'boolean': /NO|YES/,
 };

@@ -11,8 +11,7 @@ languages.hcl = {
 			pattern: /(?:data|resource)\s+(?:"(?:\\[\s\S]|[^\\"])*")(?=\s+"[\w-]+"\s+\{)/i,
 			inside: {
 				'type': {
-					pattern: /(resource|data|\s)(?:"(?:\\[\s\S]|[^\\"])*")/i,
-					lookbehind: true,
+					pattern: /(?<=resource|data|\s)(?:"(?:\\[\s\S]|[^\\"])*")/i,
 					alias: 'variable'
 				}
 			}
@@ -21,8 +20,7 @@ languages.hcl = {
 			pattern: /(?:backend|module|output|provider|provisioner|variable)\s+(?:[\w-]+|"(?:\\[\s\S]|[^\\"])*")\s+(?=\{)/i,
 			inside: {
 				'type': {
-					pattern: /(backend|module|output|provider|provisioner|variable)\s+(?:[\w-]+|"(?:\\[\s\S]|[^\\"])*")\s+/i,
-					lookbehind: true,
+					pattern: /(?<=backend|module|output|provider|provisioner|variable)\s+(?:[\w-]+|"(?:\\[\s\S]|[^\\"])*")\s+/i,
 					alias: 'variable'
 				}
 			}
@@ -37,12 +35,10 @@ languages.hcl = {
 		pattern: /"(?:\\[\s\S]|[^\\"$]|\$(?:(?=")|\$+(?!\$)|[^"${])|\$\{(?:[^{}"]|"(?:\\[\s\S]|[^\\"])*")*\})*"/g,
 		inside: {
 			'interpolation': {
-				pattern: /(^|[^$])\$\{(?:[^{}"]|"(?:\\[\s\S]|[^\\"])*")*\}/,
-				lookbehind: true,
+				pattern: /(?<!\$)\$\{(?:[^{}"]|"(?:\\[\s\S]|[^\\"])*")*\}/,
 				inside: {
 					'type': {
-						pattern: /(\b(?:count|data|local|module|path|self|terraform|var)\b\.)[\w\*]+/i,
-						lookbehind: true,
+						pattern: /(?<=\b(?:count|data|local|module|path|self|terraform|var)\b\.)[\w\*]+/i,
 						alias: 'variable'
 					},
 					'keyword': /\b(?:count|data|local|module|path|self|terraform|var)\b/i,

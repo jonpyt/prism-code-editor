@@ -3,13 +3,9 @@ import { languages } from '../core.js';
 languages.sql = {
 	'comment': /\/\*[\s\S]*?\*\/|(?:--|\/\/|#).*/,
 	'variable': /@(["'`])(?:\\[\s\S]|(?!\1)[^\\])+\1|@[\w.$]+/g,
-	'string': {
-		pattern: /(^|[^\\@])(["'])(?:\\[\s\S]|(?!\2)[^\\]|\2\2)*\2/g,
-		lookbehind: true
-	},
+	'string': /(?<![\\@])(["'])(?:\\[\s\S]|(?!\1)[^\\]|\1\1)*\1/g,
 	'identifier': {
-		pattern: /(^|[^\\@])`(?:\\[\s\S]|[^\\`]|``)*`/g,
-		lookbehind: true,
+		pattern: /(?<![\\@])`(?:\\[\s\S]|[^\\`]|``)*`/g,
 		inside: {
 			'punctuation': /^`|`$/g
 		}

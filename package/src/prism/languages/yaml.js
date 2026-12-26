@@ -22,14 +22,13 @@ var string = /"(?:\\.|[^\\\n"])*"|'(?:\\.|[^\\\n'])*'/.source;
  * @param {string} [flags]
  */
 var createValuePattern = (value, flags) => re(
-	/([:,[{-]\s*(?:\s<0>[ \t]+)?)<1>(?=[ \t]*(?:$|,|\]|\}|(?:\n\s*)?#))/.source,
+	/(?<=[:,[{-]\s*(?:\s<0>[ \t]+)?(?!\s))<1>(?=[ \t]*(?:$|,|\]|\}|(?:\n\s*)?#))/.source,
 	[properties, value], flags
 );
 
 languages.yml = languages.yaml = {
 	'scalar': {
-		pattern: re(/([:-]\s*(?:\s<0>[ \t]+)?[|>])[ \t]*(?:(\n[ \t]+)\S.*(?:\2.+)*)/.source, [properties]),
-		lookbehind: true,
+		pattern: re(/(?<=[:-]\s*(?:\s<0>[ \t]+)?[|>])[ \t]*(?:(\n[ \t]+)\S.*(?:\1.+)*)/.source, [properties]),
 		alias: 'string'
 	},
 	'comment': /#.*/,
@@ -42,33 +41,23 @@ languages.yml = languages.yaml = {
 		alias: 'atrule'
 	},
 	'directive': {
-		pattern: /(^[ \t]*)%.+/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=%))%.+/m,
 		alias: 'important'
 	},
 	'datetime': {
 		pattern: createValuePattern(/\d{4}-\d\d?-\d\d?(?:[tT]|[ \t]+)\d\d?:\d\d:\d\d(?:\.\d*)?(?:[ \t]*(?:Z|[+-]\d\d?(?::\d\d)?))?|\d{4}-\d\d-\d\d|\d\d?:\d\d(?::\d\d(?:\.\d*)?)?/.source, 'm'),
-		lookbehind: true,
 		alias: 'number'
 	},
 	'boolean': {
 		pattern: createValuePattern(/false|true/.source, 'im'),
-		lookbehind: true,
 		alias: 'important'
 	},
 	'null': {
 		pattern: createValuePattern(/null|~/.source, 'im'),
-		lookbehind: true,
 		alias: 'important'
 	},
-	'string': {
-		pattern: createValuePattern(string, 'mg'),
-		lookbehind: true
-	},
-	'number': {
-		pattern: createValuePattern(/[+-]?(?:0x[a-f\d]+|0o[0-7]+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|\.inf|\.nan)/.source, 'im'),
-		lookbehind: true
-	},
+	'string': createValuePattern(string, 'mg'),
+	'number': createValuePattern(/[+-]?(?:0x[a-f\d]+|0o[0-7]+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|\.inf|\.nan)/.source, 'im'),
 	'tag': tag,
 	'important': anchorOrAlias,
 	'punctuation': /---|[:[\]{},|>?-]|\.{3}/

@@ -3,15 +3,9 @@ import { boolean } from '../utils/patterns.js';
 
 languages.sclang = languages.supercollider = {
 	'comment': /\/\/.*|\/\*(?:[^*/]|\*(?!\/)|\/(?!\*)|\/\*(?:[^*]|\*(?!\/))*\*\/)*\*\//g,
-	'string': {
-		pattern: /(^|[^\\])"(?:\\[\s\S]|[^\\"])*"/g,
-		lookbehind: true
-	},
+	'string': /(?<!\\)"(?:\\[\s\S]|[^\\"])*"/g,
 	'char': /\$(?:\\.|[^\\\n])/g,
-	'symbol': {
-		pattern: /(^|[^\\])'(?:\\[\s\S]|[^\\'])*'|\\\w+/g,
-		lookbehind: true
-	},
+	'symbol': /(?<!\\)'(?:\\[\s\S]|[^\\'])*'|\\\w+/g,
 
 	'keyword': /\b(?:_|arg|classvar|const|nil|var|while)\b/,
 	'boolean': boolean,

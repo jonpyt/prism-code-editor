@@ -9,8 +9,7 @@ languages.rss = languages.atom = languages.ssml = languages.xml = {
 		pattern: /<!DOCTYPE(?:[^>"'[\]]|"[^"]*"|'[^']*')+(?:\[(?:[^<"'\]]|"[^"]*"|'[^']*'|<(?!!--)|<!--(?:[^-]|-(?!->))*-->)*\]\s*)?>/gi,
 		inside: {
 			'internal-subset': {
-				pattern: /(\[)[\s\S]+(?=\]\s*>$)/,
-				lookbehind: true,
+				pattern: /(?<=\[)[\s\S]+(?=\]\s*>$)/,
 				inside: 'xml'
 			},
 			'string': /"[^"]*"|'[^']*'/,

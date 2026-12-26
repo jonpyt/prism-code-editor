@@ -7,13 +7,9 @@ var swift = languages.swift = {
 	'string-literal': [
 		// https://docs.swift.org/swift-book/LanguageGuide/StringsAndCharacters.html
 		{
-			pattern: /(^|[^"#])(?:"(?:\\(?:\((?:[^()]|\([^)]*\))*\)|[^(])|[^\\\n"])*"|"""(?:\\(?:\((?:[^()]|\([^)]*\))*\)|[^(])|[^\\"]|"(?!""))*""")(?!["#])/g,
-			lookbehind: true,
+			pattern: /(?<!["#])(?:"(?:\\(?:\((?:[^()]|\([^)]*\))*\)|[^(])|[^\\\n"])*"|"""(?:\\(?:\((?:[^()]|\([^)]*\))*\)|[^(])|[^\\"]|"(?!""))*""")(?!["#])/g,
 			inside: {
-				'interpolation': {
-					pattern: /(\\\()(?:[^()]|\([^()]*\))+(?=\))/,
-					lookbehind: true
-				},
+				'interpolation': /(?<=\\\()(?:[^()]|\([^()]*\))+(?=\))/,
 				'interpolation-punctuation': {
 					pattern: /^\)|\\\($/,
 					alias: 'punctuation'
@@ -23,13 +19,9 @@ var swift = languages.swift = {
 			}
 		},
 		{
-			pattern: /(^|[^"#])(#+)(?:"(?:\\(?:#+\((?:[^()]|\([^)]*\))*\)|[^#])|[^\\\n])*?"|"""(?:\\(?:#+\((?:[^()]|\([^)]*\))*\)|[^#])|[^\\])*?""")\2/g,
-			lookbehind: true,
+			pattern: /(?<!["#])(#+)(?:"(?:\\(?:#+\((?:[^()]|\([^)]*\))*\)|[^#])|[^\\\n])*?"|"""(?:\\(?:#+\((?:[^()]|\([^)]*\))*\)|[^#])|[^\\])*?""")\1/g,
 			inside: {
-				'interpolation': {
-					pattern: /(\\#+\()(?:[^()]|\([^()]*\))+(?=\))/,
-					lookbehind: true
-				},
+				'interpolation': /(?<=\\#+\()(?:[^()]|\([^()]*\))+(?=\))/,
 				'interpolation-punctuation': {
 					pattern: /^\)|\\#+\($/,
 					alias: 'punctuation'
@@ -66,14 +58,12 @@ var swift = languages.swift = {
 	},
 
 	'function-definition': {
-		pattern: /(\bfunc\s+)\w+/,
-		lookbehind: true,
+		pattern: /(?<=\bfunc\s+\b)\w+/,
 		alias: 'function'
 	},
 	'label': {
 		// https://docs.swift.org/swift-book/LanguageGuide/ControlFlow.html#ID141
-		pattern: /\b(break|continue)\s+\w+|\b(?!\d)\w+(?=\s*:\s*(?:for|repeat|while)\b)/,
-		lookbehind: true,
+		pattern: /(?<=\bbreak|\bcontinue)\s+\w+|\b(?!\d)\w+(?=\s*:\s*(?:for|repeat|while)\b)/,
 		alias: 'important'
 	},
 

@@ -11,13 +11,11 @@ var modifierTokens = {
 		inside: 'css'
 	},
 	'class-id': {
-		pattern: /(\()[^()]+(?=\))/,
-		lookbehind: true,
+		pattern: /(?<=\()[^()]+(?=\))/,
 		alias: 'attr-value'
 	},
 	'lang': {
-		pattern: /(\[)[^[\]]+(?=\])/,
-		lookbehind: true,
+		pattern: /(?<=\[)[^[\]]+(?=\])/,
 		alias: 'attr-value'
 	},
 	// Anything else is punctuation (the first pattern is for row/col spans inside tables)
@@ -79,8 +77,7 @@ var phraseInlineInside = {
 	},
 
 	'modifier': {
-		pattern: re('(^\\*\\*|__|\\?\\?|[*_%@^~+-])<0>+', replacements),
-		lookbehind: true,
+		pattern: re('(?<=^\\*\\*|__|\\?\\?|[*_%@^~+-])<0>+', replacements),
 		inside: modifierTokens
 	},
 	'punctuation': /[*_%?@^~+-]+/
@@ -90,8 +87,7 @@ var phraseTableInside = {
 	'modifier': {
 		// Modifiers for rows after the first one are
 		// preceded by a pipe and a line feed
-		pattern: re(/(^|\|\n?)(?:<0>|<1>|[<>=^~_]|[\\/]\d+)+(?=\.)/.source, replacements),
-		lookbehind: true,
+		pattern: re(/(?<=^|\|\n?)(?:<0>|<1>|[<>=^~_]|[\\/]\d+)+(?=\.)/.source, replacements),
 		inside: modifierTokens
 	},
 	'punctuation': /\||^\./
@@ -104,8 +100,7 @@ var phraseInside = {
 		pattern: re('^[a-z]\\w*(?:<0>|<1>|[<>=])*\\.', replacements),
 		inside: {
 			'modifier': {
-				pattern: re('(^[a-z]\\w*)(?:<0>|<1>|[<>=])+(?=\\.)', replacements),
-				lookbehind: true,
+				pattern: re('(?<=^[a-z]\\w*\\b)(?:<0>|<1>|[<>=])+(?=\\.)', replacements),
 				inside: modifierTokens
 			},
 			'tag': /^[a-z]\w*/,
@@ -137,8 +132,7 @@ var phraseInside = {
 
 	'inline': {
 		// eslint-disable-next-line regexp/no-super-linear-backtracking
-		pattern: re(/(^|[^a-zA-Z\d])(\*\*|__|\?\?|[*_%@^~+-])<0>*.+?\2(?![a-zA-Z\d])/.source, replacements),
-		lookbehind: true,
+		pattern: re(/(?<![a-zA-Z\d])(\*\*|__|\?\?|[*_%@^~+-])<0>*.+?\1(?![a-zA-Z\d])/.source, replacements),
 		inside: phraseInlineInside
 	},
 
@@ -146,14 +140,8 @@ var phraseInside = {
 	'link-ref': {
 		pattern: /^\[[^\]]+\]\S+$/m,
 		inside: {
-			'string': {
-				pattern: /(^\[)[^\]]+(?=\])/,
-				lookbehind: true
-			},
-			'url': {
-				pattern: /(^\])\S+$/,
-				lookbehind: true
-			},
+			'string': /(?<=^\[)[^\]]+(?=\])/,
+			'url': /(?<=^\])\S+$/,
 			'punctuation': /[[\]]/
 		}
 	},
@@ -170,14 +158,10 @@ var phraseInside = {
 				lookbehind: true
 			},
 			'modifier': {
-				pattern: re(/(^")<0>+/.source, replacements),
-				lookbehind: true,
+				pattern: re(/(?<=^")<0>+/.source, replacements),
 				inside: modifierTokens
 			},
-			'url': {
-				pattern: /(:).+/,
-				lookbehind: true
-			},
+			'url': /(?<=:).+/,
 			'punctuation': /[":]/
 		}
 	},
@@ -193,14 +177,10 @@ var phraseInside = {
 				alias: 'url'
 			},
 			'modifier': {
-				pattern: re(/(^!)(?:<0>|<1>|[<>=])+/.source, replacements),
-				lookbehind: true,
+				pattern: re(/(?<=^!)(?:<0>|<1>|[<>=])+/.source, replacements),
 				inside: modifierTokens
 			},
-			'url': {
-				pattern: /(:).+/,
-				lookbehind: true
-			},
+			'url': /(?<=:).+/,
 			'punctuation': /[!:]/
 		}
 	},
@@ -218,10 +198,7 @@ var phraseInside = {
 	'acronym': {
 		pattern: /\b[A-Z\d]+\([^)]+\)/,
 		inside: {
-			'comment': {
-				pattern: /(\()[^()]+(?=\))/,
-				lookbehind: true
-			},
+			'comment': /(?<=\()[^()]+(?=\))/,
 			'punctuation': /[()]/
 		}
 	},
@@ -243,8 +220,7 @@ var nestedPatterns = {};
 
 insertBefore(textile, 'markup-bracket', {
 	'phrase': {
-		pattern: /(^|\n)\S[\s\S]*?(?=$|\n\n)/,
-		lookbehind: true,
+		pattern: /(?<=^|\n)\S[\s\S]*?(?=$|\n\n)/,
 		inside: phraseInside
 	}
 });

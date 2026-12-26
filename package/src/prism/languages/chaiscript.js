@@ -1,46 +1,32 @@
 import { languages } from '../core.js';
 import { boolean, clikeComment, clikePunctuation } from '../utils/patterns.js';
 
-languages.chaiscript = {
+var interpolationExpression = {
+	pattern: /[\s\S]+/
+};
+
+interpolationExpression.inside = languages.chaiscript = {
 	'comment': clikeComment,
 	'string-interpolation': {
-		pattern: /(^|[^\\])"(?:\\[\s\S]|[^\\$"]|\$(?!\{)|\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\})*"/g,
-		lookbehind: true,
+		pattern: /(?<![\\])"(?:\\[\s\S]|[^\\$"]|\$(?!\{)|\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\})*"/g,
 		inside: {
 			'interpolation': {
-				pattern: /((?:^|[^\\])(?:\\\\)*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\}/,
-				lookbehind: true,
+				pattern: /(?<=(?<![\\])(?:\\\\)*(?=\$))\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\}/,
 				inside: {
-					'interpolation-expression': {
-						pattern: /(..)[\s\S]+(?=.)/,
-						lookbehind: true,
-						inside: 'chaiscript'
-					},
 					'interpolation-punctuation': {
-						pattern: /.+/,
+						pattern: /^..|\}$/g,
 						alias: 'punctuation'
-					}
+					},
+					'interpolation-expression': interpolationExpression,
 				}
 			},
 			'string': /[\s\S]+/
 		}
 	},
-	'string': {
-		pattern: /(^|[^\\])'(?:\\[\s\S]|[^\\'])*'/g,
-		lookbehind: true
-	},
-	'class-name': [
-		{
-			// e.g. class Rectangle { ... }
-			pattern: /(\bclass\s+)\w+/,
-			lookbehind: true
-		},
-		{
-			// e.g. attr Rectangle::height, def Rectangle::area() { ... }
-			pattern: /(\b(?:attr|def)\s+)\w+(?=\s*::)/,
-			lookbehind: true
-		}
-	],
+	'string': /(?<![\\])'(?:\\[\s\S]|[^\\'])*'/g,
+	// e.g. class Rectangle { ... }
+	// e.g. attr Rectangle::height, def Rectangle::area() { ... }
+	'class-name': /(?<=\bclass\s+\b)\w+|(?<=\b(?:attr|def)\s+\b)\w+(?=\s*::)/,
 	'keyword': /\b(?:attr|auto|break|case|catch|class|continue|def|default|else|finally|for|fun|global|if|return|switch|this|try|var|while)\b/,
 	'boolean': boolean,
 	'function': /\b\w+(?=\()/,
@@ -50,8 +36,7 @@ languages.chaiscript = {
 	],
 	'parameter-type': {
 		// e.g. def foo(int x, Vector y) {...}
-		pattern: /([,(]\s*)\w+(?=\s+\w)/,
-		lookbehind: true,
+		pattern: /(?<=[,(]\s*\b)\w+(?=\s+\w)/,
 		alias: 'class-name'
 	},
 	'operator': /:[:=]|--|\+\+|&&|\|\||>>=?|<<=?|[%&|^!=<>/*+-]=?|[?:~]|`[^\n`]{1,4}`/,

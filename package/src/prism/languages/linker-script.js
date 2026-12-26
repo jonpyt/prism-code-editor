@@ -2,10 +2,7 @@ import { languages } from '../core.js';
 
 languages['ld'] = languages['linker-script'] = {
 	'identifier': /"[^\n"]*"/,
-	'comment': {
-		pattern: /(^|\s)\/\*[\s\S]*?(?:$|\*\/)/g,
-		lookbehind: true
-	},
+	'comment': /(?<!\S)\/\*[\s\S]*?(?:$|\*\/)/g,
 
 	'location-counter': {
 		pattern: /\B\.\B/,
@@ -13,8 +10,7 @@ languages['ld'] = languages['linker-script'] = {
 	},
 
 	'section': {
-		pattern: /(^|[^\w*])\.\w+/,
-		lookbehind: true,
+		pattern: /(?<![\w*])\.\w+/,
 		alias: 'keyword'
 	},
 	'function': /\b[A-Z][A-Z_]*(?=\s*\()/,

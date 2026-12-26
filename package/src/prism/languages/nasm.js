@@ -4,17 +4,12 @@ languages.nasm = {
 	'comment': /;.*/,
 	'string': /(["'`])(?:\\.|(?!\1)[^\\\n])*\1/,
 	'label': {
-		pattern: /(^\s*)[A-Za-z._?$][\w.?$@~#]*:/m,
-		lookbehind: true,
+		pattern: /(?<=^\s*(?![\s\d@~#]))[\w.?$@~#]+:/m,
 		alias: 'function'
 	},
 	'keyword': [
 		/\[?BITS (?:16|32|64)\]?/,
-		{
-			pattern: /(^\s*)section[\t ]*[a-z.]+:?/im,
-			lookbehind: true
-		},
-		/(?:extern|global)[^\n;]*/i,
+		/(?<=^\s*\b)section[\t ]*[a-z.]+:?|(?:extern|global)[^\n;]*/im,
 		/(?:CPU|DEFAULT|FLOAT).*/
 	],
 	'register': {

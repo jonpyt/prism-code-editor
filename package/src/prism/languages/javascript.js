@@ -5,7 +5,18 @@ var maybeClassName = {
 	'maybe-class-name': /^[A-Z].*/
 };
 
-languages.js = languages.javascript = {
+var parameter = {
+	pattern: /(?<=function(?:\s+(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+)?\s*\(\s*(?!\s))(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\))|(?<=^|[^$\w\xa0-\uffff]|\s)(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+(?=\s*=>)|(?<=\(\s*(?!\s))(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*=>)|(?<=(?:(?:\b|\s|^)(?!(?:as|async|await|break|case|catch|continue|default|do|else|finally|for|if|return|switch|throw|try|while|yield|class|const|debugger|delete|enum|extends|function|[gs]et|export|from|import|implements|in|instanceof|interface|let|new|null|of|package|private|protected|public|static|super|this|typeof|undefined|var|void|with)(?![$\w\xa0-\uffff]))(?:(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+\s*)\(\s*|\]\s*\(\s*)(?!\s))(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*\{)/
+};
+
+var interpolationInside = {
+	'interpolation-punctuation': {
+		pattern: /^..|\}$/g,
+		alias: 'punctuation'
+	}
+};
+
+parameter.inside = interpolationInside[rest] = languages.js = languages.javascript = {
 	'doc-comment': {
 		pattern: /\/\*\*(?!\/)[\s\S]*?(?:\*\/|$)/g,
 		alias: 'comment',
@@ -24,28 +35,19 @@ languages.js = languages.javascript = {
 				alias: 'string'
 			},
 			'interpolation': {
-				pattern: /((?:^|[^\\])(?:\\\\)*)\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\}/,
-				lookbehind: true,
-				inside: {
-					'interpolation-punctuation': {
-						pattern: /^..|\}$/g,
-						alias: 'punctuation'
-					},
-					[rest]: 'js'
-				}
+				pattern: /(?<=(?<!\\)(?:\\\\)*(?=\$))\$\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\}/,
+				inside: interpolationInside
 			},
 			'string': /[\s\S]+/
 		}
 	},
 	'string-property': {
-		pattern: /((?:^|[,{])[ \t]*)(["'])(?:\\[\s\S]|(?!\2)[^\\\n])*\2(?=\s*:)/mg,
-		lookbehind: true,
+		pattern: /(?<=(?:^|[,{])[ \t]*(?!\s))(["'])(?:\\[\s\S]|(?!\1)[^\\\n])*\1(?=\s*:)/mg,
 		alias: 'property'
 	},
 	'string': clikeString,
 	'regex': {
-		pattern: /((?:^|[^$\w\xa0-\uffff"'`.)\]\s]|\b(?:return|yield))\s*)\/(?:(?:\[(?:\\.|[^\\\n\]])*\]|\\.|[^\\\n/[])+\/[dgimyus]{0,7}|(?:\[(?:\\.|[^\\\n[\]]|\[(?:\\.|[^\\\n[\]]|\[(?:\\.|[^\\\n[\]])*\])*\])*\]|\\.|[^\\\n/[])+\/[dgimyus]{0,7}v[dgimyus]{0,7})(?=(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*(?!\/\*|[^()[\]{}.,:;?`\n%&|^!=<>/*+-]))/g,
-		lookbehind: true,
+		pattern: /(?<=(?:^|[^$\w\xa0-\uffff"'`.)\]\s]|\b(?:return|yield))\s*(?=\/))\/(?:(?:\[(?:\\.|[^\\\n\]])*\]|\\.|[^\\\n/[])+\/[dgimyus]{0,7}|(?:\[(?:\\.|[^\\\n[\]]|\[(?:\\.|[^\\\n[\]]|\[(?:\\.|[^\\\n[\]])*\])*\])*\]|\\.|[^\\\n/[])+\/[dgimyus]{0,7}v[dgimyus]{0,7})(?=(?:\s|\/\*(?:[^*]|\*(?!\/))*\*\/)*(?!\/\*|[^()[\]{}.,:;?`\n%&|^!=<>/*+-]))/g,
 		inside: {
 			'regex-flags': /\w+$/,
 			'regex-delimiter': /^\/|\/$/,
@@ -58,14 +60,10 @@ languages.js = languages.javascript = {
 	},
 	'class-name': [
 		{
-			pattern: /(\b(?:class|extends|implements|instanceof|interface|new)\s+)(?!\d)(?:(?!\s)[$\w\xa0-\uffff.])+/,
-			lookbehind: true,
+			pattern: /(?<=\b(?:class|extends|implements|instanceof|interface|new)\s+(?!\s))(?!\d)(?:(?!\s)[$\w\xa0-\uffff.])+/,
 			inside: dotPunctuation
 		},
-		{
-			pattern: /(^|[^$\w\xa0-\uffff]|\s)(?![a-z\d])(?:(?!\s)[$\w\xa0-\uffff])+(?=\.(?:constructor|prototype)\b)/,
-			lookbehind: true
-		}
+		/(?<=^|[^$\w\xa0-\uffff]|\s)(?![a-z\d])(?:(?!\s)[$\w\xa0-\uffff])+(?=\.(?:constructor|prototype)\b)/
 	],
 	// This must be declared before keyword because we use "function" inside the look-forward
 	'function-variable': {
@@ -73,32 +71,18 @@ languages.js = languages.javascript = {
 		alias: 'function',
 		inside: maybeClassName
 	},
-	'parameter': [
-		/(function(?:\s+(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+)?\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\))/,
-		/(^|[^$\w\xa0-\uffff]|\s)(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+(?=\s*=>)/,
-		/(\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*=>)/,
-		/((?:\b|\s|^)(?!(?:as|async|await|break|case|catch|continue|default|do|else|finally|for|if|return|switch|throw|try|while|yield|class|const|debugger|delete|enum|extends|function|[gs]et|export|from|import|implements|in|instanceof|interface|let|new|null|of|package|private|protected|public|static|super|this|typeof|undefined|var|void|with)(?![$\w\xa0-\uffff]))(?:(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+\s*)\(\s*|\]\s*\(\s*)(?!\s)(?:[^()\s]|\s+(?![\s)])|\([^()]*\))+(?=\s*\)\s*\{)/
-	].map(pattern => ({
-		pattern,
-		lookbehind: true,
-		inside: 'js'
-	})),
+	'parameter': parameter,
 	'constant': /\b[A-Z](?:[A-Z_]|\dx?)*\b/,
 	'keyword': [
 		{
-			pattern: /(^|[^.]|\.{3}\s*)\b(?:as|assert(?=\s*\{)|export|from(?!\s*[^\s"'])|import)\b/,
-			alias: 'module',
-			lookbehind: true
+			pattern: /(?<=^|[^.]|\.{3}\s*\b)\b(?:as|assert(?=\s*\{)|export|from(?!\s*[^\s"'])|import)\b/,
+			alias: 'module'
 		},
 		{
-			pattern: /(^|[^.]|\.{3}\s*)\b(?:await|break|case|catch|continue|default|do|else|finally|for|if|return|switch|throw|try|while|yield)\b/,
-			alias: 'control-flow',
-			lookbehind: true
+			pattern: /(?<=^|[^.]|\.{3}\s*\b)\b(?:await|break|case|catch|continue|default|do|else|finally|for|if|return|switch|throw|try|while|yield)\b/,
+			alias: 'control-flow'
 		},
-		{
-			pattern: /(^|[^.]|\.{3}\s*)\b(?:async(?!\s*[^\s($\w\xa0-\uffff])|class|const|debugger|delete|enum|extends|function|[gs]et(?!\s*[^\s#[$\w\xa0-\uffff])|implements|in|instanceof|interface|let|new|null|of|package|private|protected|public|static|super|this|typeof|undefined|var|void|with)\b/,
-			lookbehind: true
-		}
+		/(?<=^|[^.]|\.{3}\s*\b)\b(?:async(?!\s*[^\s($\w\xa0-\uffff])|class|const|debugger|delete|enum|extends|function|[gs]et(?!\s*[^\s#[$\w\xa0-\uffff])|implements|in|instanceof|interface|let|new|null|of|package|private|protected|public|static|super|this|typeof|undefined|var|void|with)\b/
 	],
 	'boolean': boolean,
 	// Allow for all non-ASCII characters (See http://stackoverflow.com/a/2008444)
@@ -106,13 +90,9 @@ languages.js = languages.javascript = {
 		pattern: /#?(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+(?=\s*(?:\.\s*(?:apply|bind|call)\s*)?\()/,
 		inside: maybeClassName
 	},
-	'number': {
-		pattern: /(^|[^$\w])(?:NaN|Infinity|0[bB][01]+(?:_[01]+)*n?|0[oO][0-7]+(?:_[0-7]+)*n?|0[xX][a-fA-F\d]+(?:_[a-fA-F\d]+)*n?|\d+(?:_\d+)*n|(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[Ee][+-]?\d+(?:_\d+)*)?)(?![$\w])/,
-		lookbehind: true
-	},
+	'number': /(?<![$\w])(?:NaN|Infinity|0[bB][01]+(?:_[01]+)*n?|0[oO][0-7]+(?:_[0-7]+)*n?|0[xX][a-fA-F\d]+(?:_[a-fA-F\d]+)*n?|\d+(?:_\d+)*n|(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[Ee][+-]?\d+(?:_\d+)*)?)(?![$\w])/,
 	'literal-property': {
-		pattern: /([\n,{][ \t]*)(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+(?=\s*:)/,
-		lookbehind: true,
+		pattern: /(?<=[\n,{][ \t]*(?!\s))(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+(?=\s*:)/,
 		alias: 'property'
 	},
 	'operator': [
@@ -123,13 +103,9 @@ languages.js = languages.javascript = {
 		/--|\+\+|(?:\*\*|&&|\|\||[!=]=|>>>?|<<|[%&|^!=<>/*+-]|\?\?)=?|\.{3}|\?(?!\.)|~|:/
 	],
 	'property-access': {
-		pattern: /(\.\s*)#?(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+/,
-		lookbehind: true,
+		pattern: /(?<=\.\s*(?!\s))#?(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+/,
 		inside: maybeClassName
 	},
-	'maybe-class-name': {
-		pattern: /(^|[^$\w\xa0-\uffff])[A-Z][$\w\xa0-\uffff]+/,
-		lookbehind: true
-	},
+	'maybe-class-name': /(?<![$\w\xa0-\uffff])[A-Z][$\w\xa0-\uffff]+/,
 	'punctuation': /\?\.|[()[\]{}.,:;]/
 };

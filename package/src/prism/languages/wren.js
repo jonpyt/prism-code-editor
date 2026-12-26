@@ -3,7 +3,11 @@ import { boolean, clikePunctuation } from '../utils/patterns.js';
 
 // https://wren.io/
 
-languages.wren = {
+var expression = {
+	pattern: /[\s\S]+/
+};
+
+expression.inside = languages.wren = {
 	// Multiline comments in Wren can have nested multiline comments
 	// Comments: // and /* */
 	// support 3 levels of nesting
@@ -19,23 +23,17 @@ languages.wren = {
 
 	'string-literal': {
 		// A single quote string is multiline and can have interpolation (similar to JS backticks ``)
-		pattern: /(^|[^\\"])"(?:\\[\s\S]|[^\\"%]|%(?!\()|%\((?:[^()]|\((?:[^()]|\([^)]*\))*\))*\))*"/g,
-		lookbehind: true,
+		pattern: /(?<![\\"])"(?:\\[\s\S]|[^\\"%]|%(?!\()|%\((?:[^()]|\((?:[^()]|\([^)]*\))*\))*\))*"/g,
 		inside: {
 			'interpolation': {
 				// "%(interpolation)"
-				pattern: /((?:^|[^\\])(?:\\\\)*)%\((?:[^()]|\((?:[^()]|\([^)]*\))*\))*\)/,
-				lookbehind: true,
+				pattern: /(?<=(?<!\\)(?:\\\\)*(?=%))%\((?:[^()]|\((?:[^()]|\([^)]*\))*\))*\)/,
 				inside: {
-					'expression': {
-						pattern: /^(..)[\s\S]+(?=.)/,
-						lookbehind: true,
-						inside: 'wren'
-					},
 					'interpolation-punctuation': {
-						pattern: /.+/,
+						pattern: /^..|\)$/g,
 						alias: 'punctuation'
 					},
+					'expression': expression
 				}
 			},
 			'string': /[\s\S]+/
@@ -56,14 +54,11 @@ languages.wren = {
 		pattern: /#!?[ \t　]*\w+/,
 		alias: 'keyword'
 	},
-	'class-name': {
-		// class definition
-		// class Meta {}
-		// A class must always start with an uppercase.
-		// File.read
-		pattern: /(\bclass\s+)\w+|\b[A-Z][a-z\d_]*\b/,
-		lookbehind: true
-	},
+	// class definition
+	// class Meta {}
+	// A class must always start with an uppercase.
+	// File.read
+	'class-name': /(?<=\bclass\s+\b)\w+|\b[A-Z][a-z\d_]*\b/,
 
 	// A constant can be a variable, class, property or method. Just named in all uppercase letters
 	'constant': /\b[A-Z][A-Z\d_]*\b/,

@@ -3,8 +3,7 @@ import { languages } from '../core.js';
 var variable = /\$\w+|%[a-z]+%/;
 
 var expression = {
-	pattern: /(\[)[^[\]]+(?=\])/,
-	lookbehind: true
+	pattern: /(?<=\[)[^[\]]+(?=\])/
 }
 var arrowAttr = /\[[^[\]]*\]/.source;
 var arrowDirection = /(?:[drlu]|do|down|le|left|ri|right|up)/.source;
@@ -23,27 +22,21 @@ var arrow =
 	arrowSuffix;
 
 expression.inside = languages.plantuml = languages['plant-uml'] = {
-	'comment': {
-		pattern: /(^[ \t]*)(?:'.*|\/'[\s\S]*?'\/)/mg,
-		lookbehind: true
-	},
+	'comment': /(?<=^[ \t]*(?!\s))(?:'.*|\/'[\s\S]*?'\/)/mg,
 	'preprocessor': {
-		pattern: /(^[ \t]*)!.*/mg,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=!)).+/mg,
 		alias: 'property',
 		inside: {
 			'variable': variable
 		}
 	},
 	'delimiter': {
-		pattern: /(^[ \t]*)@(?:end|start)uml\b/mg,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=@))@(?:end|start)uml\b/mg,
 		alias: 'punctuation'
 	},
 
 	'arrow': {
-		pattern: RegExp(/(^|[^\\[\].?|ox<>-])/.source + arrow + /(?![\\\].?|ox<>-])/.source, 'g'),
-		lookbehind: true,
+		pattern: RegExp(/(?<![\\[\].?|ox<>-])/.source + arrow + /(?![\\\].?|ox<>-])/.source, 'g'),
 		alias: 'operator',
 		inside: {
 			'expression': expression,
@@ -53,18 +46,11 @@ expression.inside = languages.plantuml = languages['plant-uml'] = {
 
 	'string': /"[^"]*"/g,
 	'text': {
-		pattern: /(\[[ \t]*\n+(?!\n))[^\]]+(?=\])/g,
-		lookbehind: true,
+		pattern: /(?<=\[[ \t]*\n+(?!\n))[^\]]+(?=\])/g,
 		alias: 'string'
 	},
 
-	'keyword': [
-		{
-			pattern: /^([ \t]*)(?:abstract\s+class|end\s+(?:box|fork|group|merge|note|ref|split|title)|(?:fork|split)(?:\s+again)?|activate|actor|agent|alt|annotation|artifact|autoactivate|autonumber|backward|binary|boundary|box|break|caption|card|case|circle|class|clock|cloud|collections|component|concise|control|create|critical|database|deactivate|destroy|detach|diamond|else|elseif|end|end[hr]note|endif|endswitch|endwhile|entity|enum|file|folder|footer|frame|group|[hr]?note|header|hexagon|hide|if|interface|label|legend|loop|map|namespace|network|newpage|node|nwdiag|object|opt|package|page|par|participant|person|queue|rectangle|ref|remove|repeat|restore|return|robust|scale|set|show|skinparam|stack|start|state|stop|storage|switch|title|together|usecase\/?|while)(?!\S)/mg,
-			lookbehind: true
-		},
-		/\b(?:elseif|equals|not|while)(?=\s*\()|\b(?:as|is|then)\b/
-	],
+	'keyword': /(?<=^[ \t]*\b)(?:abstract\s+class|end\s+(?:box|fork|group|merge|note|ref|split|title)|(?:fork|split)(?:\s+again)?|activate|actor|agent|alt|annotation|artifact|autoactivate|autonumber|backward|binary|boundary|box|break|caption|card|case|circle|class|clock|cloud|collections|component|concise|control|create|critical|database|deactivate|destroy|detach|diamond|else|elseif|end|end[hr]note|endif|endswitch|endwhile|entity|enum|file|folder|footer|frame|group|[hr]?note|header|hexagon|hide|if|interface|label|legend|loop|map|namespace|network|newpage|node|nwdiag|object|opt|package|page|par|participant|person|queue|rectangle|ref|remove|repeat|restore|return|robust|scale|set|show|skinparam|stack|start|state|stop|storage|switch|title|together|usecase\/?|while)(?!\S)|\b(?:elseif|equals|not|while)(?=\s*\()|\b(?:as|is|then)\b/mg,
 
 	'divider': {
 		pattern: /^==.+==$/mg,

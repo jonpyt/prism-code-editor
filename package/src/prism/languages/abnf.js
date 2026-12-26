@@ -19,29 +19,25 @@ languages.abnf = {
 		alias: 'number'
 	},
 	'repetition': {
-		pattern: /(^|[^\w-])(?:\d*\*\d*|\d+)/,
-		lookbehind: true,
+		pattern: /(?<![\w-])(?:\d*\*\d*|\d+)/,
 		alias: 'operator'
 	},
 	'definition': {
-		pattern: /(^[ \t]*)(?:[a-z][\w-]*|<[^<>\n]*>)(?=\s*=)/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?!\s))(?:[a-z][\w-]*|<[^<>\n]*>)(?=\s*=)/m,
 		alias: 'keyword',
 		inside: {
 			'punctuation': /<|>/
 		}
 	},
 	'core-rule': {
-		pattern: RegExp(`(?:(^|[^\\w<-])${coreRules}|<${coreRules}>)(?![\\w-])`, 'i'),
-		lookbehind: true,
+		pattern: RegExp(`(?:(?<![\\w<-])${coreRules}|<${coreRules}>)(?![\\w-])`, 'i'),
 		alias: 'rule constant',
 		inside: {
 			'punctuation': /<|>/
 		}
 	},
 	'rule': {
-		pattern: /(^|[^<\w-])[a-z][\w-]*|<[^<>\n]*>/i,
-		lookbehind: true,
+		pattern: /(?<![\w<-])[a-z][\w-]*|<[^<>\n]*>/i,
 		inside: {
 			'punctuation': /<|>/
 		}

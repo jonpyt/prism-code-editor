@@ -6,7 +6,7 @@ import './markup.js';
 import './java.js';
 import './javadoclike.js';
 
-var codeLinePattern = /(^[ \t]*(?:\*\s*)*)[^\s*].*/m;
+var codeLinePattern = /(?<=^[ \t]*(?:\*\s*)*(?![\s*])).+/m;
 
 var memberReference = /#\s*\w+(?:\s*\([^()]*\))?/.source;
 var reference = replace(/(?:\b[a-zA-Z]\w+\s*\.\s*)*\b[A-Z]\w*(?:\s*<0>)?|<0>/.source, [memberReference]);
@@ -17,17 +17,10 @@ var javadoc = languages.javadoc = clone(languages.javadoclike);
 
 insertBefore(javadoc, 'keyword', {
 	'reference': {
-		pattern: RegExp(`(@(?:exception|link|linkplain|see|throws|value)\\s+(?:\\*\\s*)?)(?:${reference})`),
-		lookbehind: true,
+		pattern: RegExp(`(?<=@(?:exception|link|linkplain|see|throws|value)\\s+(?:\\*\\s*)?(?!\\s))(?:${reference})`),
 		inside: {
-			'function': {
-				pattern: /(#\s*)\w+(?=\s*\()/,
-				lookbehind: true
-			},
-			'field': {
-				pattern: /(#\s*)\w+/,
-				lookbehind: true
-			},
+			'function': /(?<=#\s*\b)\w+(?=\s*\()/,
+			'field': /(?<=#\s*\b)\w+/,
 			'namespace': {
 				pattern: /\b(?:[a-z]\w*\s*\.\s*)+/,
 				inside: dotPunctuation
@@ -39,33 +32,28 @@ insertBefore(javadoc, 'keyword', {
 	},
 	'class-name': {
 		// @param <T> the first generic type parameter
-		pattern: /(@param\s+)<[A-Z]\w*>/,
-		lookbehind: true,
+		pattern: /(?<=@param\s+(?=<))<[A-Z]\w*>/,
 		inside: {
 			'punctuation': /[.<>]/
 		}
 	},
 	'code-section': [
 		{
-			pattern: /(\{@code\s+(?!\s))(?:[^\s{}]|\s+(?![\s}])|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\})*\})+(?=\s*\})/,
-			lookbehind: true,
+			pattern: /(?<=\{@code\s+(?!\s))(?:[^\s{}]|\s+(?![\s}])|\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})*\})*\})+(?=\s*\})/,
 			inside: {
 				'code': {
 					// there can't be any HTML inside of {@code} tags
 					pattern: codeLinePattern,
-					lookbehind: true,
 					alias: 'language-java',
 					inside: java
 				}
 			}
 		},
 		{
-			pattern: /(<(code|pre|tt)>(?!<code>)\s*)\S(?:\S|\s+\S)*?(?=\s*<\/\2>)/,
-			lookbehind: true,
+			pattern: /(?<=<(code|pre|tt)>(?!<code>)\s*(?!\s))\S(?:\S|\s+\S)*?(?=\s*<\/\1>)/,
 			inside: {
 				'line': {
 					pattern: codeLinePattern,
-					lookbehind: true,
 					inside: {
 						// highlight HTML tags and entities
 						'tag': markup.tag,

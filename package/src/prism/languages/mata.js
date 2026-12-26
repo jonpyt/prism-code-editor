@@ -9,10 +9,7 @@ languages.mata = {
 	'comment': /\/\/.*|\/\*(?:[^*/]|\*(?!\/)|\/(?!\*)|\/\*(?:[^*]|\*(?!\/))*\*\/)*\*\//,
 	'string': /"[^\n"]*"|[‘`']".*?"[’`']/g,
 
-	'class-name': {
-		pattern: /(\b(?:class|extends|struct)\s+)\w+(?=\s*(?:\{|\bextends\b))/,
-		lookbehind: true
-	},
+	'class-name': /(?<=\b(?:class|extends|struct)\s+\b)\w+(?=\s*(?:\{|\bextends\b))/,
 	'type': {
 		pattern: RegExp(type),
 		alias: 'class-name',
@@ -24,13 +21,9 @@ languages.mata = {
 	'keyword': /\b(?:break|class|continue|do|else|end|extends|external|final|for|function|goto|if|pragma|private|protected|public|return|static|struct|unset|unused|version|virtual|while)\b/,
 	'constant': /\bNULL\b/,
 
-	'number': {
-		pattern: /(^|[^\w.])(?:\d+(?:\.\d+)?(?:e[+-]?\d+)?|\d[a-f\d]*(?:\.[a-f\d]+)?x[+-]?\d+)i?(?![\w.])/i,
-		lookbehind: true
-	},
+	'number': /(?<![\w.])(?:\d+(?:\.\d+)?(?:e[+-]?\d+)?|\d[a-f\d]*(?:\.[a-f\d]+)?x[+-]?\d+)i?(?![\w.])/i,
 	'missing': {
-		pattern: /(^|[^\w.])(?:\.[a-z]?)(?![\w.])/,
-		lookbehind: true,
+		pattern: /(?<![\w.])(?:\.[a-z]?)(?![\w.])/,
 		alias: 'symbol'
 	},
 

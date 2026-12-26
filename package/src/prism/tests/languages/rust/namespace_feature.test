@@ -93,12 +93,12 @@ self::cool::function();
 
 	["keyword", "pub"],
 	["keyword", "mod"],
-	["module-declaration", "sample"],
+	["module-declaration", ["sample"]],
 	["punctuation", ";"],
 
 	["keyword", "extern"],
 	["keyword", "crate"],
-	["module-declaration", "test"],
+	["module-declaration", ["test"]],
 	["punctuation", ";"],
 
 	["class-name", "Result"],

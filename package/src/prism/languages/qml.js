@@ -5,27 +5,18 @@ import './javascript.js';
 
 var jsExpr = nested(/(?:[^\\()[\]{}"'/]|"(?:\\.|[^\\\n"])*"|'(?:\\.|[^\\\n'])*'|\/(?![*/])|\/\/.*(?!.)|\/\*(?:[^*]|\*(?!\/))*\*\/|\(<self>*\)|\[<self>*\]|\{<self>*\}|\\[\s\S])/.source, 2);
 
-
 languages.qml = {
 	'comment': clikeComment,
 	'javascript-function': {
-		pattern: re(/((?:^|;)[ \t]*)function\s+(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+\s*\(<0>*\)\s*\{<0>*\}/.source, [jsExpr], 'mg'),
-		lookbehind: true,
+		pattern: re(/(?<=(?:^|;)[ \t]*\b)function\s+(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+\s*\(<0>*\)\s*\{<0>*\}/.source, [jsExpr], 'mg'),
 		alias: 'language-javascript',
 		inside: languages.js
 	},
-	'class-name': {
-		pattern: /((?:^|[:;])[ \t]*)(?!\d)\w+(?=[ \t]*\{|[ \t]+on\b)/m,
-		lookbehind: true
-	},
+	'class-name': /(?<=(?:^|[:;])[ \t]*\b)(?!\d)\w+(?=[ \t]*\{|[ \t]+on\b)/m,
 	'property': [
+		/(?<=(?:^|[;{])[ \t]*\b)(?!\d)\w+(?:\.\w+)*(?=[ \t]*:)/m,
 		{
-			pattern: /((?:^|[;{])[ \t]*)(?!\d)\w+(?:\.\w+)*(?=[ \t]*:)/m,
-			lookbehind: true
-		},
-		{
-			pattern: /((?:^|[;{])[ \t]*)property[ \t]+(?!\d)\w+(?:\.\w+)*[ \t]+(?!\d)\w+(?:\.\w+)*(?=[ \t]*:)/m,
-			lookbehind: true,
+			pattern: /(?<=(?:^|[;{])[ \t]*\b)property[ \t]+(?!\d)\w+(?:\.\w+)*[ \t]+(?!\d)\w+(?:\.\w+)*(?=[ \t]*:)/m,
 			inside: {
 				'keyword': /^property/,
 				'property': /\w+(?:\.\w+)*/
@@ -33,8 +24,7 @@ languages.qml = {
 		}
 	],
 	'javascript-expression': {
-		pattern: re(/(:[ \t]*)(?![\s;}[])(?:(?!$|[;}])<0>)+/.source, [jsExpr], 'mg'),
-		lookbehind: true,
+		pattern: re(/(?<=:[ \t]*(?![\s;}[]))(?:(?!$|[;}])<0>)+/.source, [jsExpr], 'mg'),
 		alias: 'language-javascript',
 		inside: languages.js
 	},

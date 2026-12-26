@@ -11,8 +11,7 @@ var addLang = (grammar, lang) => {
 };
 
 var addInlined = (tagName, lang) => ({
-	pattern: RegExp(`(<${tagName}[^>]*>)(?!</${tagName}>)(?:<!\\[CDATA\\[(?:[^\\]]|\\](?!\\]>))*\\]\\]>|(?!<!\\[CDATA\\[)[\\s\\S])+?(?=</${tagName}>)`, 'gi'),
-	lookbehind: true,
+	pattern: RegExp(`(?<=<${tagName}[^>]*>)(?!</${tagName}>)(?:<!\\[CDATA\\[(?:[^\\]]|\\](?!\\]>))*\\]\\]>|(?!<!\\[CDATA\\[)[\\s\\S])+?(?=</${tagName}>)`, 'gi'),
 	inside: addLang({
 		'included-cdata': {
 			pattern: /<!\[CDATA\[[\s\S]*?\]\]>/i,
@@ -24,8 +23,7 @@ var addInlined = (tagName, lang) => ({
 });
 
 var addAttribute = (attrName, lang, alias = attrName) => ({
-	pattern: RegExp(`([\\s"']${attrName}\\s*=\\s*)(?:"[^"]*"|'[^']*'|[^\\s>]+)`, 'gi'),
-	lookbehind: true,
+	pattern: RegExp(`(?<=[\\s"']${attrName}\\s*=\\s*(?!\\s))(?:"[^"]*"|'[^']*'|[^\\s>]+)`, 'gi'),
 	alias: alias,
 	inside: addLang({
 		'punctuation': /^["']|["']$/g,

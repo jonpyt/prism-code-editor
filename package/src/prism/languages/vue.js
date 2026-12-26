@@ -8,8 +8,7 @@ var tagInside = vueTag.inside;
 var currentLang;
 
 var expression = {
-	pattern: /(\{\{)[\s\S]+?(?=\}\})/g,
-	lookbehind: true
+	pattern: /(?<=\{\{)[\s\S]+?(?=\}\})/g
 };
 
 var attrLang = {
@@ -22,14 +21,12 @@ var attrInside = {
 
 tagInside['attr-value'].unshift(
 	{
-		pattern: /([\s"'](?::|@|v-)[^\s/=>]+\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s>]+)/g,
-		lookbehind: true,
+		pattern: /(?<=[\s"'](?::|@|v-)[^\s/=>]+\s*=\s*(?!\s))(?:"[^"]*"|'[^']*'|[^\s>]+)/g,
 		alias: 'script',
 		inside: attrInside
 	},
 	{
-		pattern: /([\s"']style\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s>]+)/g,
-		lookbehind: true,
+		pattern: /(?<=[\s"']style\s*=\s*(?!\s))(?:"[^"]*"|'[^']*'|[^\s>]+)/g,
 		alias: 'style',
 		inside: {
 			'punctuation': /^["']|["']$/g,

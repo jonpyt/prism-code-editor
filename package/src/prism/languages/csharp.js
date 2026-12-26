@@ -58,65 +58,60 @@ var mInterpolation = replace(/\{(?!\{)(?:(?![}:])<0>)*<1>?\}/.source, [mInterpol
 var sInterpolationRound = nested(replace(/[^()"'/]|\/(?!\*)|\/\*(?:[^*]|\*(?!\/))*\*\/|<0>|\(<self>*\)/.source, [regularStringOrCharacter]), 2);
 var sInterpolation = replace(/\{(?!\{)(?:(?![}:])<0>)*<1>?\}/.source, [sInterpolationRound, formatString]);
 
+var interpolationExpression = {
+	pattern: /[\s\S]+/,
+	alias: 'language-csharp'
+};
+
+var recordArguments = {
+	pattern: re(/(?<=^(?!new\s*\()<0>\s*(?=\())<1>/.source, [genericName, nestedRound], 'g')
+};
+
+var attributeArguments = {
+	pattern: re(/\(<0>*\)/.source, [roundExpression])
+};
+
 var createInterpolationInside = (interpolation, interpolationRound) => ({
 	'interpolation': {
-		pattern: re(/((?:^|[^{])(?:\{\{)*)<0>/.source, [interpolation]),
+		pattern: re(/((?<!\{)(?:\{\{)*)<0>/.source, [interpolation]),
 		lookbehind: true,
 		inside: {
 			'format-string': {
-				pattern: re(/(^\{(?:(?![}:])<0>)*)<1>(?=\}$)/.source, [interpolationRound, formatString]),
-				lookbehind: true,
+				pattern: re(/(?<=^\{(?:(?![}:])<0>)*(?=:))<1>(?=\}$)/.source, [interpolationRound, formatString]),
 				inside: {
 					'punctuation': /^:/
 				}
 			},
-			'punctuation': /^\{|\}$/,
-			'expression': {
-				pattern: /[\s\S]+/,
-				alias: 'language-csharp',
-				inside: 'cs'
-			}
+			'punctuation': /^\{|\}$/g,
+			'expression': interpolationExpression
 		}
 	},
 	'string': /[\s\S]+/
 });
 
-languages.dotnet = languages.cs = languages.csharp = {
+interpolationExpression.inside = recordArguments.inside = attributeArguments.inside = languages.dotnet = languages.cs = languages.csharp = {
 	'comment': clikeComment,
 	'interpolation-string': [
 		{
-			pattern: re(/(^|[^\\])(?:\$@|@\$)"(?:""|\\[\s\S]|\{\{|<0>|[^\\{"])*"/.source, [mInterpolation], 'g'),
-			lookbehind: true,
+			pattern: re(/(?<![\\])(?:\$@|@\$)"(?:""|\\[\s\S]|\{\{|<0>|[^\\{"])*"/.source, [mInterpolation], 'g'),
 			inside: createInterpolationInside(mInterpolation, mInterpolationRound),
 		},
 		{
-			pattern: re(/(^|[^\\@])\$"(?:\\.|\{\{|<0>|[^\\"{])*"/.source, [sInterpolation], 'g'),
-			lookbehind: true,
+			pattern: re(/(?<![\\@])\$"(?:\\.|\{\{|<0>|[^\\"{])*"/.source, [sInterpolation], 'g'),
 			inside: createInterpolationInside(sInterpolation, sInterpolationRound),
 		}
 	],
 	'char': RegExp(character, 'g'),
-	'string': [
-		{
-			pattern: re(/(^|[^\\$])<0>/.source, [verbatimString], 'g'),
-			lookbehind: true
-		},
-		{
-			pattern: re(/(^|[^\\@$])<0>/.source, [regularString], 'g'),
-			lookbehind: true
-		}
-	],
+	'string': re(/(?<![\\$])<0>|(?<![\\@$])<1>/.source, [verbatimString, regularString], 'g'),
 	'namespace': {
 		// namespace Foo.Bar {}
 		// using Foo.Bar;
-		pattern: re(/(\b(?:namespace|using)\s+)<0>(?:\s*\.\s*<0>)*(?=\s*[;{])/.source, [name]),
-		lookbehind: true,
+		pattern: re(/(?<=\b(?:namespace|using)\s+(?!\s))<0>(?:\s*\.\s*<0>)*(?=\s*[;{])/.source, [name]),
 		inside: dotPunctuation
 	},
 	'type-expression': {
 		// default(Foo), typeof(Foo<Bar>), sizeof(int)
-		pattern: re(/(\b(?:default|sizeof|typeof)\s*\(\s*(?!\s))(?:[^()\s]|\s(?!\s)|<0>)+(?=\s*\))/.source, [nestedRound]),
-		lookbehind: true,
+		pattern: re(/(?<=\b(?:default|sizeof|typeof)\s*\(\s*(?!\s))(?:[^()\s]|\s(?!\s)|<0>)+(?=\s*\))/.source, [nestedRound]),
 		alias: 'class-name',
 		inside: typeInside
 	},
@@ -130,8 +125,7 @@ languages.dotnet = languages.cs = languages.csharp = {
 	},
 	'constructor-invocation': {
 		// new List<Foo<Bar[]>> { }
-		pattern: re(/(\bnew\s+)<0>(?=\s*[[({])/.source, [typeExpression]),
-		lookbehind: true,
+		pattern: re(/(?<=\bnew\s+(?!\s))<0>(?=\s*[[({])/.source, [typeExpression]),
 		alias: 'class-name',
 		inside: typeInside
 	},
@@ -158,16 +152,11 @@ languages.dotnet = languages.cs = languages.csharp = {
 		// class Foo<F> : Bar, IList<FooBar>
 		// where F : Bar, IList<int>
 		pattern: re(
-			/\b((?:<0>\s+<1>|record\s+<1>\s*<5>|where\s+<2>)\s*:\s*)(?:<3>|<4>|<1>\s*<5>|<6>)(?:\s*,\s*(?:<3>|<4>|<6>))*(?=\s*(?:where|[{;]|=>|$))/.source,
+			/(?<=\b(?:<0>\s+<1>|record\s+<1>\s*<5>|where\s+<2>)\s*:\s*(?!\s))(?:<3>|<4>|<1>\s*<5>|<6>)(?:\s*,\s*(?:<3>|<4>|<6>))*(?=\s*(?:where|[{;]|=>|$))/.source,
 			[typeDeclarationKeywords, genericName, name, typeExpression, keywords.source, nestedRound, /\bnew\s*\(\s*\)/.source]
 		),
-		lookbehind: true,
 		inside: {
-			'record-arguments': {
-				pattern: re(/(^(?!new\s*\()<0>\s*)<1>/.source, [genericName, nestedRound], 'g'),
-				lookbehind: true,
-				inside: 'cs'
-			},
+			'record-arguments': recordArguments,
 			'keyword': keywords,
 			'class-name': {
 				pattern: RegExp(typeExpression, 'g'),
@@ -177,14 +166,12 @@ languages.dotnet = languages.cs = languages.csharp = {
 		}
 	},
 	'preprocessor': {
-		pattern: /(^[ \t]*)#.*/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=#)).+/m,
 		alias: 'property',
 		inside: {
 			// highlight preprocessor directives as keywords
 			'directive': {
-				pattern: /(#)\b(?:define|elif|else|endif|endregion|error|if|line|nullable|pragma|region|undef|warning)\b/,
-				lookbehind: true,
+				pattern: /(?<=#)\b(?:define|elif|else|endif|endregion|error|if|line|nullable|pragma|region|undef|warning)\b/,
 				alias: 'keyword'
 			}
 		}
@@ -192,17 +179,13 @@ languages.dotnet = languages.cs = languages.csharp = {
 	'attribute': {
 		// Attributes
 		// [Foo], [Foo(1), Bar(2, Prop = "foo")], [return: Foo(1), Bar(2)], [assembly: Foo(Bar)]
-		pattern: re(/((?:^|[^\s\w>)?])\s*\[\s*)(?:<0>\s*:\s*)?<1>(?:\s*,\s*<1>)*(?=\s*\])/.source, [attrTarget, attr], 'g'),
-		lookbehind: true,
+		pattern: re(/(?<=(?<![\s\w>)?])\s*\[\s*(?!\s))(?:<0>\s*:\s*)?<1>(?:\s*,\s*<1>)*(?=\s*\])/.source, [attrTarget, attr], 'g'),
 		inside: {
 			'target': {
 				pattern: re(/^<0>(?=\s*:)/.source, [attrTarget]),
 				alias: 'keyword'
 			},
-			'attribute-arguments': {
-				pattern: re(/\(<0>*\)/.source, [roundExpression]),
-				inside: 'cs'
-			},
+			'attribute-arguments': attributeArguments,
 			'class-name': {
 				pattern: RegExp(identifier),
 				inside: dotPunctuation
@@ -210,63 +193,34 @@ languages.dotnet = languages.cs = languages.csharp = {
 			'punctuation': /[,:]/
 		}
 	},
+	// Using static
+	// using static System.Math;
+	// Using alias (type)
+	// using Project = PC.MyCompany.Project;
+	// Using alias (alias)
+	// using Project = PC.MyCompany.Project;
+	// Type declarations
+	// class Foo<A, B>
+	// interface Foo<out A, B>
+	// Single catch exception declaration
+	// catch(Foo)
+	// (things like catch(Foo e) is covered by variable declaration)
+	// Name of the type parameter of generic constraints
+	// where Foo : class
+	// Casts and checks via as and is.
+	// as Foo<A>, is Bar<B>
+	// (things like if(a is Foo b) is covered by variable declaration)
+	// Variable, field and parameter declaration
+	// (Foo bar, Bar baz, Foo[,,] bay, Foo<Bar, FooBar<Bar>> bax)
 	'class-name': [
 		{
-			// Using static
-			// using static System.Math;
-			pattern: re(/(\busing\s+static\s+)<0>(?=\s*;)/.source, [identifier]),
-			lookbehind: true,
+			pattern: re(
+				/(?<=\busing\s+static\s+(?!\s))<0>(?=\s*;)|(?<=\busing\s+<1>\s*=\s*(?!\s))<2>(?=\s*;)|(?<=\b<3>\s+(?!\s))<4>|(?<=\bcatch\s*\(\s*(?!\s))<0>|(?<=\b(?:is(?:\s+not)?|as)\s+(?!\s))<5>|\b<2>(?=\s+(?!<6>|with\s*\{)<1>(?:\s*[=,:;{)\]]|\s+(?:in|when)\b))/.source,
+				[identifier, name, typeExpression, typeDeclarationKeywords, genericName, typeExpressionWithoutTuple, nonContextualKeywords]
+			),
 			inside: typeInside
 		},
-		{
-			// Using alias (type)
-			// using Project = PC.MyCompany.Project;
-			pattern: re(/(\busing\s+<0>\s*=\s*)<1>(?=\s*;)/.source, [name, typeExpression]),
-			lookbehind: true,
-			inside: typeInside
-		},
-		{
-			// Using alias (alias)
-			// using Project = PC.MyCompany.Project;
-			pattern: re(/(\busing\s+)<0>(?=\s*=)/.source, [name]),
-			lookbehind: true
-		},
-		{
-			// Type declarations
-			// class Foo<A, B>
-			// interface Foo<out A, B>
-			pattern: re(/(\b<0>\s+)<1>/.source, [typeDeclarationKeywords, genericName]),
-			lookbehind: true,
-			inside: typeInside
-		},
-		{
-			// Single catch exception declaration
-			// catch(Foo)
-			// (things like catch(Foo e) is covered by variable declaration)
-			pattern: re(/(\bcatch\s*\(\s*)<0>/.source, [identifier]),
-			lookbehind: true,
-			inside: typeInside
-		},
-		{
-			// Name of the type parameter of generic constraints
-			// where Foo : class
-			pattern: re(/(\bwhere\s+)<0>/.source, [name]),
-			lookbehind: true
-		},
-		{
-			// Casts and checks via as and is.
-			// as Foo<A>, is Bar<B>
-			// (things like if(a is Foo b) is covered by variable declaration)
-			pattern: re(/(\b(?:is(?:\s+not)?|as)\s+)<0>/.source, [typeExpressionWithoutTuple]),
-			lookbehind: true,
-			inside: typeInside
-		},
-		{
-			// Variable, field and parameter declaration
-			// (Foo bar, Bar baz, Foo[,,] bay, Foo<Bar, FooBar<Bar>> bax)
-			pattern: re(/\b<0>(?=\s+(?!<1>|with\s*\{)<2>(?:\s*[=,:;{)\]]|\s+(?:in|when)\b))/.source, [typeExpression, nonContextualKeywords, name]),
-			inside: typeInside
-		}
+		re(/(?<=\busing\s+(?!\s))<0>(?=\s*=)|(?<=\bwhere\s+(?!\s))<0>/.source, [name])
 	],
 	'keyword': keywords,
 	'boolean': boolean,
@@ -279,8 +233,7 @@ languages.dotnet = languages.cs = languages.csharp = {
 	'number': /(?:\b0(?:x[a-f\d_]*[a-f\d]|b[01_]*[01])|(?:\B\.\d+(?:_+\d+)*|\b\d+(?:_+\d+)*(?:\.\d+(?:_+\d+)*)?)(?:e[+-]?\d+(?:_+\d+)*)?)(?:[dflmu]|lu|ul)?\b/i,
 	'operator': /[=-]>|([&|+-])\1|~|\?\?=?|>>=?|<<=?|[%&|^!=<>/*+-]=?/,
 	'named-parameter': {
-		pattern: re(/([(,]\s*)<0>(?=\s*:)/.source, [name]),
-		lookbehind: true,
+		pattern: re(/(?<=[(,]\s*(?!\s))<0>(?=\s*:)/.source, [name]),
 		alias: 'punctuation'
 	},
 	'punctuation': /\?\.?|::|[()[\]{}.,:;]/

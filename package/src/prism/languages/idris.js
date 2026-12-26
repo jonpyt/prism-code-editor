@@ -11,8 +11,7 @@ insertBefore(
 	}),
 	'keyword', {
 		'import-statement': {
-			pattern: /(^\s*import\s+)(?:[A-Z][\w']*)(?:\.[A-Z][\w']*)*/m,
-			lookbehind: true,
+			pattern: /(?<=^\s*import\s+\b)[A-Z][\w']*(?:\.[A-Z][\w']*)*/m,
 			inside: dotPunctuation
 		}
 	}

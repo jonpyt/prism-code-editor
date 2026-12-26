@@ -14,39 +14,31 @@ languages.pbfasm = languages.purebasic = {
 	'string': clikeString,
 	'tag': /#\w+\$?/,
 	'asm': {
-		pattern: /(^[ \t]*)!.*/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=!)).+/m,
 		alias: 'tag',
 		inside: {
 			'string': /(["'`])(?:\\.|(?!\1)[^\\\n])*\1/g,
 			// Anonymous label references, i.e.: jmp @b
 			'label-reference-anonymous': {
-				pattern: /(!\s*j[a-z]+\s+)@[fb]/i,
-				lookbehind: true,
+				pattern: /(?<=!\s*j[a-z]+\s+(?=@))@[fb]/i,
 				alias: 'fasm-label'
 			},
 			// Named label reference, i.e.: jne label1
 			'label-reference-addressed': {
-				pattern: /(!\s*j[a-z]+\s+)[a-z._?$@][\w.?$@~#]*/i,
-				lookbehind: true,
+				pattern: /(?<=!\s*j[a-z]+\s+(?![\s\d~#]))[\w.?$@~#]+/i,
 				alias: 'fasm-label'
 			},
 			'keyword': [
 				/\b(?:extern|global)\b[^\n;]*/i,
 				/\b(?:CPU|DEFAULT|FLOAT)\b.*/
 			],
-			'function': {
-				pattern: /^([ \t]*!\s*)[a-z\d]+(?!\S)/im,
-				lookbehind: true
-			},
+			'function': /(?<=^[ \t]*!\s*\b)[a-z\d]+(?!\S)/im,
 			'function-inline': {
-				pattern: /(:\s*)[a-z\d]+(?!\S)/i,
-				lookbehind: true,
+				pattern: /(?<=:\s*\b)[a-z\d]+(?!\S)/i,
 				alias: 'function'
 			},
 			'label': {
-				pattern: /^([ \t]*!\s*)[A-Za-z._?$@][\w.?$@~#]*(?=:)/m,
-				lookbehind: true,
+				pattern: /(?<=^[ \t]*!\s*(?![\s\d~#]))[\w.?$@~#]+(?=:)/m,
 				alias: 'fasm-label'
 			},
 			'register': /\b(?:st\d|[xyz]mm\d\d?|[cdt]r\d|r\d\d?[bwd]?|[er]?[abcd]x|[abcd][hl]|[er]?(?:bp|di|si|sp)|[cdefgs]s|mm\d+)\b/i,

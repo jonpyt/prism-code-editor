@@ -9,14 +9,12 @@ var inner = [/(?:\\.|[^\\\n]|\n(?!\n))/.source];
 /**
  * This function is intended for the creation of the bold or italic pattern.
  *
- * This also adds a lookbehind group to the given pattern to ensure that the pattern is not backslash-escaped.
- *
- * _Note:_ Keep in mind that this adds a capturing group.
+ * This also adds a lookbehind to the given pattern to ensure that the pattern is not backslash-escaped.
  *
  * @param {string} pattern
  * @returns {RegExp}
  */
-var createInline = pattern => re(`((?:^|[^\\\\])(?:\\\\\\\\)*)(?:${pattern})`, inner, 'g');
+var createInline = pattern => re(`(?<=(?<!\\\\)(?:\\\\\\\\)*(?!\\\\))(?:${pattern})`, inner, 'g');
 var tableCell = /(?:\\.|``(?:[^\n`]|`(?!`))+``|`[^\n`]+`|[^\\\n|`])+/;
 var tableRow = replace(/\|?<0>(?:\|<0>)+\|?(?:\n|(?![\s\S]))/.source, [tableCell.source]);
 var tableLine = /\|?[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*:?-{3,}:?[ \t]*)+\|?\n/.source;
@@ -24,8 +22,7 @@ var markdown = languages.md = languages.markdown = clone(languages.html);
 
 insertBefore(markdown, 'prolog', {
 	'front-matter-block': {
-		pattern: /(^(?:\s*\n)?)---(?!.)[\s\S]*?\n---(?!.)/g,
-		lookbehind: true,
+		pattern: /(?<=^(?:\s*\n)?)---(?!.)[\s\S]*?\n---(?!.)/g,
 		inside: {
 			'punctuation': /^---|---$/,
 			'front-matter': {
@@ -55,8 +52,7 @@ insertBefore(markdown, 'prolog', {
 				}
 			},
 			'table-data-rows': {
-				pattern: /(.+\n)[\s\S]+/,
-				lookbehind: true,
+				pattern: /(?<=.\n)[\s\S]+/,
 				inside: {
 					'table-data': {
 						pattern: tableCell,
@@ -76,16 +72,14 @@ insertBefore(markdown, 'prolog', {
 	'code': [
 		{
 			// Prefixed by 4 spaces or 1 tab and preceded by an empty line
-			pattern: /(^[ \t]*\n)(?:    |\t).+(?:\n(?:    |\t).+)*/m,
-			lookbehind: true,
+			pattern: /(?<=^[ \t]*\n)(?:    |\t).+(?:\n(?:    |\t).+)*/m,
 			alias: 'keyword'
 		},
 		{
 			// ```optional language
 			// code block
 			// ```
-			pattern: /^( ? ? ?)(```+)[^\n`]*\n[\s\S]*?^ ? ? ?\2`*(?=[ \t]*$)/mg,
-			lookbehind: true,
+			pattern: /(?<=^ ? ? ?)(```+)[^\n`]*\n[\s\S]*?^ ? ? ?\1`*(?=[ \t]*$)/mg,
 			inside: {
 				'punctuation': /^`+|`+$/,
 				'code-language': /^.+/,
@@ -127,8 +121,7 @@ insertBefore(markdown, 'prolog', {
 		{
 			// # title 1
 			// ###### title 6
-			pattern: /(^\s*)#.+/m,
-			lookbehind: true,
+			pattern: /(?<=^\s*(?=#))#.+/m,
 			alias: 'important',
 			inside: {
 				punctuation: /^#+|#+$/
@@ -140,8 +133,7 @@ insertBefore(markdown, 'prolog', {
 		// ---
 		// * * *
 		// -----------
-		pattern: /(^\s*)([*-])(?:[ \t]*\2){2,}(?=\s*$)/m,
-		lookbehind: true,
+		pattern: /(?<=^\s*(?!\s))([*-])(?:[ \t]*\1){2,}(?=[ \t]*$)/m,
 		alias: 'punctuation'
 	},
 	'list': {
@@ -149,15 +141,13 @@ insertBefore(markdown, 'prolog', {
 		// + item
 		// - item
 		// 1. item
-		pattern: /(^\s*)(?:[*+-]|\d+\.)(?=[ \t].)/m,
-		lookbehind: true,
+		pattern: /(?<=^\s*(?!\s))(?:[*+-]|\d+\.)(?=[ \t].)/m,
 		alias: 'punctuation'
 	},
 	'code-snippet': {
 		// `code`
 		// ``code``
-		pattern: /(^|[^\\`])(`+)(?!`)(?:.|\n(?=.))*?[^`]\2(?!`)/,
-		lookbehind: true,
+		pattern: createInline(/(?<!`)(`+)(?!`)(?:.|\n(?=.))*?[^`]\1(?!`)/.source),
 		alias: 'code keyword'
 	},
 	'url-reference': {
@@ -167,10 +157,7 @@ insertBefore(markdown, 'prolog', {
 		// [id]: <http://example.com> "Optional title"
 		pattern: /!?\[[^\]]+\]:[ \t]+(?:\S+|<(?:\\.|[^\\>])+>)(?:[ \t]+(?:"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|\((?:\\.|[^\\)])*\)))?/,
 		inside: {
-			'variable': {
-				pattern: /^(!?\[)[^\]]+/,
-				lookbehind: true
-			},
+			'variable': /(?<=^!?\[)[^\]]+/,
 			'string': /(?:"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|\((?:\\.|[^\\)])*\))$/,
 			'punctuation': /^[[\]!:]|<|>/
 		},
@@ -182,11 +169,9 @@ insertBefore(markdown, 'prolog', {
 
 		// allow one nested instance of italic text using the same delimiter
 		pattern: createInline(/\b__(?:(?!_)<0>|_(?:(?!_)<0>)+_)+__\b|\*\*(?:(?!\*)<0>|\*(?:(?!\*)<0>)+\*)+\*\*/.source),
-		lookbehind: true,
 		inside: {
 			'content': {
-				pattern: /(^..)[\s\S]+(?=..)/,
-				lookbehind: true,
+				pattern: /(?<=..)[\s\S]+(?=..)/,
 				inside: {} // see below
 			},
 			'punctuation': /../
@@ -198,7 +183,6 @@ insertBefore(markdown, 'prolog', {
 
 		// allow one nested instance of bold text using the same delimiter
 		pattern: createInline(/\b_(?:(?!_)<0>|__(?:(?!_)<0>)+__)+_\b|\*(?:(?!\*)<0>|\*\*(?:(?!\*)<0>)+\*\*)+\*/.source),
-		lookbehind: true,
 		inside: {
 			'content': {
 				pattern: /(?!^)[\s\S]+(?=.)/,
@@ -211,8 +195,7 @@ insertBefore(markdown, 'prolog', {
 		// ~~strike through~~
 		// ~strike~
 		// eslint-disable-next-line regexp/strict
-		pattern: createInline(/(~~?)(?:(?!~)<0>)+\2/.source),
-		lookbehind: true,
+		pattern: createInline(/(~~?)(?:(?!~)<0>)+\1/.source),
 		inside: {
 			'punctuation': /^~~?|~~?$/,
 			'content': {
@@ -226,26 +209,15 @@ insertBefore(markdown, 'prolog', {
 		// [example][id]
 		// [example] [id]
 		pattern: createInline(/!?\[(?:(?!\])<0>)+\](?:\([^\s)]+(?:[ \t]+"(?:\\.|[^\\"])*")?\)|[ \t]?\[(?:(?!\])<0>)+\])/.source),
-		lookbehind: true,
 		inside: {
 			'operator': /^!/,
 			'content': {
-				pattern: /(^\[)[^\]]+(?=\])/,
-				lookbehind: true,
+				pattern: /(?<=^\[)[^\]]+(?=\])/,
 				inside: {} // see below
 			},
-			'variable': {
-				pattern: /(^\][ \t]?\[)[^\]]+(?=\]$)/,
-				lookbehind: true
-			},
-			'url': {
-				pattern: /(^\]\()[^\s)]+/,
-				lookbehind: true
-			},
-			'string': {
-				pattern: /(^[ \t]+)"(?:\\.|[^\\"])*"(?=\)$)/,
-				lookbehind: true
-			},
+			'variable': /(?<=^\][ \t]?\[)[^\]]+(?=\]$)/,
+			'url': /(?<=^\]\()[^\s)]+/,
+			'string': /(?<=^[ \t]+(?="))"(?:\\.|[^\\"])*"(?=\)$)/,
 			'markup-bracket': markdown['markup-bracket']
 		}
 	}

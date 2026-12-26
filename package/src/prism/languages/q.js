@@ -11,10 +11,7 @@ languages.q = {
 	// The / and \ must be the first char on the line, but may be followed by any amount of whitespace.
 
 	// A \ on a line by itself with no preceding matching / will comment to end of file.
-	'comment': {
-		pattern: /([\t )\]}])\/.*|^\/[ \t]*(?:\n(?:.*\n)*?(?:\\(?=[ \t]*$)|(?![\s\S]))|\S.*)|^\\[ \t]*\n[\s\S]+|^#!.+/mg,
-		lookbehind: true
-	},
+	'comment': /(?<=[\t )\]}])\/.*|^\/[ \t]*(?:\n(?:.*\n)*?(?:\\(?=[ \t]*$)|(?![\s\S]))|\S.*)|^\\[ \t]*\n[\s\S]+|^#!.+/mg,
 	'symbol': /`(?::\S+|[\w.]*)/,
 	'datetime': {
 		pattern: /0N[mdzuvt]|0W[dtz]|\d{4}\.\d\d(?:m|\.\d\d(?:T(?:\d\d(?::\d\d(?::\d\d(?:[.:]\d\d\d)?)?)?)?)?[dz]?)|\d\d:\d\d(?::\d\d(?:[.:]\d\d\d)?)?[uvt]?/,

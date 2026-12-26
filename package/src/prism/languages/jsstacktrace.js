@@ -8,8 +8,7 @@ languages.jsstacktrace = {
 	},
 
 	'stack-frame': {
-		pattern: /(^[ \t]+)at[ \t].*/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]+\b)at[ \t].*/m,
 		inside: {
 			'not-my-code': {
 				pattern: /^at[ \t]+(?!\s)(?:node\.js|<unknown>|.*(?:node_modules|\(<anonymous>\)|\(<unknown>|<anonymous>$|\(internal\/|\(node\.js)).*/m,
@@ -17,8 +16,7 @@ languages.jsstacktrace = {
 			},
 
 			'filename': {
-				pattern: /(\bat\s+(?!\s)|\()(?:[a-zA-Z]:)?[^():]+(?=:)/,
-				lookbehind: true,
+				pattern: /(?<=\bat\s+(?!\s)|\()(?:[a-zA-Z]:)?[^():]+(?=:)/,
 				alias: 'url'
 			},
 

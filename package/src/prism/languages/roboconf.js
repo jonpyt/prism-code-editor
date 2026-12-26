@@ -2,18 +2,14 @@ import { languages } from '../core.js';
 
 languages.roboconf = {
 	'comment': /#.*/,
-	'keyword': {
-		'pattern': /(^|\s)(?:(?:external|import)\b|(?:facet|instance of)(?=[ \t]+[\w-]+[ \t]*\{))/,
-		lookbehind: true
-	},
+	'keyword': /(?<!\S)(?:(?:external|import)\b|(?:facet|instance of)(?=[ \t]+[\w-]+[ \t]*\{))/,
 	'component': {
 		pattern: /[\w-]+(?=[ \t]*\{)/,
 		alias: 'variable'
 	},
 	'property': /[\w.-]+(?=[ \t]*:)/,
 	'value': {
-		pattern: /(=[ \t]*(?![ \t]))[^,;]+/,
-		lookbehind: true,
+		pattern: /(?<==[ \t]*(?![ \t]))[^,;]+/,
 		alias: 'attr-value'
 	},
 	'optional': {
@@ -21,8 +17,7 @@ languages.roboconf = {
 		alias: 'builtin'
 	},
 	'wildcard': {
-		pattern: /(\.)\*/,
-		lookbehind: true,
+		pattern: /(?<=\.)\*/,
 		alias: 'operator'
 	},
 	'punctuation': /[{}.,:;=]/

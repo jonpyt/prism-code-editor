@@ -9,14 +9,13 @@ import './typescript.js';
 var javascript = languages.js;
 
 var type = /\{(?:[^{}]|\{(?:[^{}]|\{[^}]*\})*\})+\}/.source;
-var parameterPrefix = `(@(?:arg|argument|param|property)\\s+(?:${type}\\s+)?)`;
+var parameterPrefix = `(?<=@(?:arg|argument|param|property)\\s+(?:${type}\\s+)?(?!\\s))`;
 
 insertBefore(
 	languages.jsdoc = extend('javadoclike', {
 		'parameter': {
 			// @param {string} foo - foo bar
 			pattern: RegExp(parameterPrefix + /(?:(?!\s)[$\w\xa0-\uffff.])+(?!\S)/.source),
-			lookbehind: true,
 			inside: dotPunctuation
 		}
 	}),
@@ -24,11 +23,9 @@ insertBefore(
 		'optional-parameter': {
 			// @param {string} [baz.foo="bar"] foo bar
 			pattern: RegExp(parameterPrefix + /\[(?:(?!\s)[$\w\xa0-\uffff.])+(?:=[^[\]]+)?\](?!\S)/.source),
-			lookbehind: true,
 			inside: {
 				'code': {
-					pattern: /(=)[\s\S]+(?=.)/,
-					lookbehind: true,
+					pattern: /(?<==)[\s\S]+(?=.)/,
 					alias: 'language-javascript',
 					inside: javascript
 				},
@@ -41,13 +38,11 @@ insertBefore(
 		},
 		'class-name': [
 			{
-				pattern: re(/(@(?:augments|class|extends|interface|memberof!?|template|this|typedef)\s+(?:<0>\s+)?)[A-Z]\w*(?:\.[A-Z]\w*)*/.source, [type]),
-				lookbehind: true,
+				pattern: re(/(?<=@(?:augments|class|extends|interface|memberof!?|template|this|typedef)\s+(?:<0>\s+)?\b)[A-Z]\w*(?:\.[A-Z]\w*)*/.source, [type]),
 				inside: dotPunctuation
 			},
 			{
-				pattern: RegExp('(@[a-z]+\\s+)' + type),
-				lookbehind: true,
+				pattern: RegExp('(?<=@[a-z]+\\s+(?=\\{))' + type),
 				inside: {
 					'string': clikeString,
 					'number': javascript.number,
@@ -59,12 +54,10 @@ insertBefore(
 			}
 		],
 		'example': {
-			pattern: /(@example\s+(?!\s))(?:[^@\s]|\s+(?!\s))+?(?=\s*(?:\*\s*)?(?:@\w|\*\/))/,
-			lookbehind: true,
+			pattern: /(?<=@example\s+(?!\s))(?:[^@\s]|\s+(?!\s))+?(?=\s*(?:\*\s*)?(?:@\w|\*\/))/,
 			inside: {
 				'code': {
-					pattern: /^([ \t]*(?:\*[ \t]*|(?!\*)))\S.*/m,
-					lookbehind: true,
+					pattern: /(?<=^[ \t]*(?:\*[ \t]*|(?!\*))(?!\s)).+/m,
 					alias: 'language-javascript',
 					inside: javascript
 				}

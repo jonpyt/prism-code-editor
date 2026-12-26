@@ -30,8 +30,7 @@ interpolationInside.expression.inside = languages.kts = languages.kt = languages
 			alias: 'singleline',
 			inside: {
 				'interpolation': {
-					pattern: /((?:^|[^\\])(?:\\\\)*)\$(?:[a-z_]\w*|\{[^{}]*\})/i,
-					lookbehind: true,
+					pattern: /(?<=(?<!\\)(?:\\\\)*(?=\$))\$(?:[a-z_]\w*|\{[^{}]*\})/i,
 					inside: interpolationInside
 				},
 				'string': /[\s\S]+/
@@ -45,20 +44,14 @@ interpolationInside.expression.inside = languages.kts = languages.kt = languages
 		pattern: /\B@(?:\w+:)?(?:[A-Z]\w*|\[[^\]]+\])/,
 		alias: 'builtin'
 	},
-	'keyword': {
-		// The lookbehind prevents wrong highlighting of e.g. kotlin.properties.get
-		pattern: /(^|[^.])\b(?:abstract|actual|annotation|as|break|by|catch|class|companion|const|constructor|continue|crossinline|data|do|dynamic|else|enum|expect|external|final|finally|for|fun|get|if|import|in|infix|init|inline|inner|interface|internal|is|lateinit|noinline|null|object|open|operator|out|override|package|private|protected|public|reified|return|sealed|set|super|suspend|tailrec|this|throw|to|try|typealias|val|var|vararg|when|where|while)\b/,
-		lookbehind: true
-	},
+	// The lookbehind prevents wrong highlighting of e.g. kotlin.properties.get
+	'keyword': /(?<!\.)\b(?:abstract|actual|annotation|as|break|by|catch|class|companion|const|constructor|continue|crossinline|data|do|dynamic|else|enum|expect|external|final|finally|for|fun|get|if|import|in|infix|init|inline|inner|interface|internal|is|lateinit|noinline|null|object|open|operator|out|override|package|private|protected|public|reified|return|sealed|set|super|suspend|tailrec|this|throw|to|try|typealias|val|var|vararg|when|where|while)\b/,
 	'boolean': boolean,
 	'label': {
 		pattern: /\b\w+@|@\w+/,
 		alias: 'symbol'
 	},
-	'function': {
-		pattern: /(?:`[^\n`]+`|\b\w+)(?=\s*\()|(\.)(?:`[^\n`]+`|\w+)(?=\s*\{)/g,
-		lookbehind: true
-	},
+	'function': /(?:`[^\n`]+`|\b\w+)(?=\s*\()|(?<=\.)(?:`[^\n`]+`|\w+)(?=\s*\{)/g,
 	'number': /\b(?:0[xX][a-fA-F\d]+(?:_[a-fA-F\d]+)*|0[bB][01]+(?:_[01]+)*|\d+(?:_\d+)*(?:\.\d+(?:_\d+)*)?(?:[eE][+-]?\d+(?:_\d+)*)?[fFL]?)\b/,
 	'operator': /--|\+\+|&&|\|\||->|[!=]==|!!|[%!=<>/*+-]=?|[?:]:?|\.\.|\b(?:and|inv|shl|u?shr|x?or)\b/,
 	'punctuation': clikePunctuation

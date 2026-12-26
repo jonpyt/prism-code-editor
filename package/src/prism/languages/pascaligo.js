@@ -7,39 +7,16 @@ var type = replace(/(?:\b\w+<0>?|<0>)/.source, [/\((?:[^()]|\((?:[^()]|\([^)]*\)
 
 var classNameInside = {};
 
-var className = [
-	{
-		pattern: re(/(\btype\s+\w+\s+is\s+)<0>/.source, [type], 'i'),
-		lookbehind: true,
-		inside: classNameInside
-	},
-	{
-		pattern: re(/<0>(?=\s+is\b)/.source, [type], 'i'),
-		inside: classNameInside
-	},
-	{
-		pattern: re(/(:\s*)<0>/.source, [type]),
-		lookbehind: true,
-		inside: classNameInside
-	}
-];
-
 var pascaligo = languages.pascaligo = {
 	'comment': /\(\*[\s\S]+?\*\)|\/\/.*/,
 	'string': /(["'`])(?:\\[\s\S]|(?!\1)[^\\])*\1|\^[a-z]/gi,
-	'class-name': className,
-	'keyword': {
-		pattern: /(^|[^&])\b(?:begin|block|case|const|else|end|fail|for|from|function|if|is|nil|of|remove|return|skip|then|type|var|while|with)\b/i,
-		lookbehind: true
+	'class-name': {
+		pattern: re(/(?<=(?:\btype\s+\w+\s+is\s|:)\s*(?!\s))<0>|<0>(?=\s+is\b)/.source, [type], 'gi'),
+		inside: classNameInside
 	},
-	'boolean': {
-		pattern: /(^|[^&])\b(?:false|true)\b/i,
-		lookbehind: true
-	},
-	'builtin': {
-		pattern: /(^|[^&])\b(?:bool|int|list|map|nat|record|string|unit)\b/i,
-		lookbehind: true
-	},
+	'keyword': /(?<!&)\b(?:begin|block|case|const|else|end|fail|for|from|function|if|is|nil|of|remove|return|skip|then|type|var|while|with)\b/i,
+	'boolean': /(?<!&)\b(?:false|true)\b/i,
+	'builtin': /(?<!&)\b(?:bool|int|list|map|nat|record|string|unit)\b/i,
 	'function': /\b\w+(?=\s*\()/,
 	'number': [
 		// Hexadecimal, octal and binary

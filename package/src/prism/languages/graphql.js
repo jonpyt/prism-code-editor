@@ -29,23 +29,17 @@ languages.graphql = {
 	},
 	'scalar': /\b(?:Boolean|Float|ID|Int|String)\b/,
 	'constant': /\b[A-Z][A-Z_\d]*\b/,
-	'class-name': {
-		pattern: /(\b(?:enum|implements|interface|on|scalar|type|union)\s+|&\s*|:\s*|\[)[A-Z_]\w*/,
-		lookbehind: true
-	},
+	'class-name': /(?<=(?:\b(?:enum|implements|interface|on|scalar|type|union)\s+|&\s*|:\s*|\[)\b)[A-Z_]\w*/,
 	'fragment': {
-		pattern: /(\bfragment\s+|\.{3}\s*(?!on\b))(?!\d)\w+/,
-		lookbehind: true,
+		pattern: /(?<=(?:\bfragment\s+|\.{3}\s*(?!on\b))\b)(?!\d)\w+/,
 		alias: 'function'
 	},
 	'definition-mutation': {
-		pattern: /(\bmutation\s+)(?!\d)\w+/,
-		lookbehind: true,
+		pattern: /(?<=\bmutation\s+\b)(?!\d)\w+/,
 		alias: 'function'
 	},
 	'definition-query': {
-		pattern: /(\bquery\s+)(?!\d)\w+/,
-		lookbehind: true,
+		pattern: /(?<=\bquery\s+\b)(?!\d)\w+/,
 		alias: 'function'
 	},
 	'keyword': /\b(?:directive|enum|extend|fragment|implements|input|interface|mutation|on|query|repeatable|scalar|schema|subscription|type|union)\b/,

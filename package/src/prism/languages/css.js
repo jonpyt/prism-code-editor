@@ -1,19 +1,15 @@
 import { languages, rest } from '../core.js';
+import { clikeString } from '../utils/patterns.js';
 
-var string = /"(?:\\[\s\S]|[^\\\n"])*"|'(?:\\[\s\S]|[^\\\n'])*'/g;
-var stringSrc = string.source;
+var stringSrc = clikeString.source;
 
 var atruleInside = {
 	'rule': /^@[\w-]+/,
 	'selector-function-argument': {
-		pattern: /(\bselector\s*\(\s*(?![\s)]))(?:[^()\s]|\s+(?![\s)])|\((?:[^()]|\([^)]*\))*\))+(?=\s*\))/,
-		lookbehind: true,
+		pattern: /(?<=\bselector\s*\(\s*(?![\s)]))(?:[^()\s]|\s+(?![\s)])|\((?:[^()]|\([^)]*\))*\))+(?=\s*\))/,
 		alias: 'selector'
 	},
-	'keyword': {
-		pattern: /(^|[^\w-])(?:and|not|only|or)(?![\w-])/,
-		lookbehind: true
-	}
+	'keyword': /(?<![\w-])(?:and|not|only|or)(?![\w-])/
 	// See rest below
 };
 
@@ -35,23 +31,11 @@ atruleInside[rest] = languages.css = {
 			}
 		}
 	},
-	'selector': {
-		pattern: RegExp(`(^|[{}\\s])[^\\s{}](?:[^\\s{};"']|\\s+(?![\\s{])|${stringSrc})*(?=\\s*\\{)`),
-		lookbehind: true
-	},
-	'string': string,
-	'variable': {
-		pattern: /(^|[^-\w\xa0-\uffff])--(?:(?!\s)[-\w\xa0-\uffff])*/,
-		lookbehind: true
-	},
-	'property': {
-		pattern: /(^|[^-\w\xa0-\uffff])(?!\d)(?:(?!\s)[-\w\xa0-\uffff])+(?=\s*:)/,
-		lookbehind: true
-	},
+	'selector': RegExp(`(?<![^{}\\s])[^\\s{}](?:[^\\s{};"']|\\s+(?![\\s{])|${stringSrc})*(?=\\s*\\{)`),
+	'string': clikeString,
+	'variable': /(?<![-\w\xa0-\uffff])--(?:(?!\s)[-\w\xa0-\uffff])*/,
+	'property': /(?<![-\w\xa0-\uffff])(?!\d)(?:(?!\s)[-\w\xa0-\uffff])+(?=\s*:)/,
 	'important': /!important\b/i,
-	'function': {
-		pattern: /(^|[^-a-z\d])[-a-z\d]+(?=\()/i,
-		lookbehind: true
-	},
+	'function': /(?<![-a-z\d])[-a-z\d]+(?=\()/i,
 	'punctuation': /[(){},:;]/
 };

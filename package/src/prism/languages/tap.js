@@ -14,8 +14,7 @@ languages.tap = {
 	'punctuation': /[{}]/,
 	'directive': /#.*/,
 	'yamlish': {
-		pattern: /(^[ \t]*)---[\s\S]*?\n[ \t]*\.{3}$/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=-))---[\s\S]*?\n[ \t]*\.{3}$/m,
 		alias: 'language-yaml',
 		inside: languages.yaml
 	}

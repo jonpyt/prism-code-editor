@@ -3,17 +3,10 @@ import { boolean, clikeComment, clikePunctuation } from '../utils/patterns.js';
 
 languages.jolie = {
 	'comment': clikeComment,
-	'string': {
-		pattern: /(^|[^\\])"(?:\\[\s\S]|[^\\"])*"/g,
-		lookbehind: true
-	},
-	'class-name': {
-		pattern: /((?:\b(?:as|courier|embed|in|inputPort|outputPort|service)\b|@)[ \t]*)\w+/,
-		lookbehind: true
-	},
+	'string': /(?<!\\)"(?:\\[\s\S]|[^\\"])*"/g,
+	'class-name': /(?<=(?:\b(?:as|courier|embed|in|inputPort|outputPort|service)\b|@)[ \t]*\b)\w+/,
 	'aggregates': {
-		pattern: /(\bAggregates\s*:\s*)(?:\w+(?:\s+with\s+\w+)?\s*,\s*)*\w+(?:\s+with\s+\w+)?/,
-		lookbehind: true,
+		pattern: /(?<=\bAggregates\s*:\s*\b)(?:\w+(?:\s+with\s+\w+)?\s*,\s*)*\w+(?:\s+with\s+\w+)?/,
 		inside: {
 			'keyword': /\bwith\b/,
 			'class-name': /\w+/,
@@ -21,8 +14,7 @@ languages.jolie = {
 		}
 	},
 	'redirects': {
-		pattern: /(\bRedirects\s*:\s*)(?:\w+\s*=>\s*\w+\s*,\s*)*(?:\w+\s*=>\s*\w+)/,
-		lookbehind: true,
+		pattern: /(?<=\bRedirects\s*:\s*\b)(?:\w+\s*=>\s*\w+\s*,\s*)*(?:\w+\s*=>\s*\w+)/,
 		inside: {
 			'punctuation': /,/,
 			'class-name': /\w+/,

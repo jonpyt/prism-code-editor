@@ -4,21 +4,11 @@ import { dotPunctuation } from '../utils/patterns.js';
 var keywords = /\b(?:ACT|ACTIFSUB|CARRAY|CASE|CLEARGIF|COA|COA_INT|CONSTANTS|CONTENT|CUR|EDITPANEL|EFFECT|EXT|FILE|FLUIDTEMPLATE|FORM|FRAME|FRAMESET|GIFBUILDER|[GHT]MENU|GMENU_FOLDOUT|[GT]MENU_LAYERS|GP|HRULER|HTML|IENV|IFSUB|IMAGE|IMGMENU|IMGMENUITEM|IMGTEXT|IMG_RESOURCE|INCLUDE_TYPOSCRIPT|JSMENU|JSMENUITEM|LLL|LOAD_REGISTER|NO|PAGE|RECORDS|RESTORE_REGISTER|TEMPLATE|TEXT|TMENUITEM|USER|USER_INT|_GIFBUILDER|global|globalString|globalVar)\b/;
 
 languages.tsconfig = languages.typoscript = {
-	'comment': [
-		// multiline comments /* */
-		/\/\*[\s\S]*?(?:\*\/|$)/,
-		{
-			// double-slash comments - ignored when backslashes or colon is found in front
-			// also ignored whenever directly after an equal-sign, because it would probably be an url without protocol
-			pattern: /(^|[^\\:= \t]|(?:^|[^= \t])[ \t]+)\/\/.*/g,
-			lookbehind: true
-		},
-		{
-			// hash comments - ignored when leading quote is found for hex colors in strings
-			pattern: /(^|[^"'])#.*/g,
-			lookbehind: true
-		}
-	],
+	// multiline comments /* */
+	// double-slash comments - ignored when backslashes or colon is found in front
+	// also ignored whenever directly after an equal-sign, because it would probably be an url without protocol
+	// hash comments - ignored when leading quote is found for hex colors in strings
+	'comment': /\/\*[\s\S]*?(?:\*\/|$)|(?<=^|[^\\:= \t]|(?:^|[^= \t])[ \t]+(?=\/))\/\/.*|(?<!["'])#.*/g,
 	'function': [
 		{
 			// old include style

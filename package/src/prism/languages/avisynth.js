@@ -19,8 +19,7 @@ languages.avs = languages.avisynth = {
 
 	// Optional argument assignment
 	'argument-label': {
-		pattern: /([,(][\s\\]*)\w+\s*=(?!=)/,
-		lookbehind: true,
+		pattern: /(?<=[,(][\s\\]*\b)\w+\s*=(?!=)/,
 		inside: {
 			'argument-name': {
 				pattern: /\w+/,
@@ -66,15 +65,11 @@ languages.avs = languages.avisynth = {
 	},
 
 	// External/user-defined filters
-	'function': {
-		pattern: /\b[a-z_]\w*(?=\s*\()|(\.)[a-z_]\w*\b/i,
-		lookbehind: true
-	},
+	'function': /\b[a-z_]\w*(?=\s*\()|(?<=\.)[a-z_]\w*\b/i,
 
 	// Matches a \ as the first or last character on a line
 	'line-continuation': {
-		pattern: /(^[ \t]*)\\|\\(?=[ \t]*$)/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=\\))\\|\\(?=[ \t]*$)/m,
 		alias: 'punctuation'
 	},
 

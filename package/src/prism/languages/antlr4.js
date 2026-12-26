@@ -9,8 +9,7 @@ languages.g4 = languages.antlr4 = {
 		alias: 'regex',
 		inside: {
 			'range': {
-				pattern: /([^[]|(?:^|[^\\])(?:\\\\)*\\\[)-(?!\])/,
-				lookbehind: true,
+				pattern: /(?<=[^[]|(?<!\\)(?:\\\\)*\\\[)-(?!\])/,
 				alias: 'punctuation'
 			},
 			'escape': /\\(?:u(?:[a-fA-F\d]{4}|\{[a-fA-F\d]+\})|[pP]\{[=\w-]+\}|[^\nupP])/,
@@ -25,8 +24,7 @@ languages.g4 = languages.antlr4 = {
 		}
 	},
 	'command': {
-		pattern: /(->\s*(?!\s))(?:\s*(?:,\s*)?\b[a-z]\w*(?:\s*\([^()\n]*\))?)+(?=\s*;)/i,
-		lookbehind: true,
+		pattern: /(?<=->\s*(?!\s))(?:\s*(?:,\s*)?\b[a-z]\w*(?:\s*\([^()\n]*\))?)+(?=\s*;)/i,
 		inside: {
 			'function': /\b\w+(?!\s*[^\s,(])/,
 			'punctuation': /[(),]/

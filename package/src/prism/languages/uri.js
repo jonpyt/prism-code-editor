@@ -24,10 +24,7 @@ languages.url = languages.uri = {
 				pattern: /^[^=][\s\S]*/,
 				inside: {
 					'key': /^[^=]+/,
-					'value': {
-						pattern: /(^=)[\s\S]+/,
-						lookbehind: true
-					}
+					'value': /(?<=^=)[\s\S]+/,
 				}
 			}
 		}

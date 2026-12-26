@@ -12,7 +12,7 @@ import './javascript.js';
 // - Add support for markup embedded in plain text
 
 var js = languages.js;
-var filter_pattern = /(^[ \t]*):<0>(?:$\s*?\n\1[ \t]+\S.*)+/.source;
+var filter_pattern = /(?<=^([ \t]*)(?=:)):<0>(?:$\s*?\n\1[ \t]+\S.*)+/.source;
 
 var langMap = {
 	atpl: 'twig',
@@ -25,16 +25,12 @@ var pug = languages.pug = {
 	// Multiline stuff should appear before the rest
 
 	// This handles both single-line and multi-line comments
-	'comment': {
-		pattern: /(^[ \t]*)\/\/.*(?:$\s*?\n\1[ \t]+\S.*)*/m,
-		lookbehind: true
-	},
+	'comment': /(?<=^([ \t]*)(?=\/))\/\/.*(?:$\s*?\n\1[ \t]+\S.*)*/m,
 
 	// All the tag-related part is in lookbehind
 	// so that it can be highlighted by the "tag" pattern
 	'multiline-script': {
-		pattern: /(^([ \t]*)script\b.*\.[ \t]*)(?:$\s*?\n\2[ \t]+\S.*)+/m,
-		lookbehind: true,
+		pattern: /(?<=^([ \t]*)script\b.*\.[ \t]*$)(?:$\s*?\n\1[ \t]+\S.*)+/m,
 		inside: js
 	}
 };
@@ -54,7 +50,6 @@ var pug = languages.pug = {
 	var language = langMap[filter] || filter;
 	pug['filter-' + filter] = {
 		pattern: re(filter_pattern, [filter], 'm'),
-		lookbehind: true,
 		inside: {
 			'filter-name': {
 				pattern: /^:.+/,
@@ -72,7 +67,6 @@ var pug = languages.pug = {
 Object.assign(pug, {
 	'filter': {
 		pattern: re(filter_pattern, ['.+'], 'm'),
-		lookbehind: true,
 		inside: {
 			'filter-name': {
 				pattern: /^:.+/,
@@ -82,24 +76,16 @@ Object.assign(pug, {
 		}
 	},
 
-	'multiline-plain-text': {
-		pattern: /(^([ \t]*)[\w#.-]+\.[ \t]*)(?:$\s*?\n\2[ \t]+\S.*)+/m,
-		lookbehind: true
-	},
+	'multiline-plain-text': /(?<=^([ \t]*)[\w#.-]+\.[ \t]*$)(?:$\s*?\n\1[ \t]+\S.*)+/m,
 	'markup': {
-		pattern: /(^[ \t]*)<.+/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=<))<.+/m,
 		inside: languages.html
 	},
-	'doctype': {
-		pattern: /((?:^|\n)[ \t]*)doctype(?: .+)?/,
-		lookbehind: true
-	},
+	'doctype': /(?<=^[ \t]*\b)doctype(?: .+)?/m,
 
 	// This handle all conditional and loop keywords
 	'flow-control': {
-		pattern: /(^[ \t]*)(?:case|default|each|else|if|unless|when|while)\b(?: .+)?/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\b)(?:case|default|each|else|if|unless|when|while)\b(?: .+)?/m,
 		inside: {
 			'each': {
 				pattern: /^each .+? in\b/,
@@ -115,15 +101,11 @@ Object.assign(pug, {
 			[rest]: js
 		}
 	},
-	'keyword': {
-		pattern: /(^[ \t]*)(?:append|block|extends|include|prepend)\b.+/m,
-		lookbehind: true
-	},
+	'keyword': /(?<=^[ \t]*\b)(?:append|block|extends|include|prepend)\b.+/m,
 	'mixin': [
 		// Declaration
 		{
-			pattern: /(^[ \t]*)mixin .+/m,
-			lookbehind: true,
+			pattern: /(?<=^[ \t]*\b)mixin .+/m,
 			inside: {
 				'keyword': /^mixin/,
 				'function': /\b\w+(?!\s*[^\s(])/,
@@ -132,8 +114,7 @@ Object.assign(pug, {
 		},
 		// Usage
 		{
-			pattern: /(^[ \t]*)\+.+/m,
-			lookbehind: true,
+			pattern: /(?<=^[ \t]*(?=\+))..+/m,
 			inside: {
 				'name': {
 					pattern: /^\+\w+/,
@@ -144,18 +125,13 @@ Object.assign(pug, {
 		}
 	],
 	'script': {
-		pattern: /(^[ \t]*script(?:(?:&[^(]+)?\([^)]+\))*[ \t]).+/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*script(?:(?:&[^(]+)?\([^)]+\))*[ \t]).+/m,
 		inside: js
 	},
 
-	'plain-text': {
-		pattern: /(^[ \t]*(?!-)[\w#.-]*[\w-](?:(?:&[^(]+)?\([^)]+\))*\/?[ \t]).+/m,
-		lookbehind: true
-	},
+	'plain-text': /(?<=^[ \t]*(?!-)[\w#.-]*[\w-](?:(?:&[^(]+)?\([^)]+\))*\/?[ \t]).+/m,
 	'tag': {
-		pattern: /(^[ \t]*)(?!-)[\w#.-]*[\w-](?:(?:&[^(]+)?\([^)]+\))*\/?:?/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?!\s|-))[\w#.-]*[\w-](?:(?:&[^(]+)?\([^)]+\))*\/?:?/m,
 		inside: {
 			'attributes': [
 				{
@@ -166,8 +142,7 @@ Object.assign(pug, {
 					pattern: /\([^)]+\)/,
 					inside: {
 						'attr-value': {
-							pattern: /(=\s*(?!\s))(?:\{[^}]*\}|[^\n,)]+)/,
-							lookbehind: true,
+							pattern: /(?<==\s*(?!\s))(?:\{[^}]*\}|[^\n,)]+)/,
 							inside: js
 						},
 						'attr-name': /[\w-]+(?=\s*!?=|\s*[,)])/,
@@ -181,8 +156,7 @@ Object.assign(pug, {
 		}
 	},
 	'code': {
-		pattern: /(^[ \t]*(?:-|!?=)).+/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?:-|!?=)).+/m,
 		inside: js
 	},
 	'punctuation': /[.!=|-]+/

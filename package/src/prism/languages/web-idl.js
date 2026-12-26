@@ -10,27 +10,13 @@ var webIdl = languages['webidl'] = languages['web-idl'] = {
 	'comment': clikeComment,
 	'string': /"[^"]*"/g,
 
-	'namespace': {
-		pattern: RegExp(/(\bnamespace\s+)/.source + id),
-		lookbehind: true,
-	},
+	'namespace': RegExp(/(?<=\bnamespace\s+(?!\s))/.source + id),
 	'class-name': [
 		{
-			pattern: /(^|[^\w-])(?:iterable|maplike|setlike)\s*<(?:[^<>]|<[^<>]*>)*>/,
-			lookbehind: true,
+			pattern: RegExp(`(?<![\\w-])(?:iterable|maplike|setlike)\\s*<(?:[^<>]|<[^<>]*>)*>|(?<=\\b(?:(?:attribute|const|deleter|[gs]etter|optional)\\s|callback\\s+${id}\\s*=|typedef\\b)\\s*(?!\\s))${type}`),
 			inside: typeInside
 		},
-		{
-			pattern: RegExp(`(\\b(?:(?:attribute|const|deleter|[gs]etter|optional)\\s|callback\\s+${id}\\s*=|typedef\\b)\\s*)${type}`),
-			lookbehind: true,
-			inside: typeInside
-		},
-		{
-			pattern: RegExp(/(\b(?:callback|dictionary|enum|interface(?:\s+mixin)?)\s+(?!(?:interface|mixin)\b)|:\s*|\b(?:implements|includes)\s+)/.source + id),
-			lookbehind: true,
-		},
-		// includes and implements
-		RegExp(id + '(?=\\s+(?:implements|includes)\\b)'),
+		RegExp(/(?<=(?:\b(?:callback|dictionary|enum|interface(?:\s+mixin)?)\s+(?!(?:interface|mixin)\b)|:\s*|\b(?:implements|includes)\s+)(?!\s))/.source + id + '|' + id + '(?=\\s+(?:implements|includes)\\b)'),
 		{
 			// function return type, parameter types, and dictionary members
 			pattern: RegExp(`${type}(?=\\s*(?:\\.{3}\\s*)?${id}\\s*[(),;=])`),
@@ -46,10 +32,7 @@ var webIdl = languages['webidl'] = languages['web-idl'] = {
 	],
 	'boolean': boolean,
 
-	'number': {
-		pattern: /(^|[^\w-])-?(?:0x[a-f\d]+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|NaN|Infinity)(?![\w-])/i,
-		lookbehind: true
-	},
+	'number': /(?<![\w-])-?(?:0x[a-f\d]+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|NaN|Infinity)(?![\w-])/i,
 	'operator': /\.{3}|[?:=<>-]/,
 	'punctuation': /[()[\]{}.,;]/
 };

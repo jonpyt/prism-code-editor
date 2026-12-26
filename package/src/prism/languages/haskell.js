@@ -2,10 +2,7 @@ import { languages } from '../core.js';
 import { clikePunctuation, dotPunctuation } from '../utils/patterns.js';
 
 languages.hs = languages.haskell = {
-	'comment': {
-		pattern: /(^|[^\\.:#$?@~%&|^!=<>/*+-])(?:--(?![\\.:#$?@~%&|^!=<>/*+-]).*|\{-[\s\S]*?-\})/,
-		lookbehind: true
-	},
+	'comment': /(?<![\\.:#$?@~%&|^!=<>/*+-])(?:--(?![\\.:#$?@~%&|^!=<>/*+-]).*|\{-[\s\S]*?-\})/,
 	'char': {
 		pattern: /'(?:[^\\']|\\(?:[abfnrtv\\"'&]|\^[A-Z@[\]^_]|ACK|[BD]EL|BS|CAN|CR|DC[1-4]|DLE|EM|ENQ|EOT|ESC|ET[BX]|FF|FS|GS|HT|LF|NAK|NUL|RS|SI|SOH?|SP|STX|SUB|SYN|US|VT|\d+|o[0-7]+|x[a-fA-F\d]+))'/,
 		alias: 'string'
@@ -16,8 +13,7 @@ languages.hs = languages.haskell = {
 		// The imported or hidden names are not included in this import
 		// statement. This is because we want to highlight those exactly like
 		// we do for the names in the program.
-		pattern: /(^[ \t]*)import\s+(?:qualified\s+)?(?:[A-Z][\w']*)(?:\.[A-Z][\w']*)*(?:\s+as\s+(?:[A-Z][\w']*)(?:\.[A-Z][\w']*)*)?(?:\s+hiding\b)?/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\b)import\s+(?:qualified\s+)?(?:[A-Z][\w']*)(?:\.[A-Z][\w']*)*(?:\s+as\s+(?:[A-Z][\w']*)(?:\.[A-Z][\w']*)*)?(?:\s+hiding\b)?/m,
 		inside: {
 			'keyword': /\b(?:as|hiding|import|qualified)\b/,
 			'punctuation': /\./
@@ -30,11 +26,8 @@ languages.hs = languages.haskell = {
 	'operator': [
 		// infix operator
 		/`(?:[A-Z][\w']*\.)*[_a-z][\w']*`/g,
-		{
-			// function composition
-			pattern: /(\s)\.(?!\S)/,
-			lookbehind: true
-		},
+		// function composition
+		/(?<=\s)\.(?!\S)/,
 		// Most of this is needed because of the meaning of a single '.'.
 		// If it stands alone freely, it is the function composition.
 		// It may also be a separator between a module name and an identifier => no

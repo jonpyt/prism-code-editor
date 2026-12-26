@@ -27,12 +27,6 @@ languages.uorazor = {
 	'keyword': /\b(?:and|as|break|continue|else|elseif|endfor|endif|endwhile|f?or|if|loop|not|replay|stop|while)\b/,
 	'boolean': /\b(?:false|true|null)\b/,
 	'number': /\b0x[a-fA-F\d]+|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:[Ee][+-]?\d+)?/,
-	'operator': [
-		{
-			pattern: /(\s)(?:and|b-and|b-x?or|ends with|in|is|matches|not|or|same as|starts with)(?!\S)/,
-			lookbehind: true
-		},
-		/[=<>]=?|!=|\*\*?|\/\/?|\?:?|[~%|+-]/
-	],
+	'operator': /(?<=\s)(?:and|b-and|b-x?or|ends with|in|is|matches|not|or|same as|starts with)(?!\S)|[=<>]=?|!=|\*\*?|\/\/?|\?:?|[~%|+-]/,
 	'punctuation': /[()[\]{}.,:]/
 };

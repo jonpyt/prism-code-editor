@@ -10,13 +10,11 @@ var amount_group_impl = {
 	pattern: /\{[^{}]*\}/,
 	inside: {
 		'amount': {
-			pattern: /([\{|])[^{}|*%]+/,
-			lookbehind: true,
+			pattern: /(?<=[\{|])[^{}|*%]+/,
 			alias: 'number',
 		},
 		'unit': {
-			pattern: /(%)[^}]+/,
-			lookbehind: true,
+			pattern: /(?<=%)[^}]+/,
 			alias: 'symbol',
 		},
 		'servings-scaler': {
@@ -28,8 +26,7 @@ var amount_group_impl = {
 			alias: 'operator',
 		},
 		'unit-separator': {
-			pattern: /(?:%|(\*)%)/,
-			lookbehind: true,
+			pattern: /(?:%|(?<=\*)%)/,
 			alias: 'operator',
 		},
 		'punctuation': /[{}]/,
@@ -44,18 +41,15 @@ languages.cooklang = {
 	'meta': { // >> key: value
 		pattern: />>.*:.*/,
 		inside: {
-			'property': { // key:
-				pattern: /(>>\s*)[^\s:](?:[^:]*[^\s:])?/,
-				lookbehind: true,
-			}
+			// key:
+			'property': /(?<=>>\s*(?!\s))[^:](?:[^:]*[^\s:])?/
 		}
 	},
 	'cookware-group': { // #...{...}, #...
 		pattern: RegExp(`#(?:${multi_token}|${single_token_suffix})`),
 		inside: {
 			'cookware': {
-				pattern: RegExp(`(^#)(?:${multi_token_infix})`),
-				lookbehind: true,
+				pattern: RegExp(`(?<=^#)(?:${multi_token_infix})`),
 				alias: 'variable',
 			},
 			'cookware-keyword': {
@@ -78,8 +72,7 @@ languages.cooklang = {
 		pattern: RegExp(`@(?:${multi_token}|${single_token_suffix})`),
 		inside: {
 			'ingredient': {
-				pattern: RegExp(`(^@)(?:${multi_token_infix})`),
-				lookbehind: true,
+				pattern: RegExp(`(?<=^@)(?:${multi_token_infix})`),
 				alias: 'variable',
 			},
 			'ingredient-keyword': {
@@ -94,8 +87,7 @@ languages.cooklang = {
 		pattern: /~(?!\s)[^@#~{}]*\{[^{}]*\}/,
 		inside: {
 			'timer': {
-				pattern: /(^~)[^{]+/,
-				lookbehind: true,
+				pattern: /(?<=^~)[^{]+/,
 				alias: 'variable',
 			},
 			'duration-group': { // {...}
@@ -103,8 +95,7 @@ languages.cooklang = {
 				inside: {
 					'punctuation': /[{}]/,
 					'unit': {
-						pattern: /(%\s*)(?:h|hours|hrs|m|min|minutes)\b/,
-						lookbehind: true,
+						pattern: /(?<=%\s*\b)(?:h|hours|hrs|m|min|minutes)\b/,
 						alias: 'symbol',
 					},
 					'operator': /%/,

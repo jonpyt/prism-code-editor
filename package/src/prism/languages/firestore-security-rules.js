@@ -5,8 +5,7 @@ languages['firestore-security-rules'] = {
 	'comment': /\/\/.*/,
 	'string': clikeString,
 	'path': {
-		pattern: /(^|[\s(),])(?:\/(?:[\w\xa0-\uffff]+|\{[\w\xa0-\uffff]+(?:=\*\*)?\}|\$\([\w\xa0-\uffff.]+\)))+/g,
-		lookbehind: true,
+		pattern: /(?<=^|[\s(),])(?:\/(?:[\w\xa0-\uffff]+|\{[\w\xa0-\uffff]+(?:=\*\*)?\}|\$\([\w\xa0-\uffff.]+\)))+/g,
 		inside: {
 			'variable': {
 				pattern: /\{[\w\xa0-\uffff]+(?:=\*\*)?\}|\$\([\w\xa0-\uffff.]+\)/,
@@ -21,8 +20,7 @@ languages['firestore-security-rules'] = {
 	},
 	'method': {
 		// to make the pattern shorter, the actual method names are omitted
-		pattern: /(\ballow\s+)[a-z]+(?:\s*,\s*[a-z]+)*(?=\s*[:;])/,
-		lookbehind: true,
+		pattern: /(?<=\ballow\s+\b)[a-z]+(?:\s*,\s*[a-z]+)*(?=\s*[:;])/,
 		alias: 'builtin',
 		inside: {
 			'punctuation': /,/

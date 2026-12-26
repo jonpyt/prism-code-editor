@@ -6,8 +6,7 @@ var comment = clikeComment;
 languages.sqf = {
 	'comment': comment,
 	'macro': {
-		pattern: /(^[ \t]*)#[a-z](?:\\[\s\S]|[^\\\n])*/img,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=#))#[a-z](?:\\[\s\S]|[^\\\n])*/img,
 		alias: 'property',
 		inside: {
 			'directive': {

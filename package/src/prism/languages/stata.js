@@ -11,16 +11,7 @@ var expression = {
 };
 
 expression.inside = languages.stata = {
-	'comment': [
-		{
-			pattern: /(^[ \t]*)\*.*/mg,
-			lookbehind: true
-		},
-		{
-			pattern: /(^|\s)\/\/.*|\/\*[\s\S]*?\*\//g,
-			lookbehind: true
-		}
-	],
+	'comment': /(?<=^[ \t]*(?=\*)).+|(?<!\S)\/\/.*|\/\*[\s\S]*?\*\//mg,
 	'string-literal': {
 		pattern: /"[^\n"]*"|[‘`']".*?"[’`']/g,
 		inside: {
@@ -36,20 +27,17 @@ expression.inside = languages.stata = {
 	},
 
 	'mata': {
-		pattern: /(^[ \t]*mata[ \t]*:)[\s\S]+?(?=^end\b)/mg,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*mata[ \t]*:)[\s\S]+?(?=^end\b)/mg,
 		alias: 'language-mata',
 		inside: languages.mata
 	},
 	'java': {
-		pattern: /(^[ \t]*java[ \t]*:)[\s\S]+?(?=^end\b)/mg,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*java[ \t]*:)[\s\S]+?(?=^end\b)/mg,
 		alias: 'language-java',
 		inside: languages.java
 	},
 	'python': {
-		pattern: /(^[ \t]*python[ \t]*:)[\s\S]+?(?=^end\b)/mg,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*python[ \t]*:)[\s\S]+?(?=^end\b)/mg,
 		alias: 'language-python',
 		inside: languages.py
 	},

@@ -5,14 +5,8 @@ import { boolean, clikePunctuation } from '../utils/patterns.js';
 
 languages.rego = {
 	'comment': /#.*/,
-	'property': {
-		pattern: /(^|[^\\.])(?:"(?:\\.|[^\\\n"])*"|`[^`]*`|\b[a-z_]\w*\b)(?=\s*:(?!=))/gi,
-		lookbehind: true
-	},
-	'string': {
-		pattern: /(^|[^\\])"(?:\\.|[^\\\n"])*"|`[^`]*`/g,
-		lookbehind: true
-	},
+	'property': /(?<![\\.])(?:"(?:\\.|[^\\\n"])*"|`[^`]*`|\b[a-z_]\w*\b)(?=\s*:(?!=))/gi,
+	'string': /(?<!\\)"(?:\\.|[^\\\n"])*"|`[^`]*`/g,
 
 	'keyword': /\b(?:as|default|else|import|not|null|package|set(?=\s*\()|some|with)\b/,
 	'boolean': boolean,

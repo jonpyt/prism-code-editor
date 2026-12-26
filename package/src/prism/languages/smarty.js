@@ -26,31 +26,14 @@ var smarty = expression.inside = {
 		},
 		/'(?:\\.|[^\\\n'])*'/g,
 	],
-	'keyword': {
-		pattern: /(^\{\/?)[a-z_]\w*\b(?!\()/gi,
-		lookbehind: true
-	},
+	'keyword': /(?<=^\{\/?)[a-z_]\w*\b(?!\()/gi,
 	'delimiter': {
 		pattern: /^\{\/?|\}$/g,
 		alias: 'punctuation'
 	},
 	'number': /\b0x[a-fA-F\d]+|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:[Ee][+-]?\d+)?/,
-	'variable': [
-		/\$(?!\d)\w+/,
-		/#(?!\d)\w+#/,
-		{
-			pattern: /(\.|->|\w\s*=)(?!\d)\w+\b(?!\()/,
-			lookbehind: true
-		},
-		{
-			pattern: /(\[)(?!\d)\w+(?=\])/,
-			lookbehind: true
-		}
-	],
-	'function': {
-		pattern: /(\|\s*)@?[a-z_]\w*|\b[a-z_]\w*(?=\()/i,
-		lookbehind: true
-	},
+	'variable': /\$(?!\d)\w+|#(?!\d)\w+#|(?<=\.|->|\w\s*=)(?!\d)\w+\b(?!\()|(?<=\[)(?!\d)\w+(?=\])/,
+	'function': /(?<=\|\s*(?!\s))@?[a-z_]\w*|\b[a-z_]\w*(?=\()/i,
 	'attr-name': /\b[a-z_]\w*(?=\s*=)/i,
 	'boolean': /\b(?:false|true|no|off|on|yes)\b/,
 	'punctuation': /[()[\]{}.,:`]|->/,
@@ -62,13 +45,9 @@ var smarty = expression.inside = {
 };
 
 languages.smarty = {
-	'ignore-literal': {
-		pattern: /(\{literal\})(?!\{\/literal\})[\s\S]+?(?=\{\/literal\})/g,
-		lookbehind: true
-	},
+	'ignore-literal': /(?<=\{literal\})(?!\{\/literal\})[\s\S]+?(?=\{\/literal\})/g,
 	'embedded-php': {
-		pattern: /(\{php\})(?!\{\/php\})[\s\S]+?(?=\{\/php\})/g,
-		lookbehind: true,
+		pattern: /(?<=\{php\})(?!\{\/php\})[\s\S]+?(?=\{\/php\})/g,
 		alias: 'language-php',
 		inside: 'php'
 	},

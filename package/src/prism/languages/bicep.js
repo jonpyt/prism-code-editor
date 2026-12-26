@@ -1,32 +1,23 @@
 import { languages } from '../core.js';
 import { boolean, clikeComment, clikePunctuation } from '../utils/patterns.js';
 
+var interpolationExpression = {
+	pattern: /[\s\S]+/
+};
+
 // based loosely upon: https://github.com/Azure/bicep/blob/main/src/textmate/bicep.tmlanguage
-languages.bicep = {
+interpolationExpression.inside = languages.bicep = {
 	'comment': clikeComment,
-	'property': {
-		pattern: /(\n[ \t]*)(?:[a-z_]\w*(?=[ \t]*:)|'(?:\\.|\$(?!\{)|[^\\\n'$])*'(?=[ \t]*:))/gi,
-		lookbehind: true
-	},
-	'string': [
-		/'''[^'][\s\S]*?'''/g,
-		{
-			pattern: /(^|[^\\'])'(?:\\.|\$(?!\{)|[^\\\n'$])*'/g,
-			lookbehind: true,
-		}
-	],
+	'property': /(?<=\n[ \t]*(?!\s))(?:[a-z_]\w*(?=[ \t]*:)|'(?:\\.|\$(?!\{)|[^\\\n'$])*'(?=[ \t]*:))/gi,
+	'string': /'''[^'][\s\S]*?'''|(?<![\\'])'(?:\\.|\$(?!\{)|[^\\\n'$])*'/g,
 	'interpolated-string': {
-		pattern: /(^|[^\\'])'(?:\\.|\$(?:(?!\{)|\{[^{}\n]*\})|[^\\\n'$])*'/g,
-		lookbehind: true,
+		pattern: /(?<![\\'])'(?:\\.|\$(?:(?!\{)|\{[^{}\n]*\})|[^\\\n'$])*'/g,
 		inside: {
 			'interpolation': {
 				pattern: /\$\{[^{}\n]*\}/,
 				inside: {
 					'punctuation': /^..|\}$/g,
-					'expression': {
-						pattern: /[\s\S]+/,
-						inside: 'bicep'
-					},
+					'expression': interpolationExpression,
 				}
 			},
 			'string': /[\s\S]+/
@@ -34,8 +25,7 @@ languages.bicep = {
 	},
 
 	'datatype': {
-		pattern: /(\b(?:output|param)\b[ \t]+\w+[ \t]+)\w+/,
-		lookbehind: true,
+		pattern: /(?<=\b(?:output|param)\b[ \t]+\w+[ \t]+\b)\w+/,
 		alias: 'class-name'
 	},
 

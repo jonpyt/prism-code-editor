@@ -5,8 +5,7 @@ var ID = /(?:(?!d)[\w\x80-\uffff]+|-?(?:\.\d+|\d+(?:\.\d*)?)|"[^\\"]*(?:\\[\s\S]
 
 var IDInside = {
 	'markup': {
-		pattern: /(^<)[\s\S]+(?=>)/,
-		lookbehind: true,
+		pattern: /(?<=^<)[\s\S]+(?=>)/,
 		alias: 'language-markup',
 		inside: 'markup'
 	}
@@ -26,19 +25,16 @@ languages.gv = languages.dot = {
 		inside: IDInside
 	},
 	'attr-name': {
-		pattern: re(/([\[;, \t\n])<0>(?=[ \t\n]*=)/.source, [ID], 'g'),
-		lookbehind: true,
+		pattern: re(/(?<=[\[;, \t\n])<0>(?=[ \t\n]*=)/.source, [ID], 'g'),
 		inside: IDInside
 	},
 	'keyword': /\b(?:digraph|edge|graph|node|strict|subgraph)\b/i,
 	'compass-point': {
-		pattern: /(:[ \t\n]*)(?:[ewc_]|[ns][ew]?)(?![\w\x80-\uffff])/,
-		lookbehind: true,
+		pattern: /(?<=:[ \t\n]*\b)(?:[ewc_]|[ns][ew]?)(?![\w\x80-\uffff])/,
 		alias: 'builtin'
 	},
 	'node': {
-		pattern: re(/(^|[^\\\w\x80-\uffff.-])<0>/.source, [ID], 'g'),
-		lookbehind: true,
+		pattern: re(/(?<![\\\w\x80-\uffff.-])<0>/.source, [ID], 'g'),
 		inside: IDInside
 	},
 	'operator': /[=:]|-[->]/,

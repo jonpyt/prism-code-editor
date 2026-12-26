@@ -14,11 +14,10 @@ var class0 = {
 	// simpler. The difference is that if a comma is the last iteration of the loop, then the terminal must be
 	// followed by a long identifier.
 	pattern: re(
-		/((?:^|[^:]):\s*)<0>(?:\s*(?:(?:\*|->)\s*<0>|,\s*<0>(?:(?=\s*(?:[*,]|->))|(?!\s*(?:[*,]|->))\s+<1>)))*/.source,
+		/(?<=(?<!:):\s*(?!\s))<0>(?:\s*(?:(?:\*|->)\s*<0>|,\s*<0>(?:(?=\s*(?:[*,]|->))|(?!\s*(?:[*,]|->))\s+<1>)))*/.source,
 		[replace(/(?:'[\w']*|<0>|\((?:[^()]|\([^)]*\))*\)|\{(?:[^{}]|\{[^}]*\})*\})(?:\s+<0>)*/.source, [longId]), longId],
 		'gi'
-	),
-	lookbehind: true
+	)
 };
 
 class0.inside = languages.smlnj = languages.sml = {
@@ -28,21 +27,12 @@ class0.inside = languages.smlnj = languages.sml = {
 
 	'class-name': [
 		class0,
-		{
-			pattern: /((?:^|[^\w'])(?:datatype|exception|functor|signature|structure|type)\s+)[a-z_][\w'.]*/i,
-			lookbehind: true
-		}
+		/(?<=(?<![\w'])(?:datatype|exception|functor|signature|structure|type)\s+\b)[a-z_][\w'.]*/i,
 	],
-	'function': {
-		pattern: /((?:^|[^\w'])fun\s+)[a-z_][\w'.]*/i,
-		lookbehind: true
-	},
+	'function': /(?<=(?<![\w'])fun\s+\b)[a-z_][\w'.]*/i,
 
 	'keyword': keywords,
-	'variable': {
-		pattern: /(^|[^\w'])'[\w']*/,
-		lookbehind: true,
-	},
+	'variable': /(?<![\w'])'[\w']*/,
 
 	'number': /~?\b(?:\d+(?:\.\d+)?(?:e~?\d+)?|0x[a-f\d]+)\b/i,
 	'word': {

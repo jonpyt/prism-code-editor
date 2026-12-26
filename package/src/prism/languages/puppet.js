@@ -4,13 +4,11 @@ import { boolean } from '../utils/patterns.js';
 var interpolation = [
 	{
 		// Allow for one nested level of braces inside interpolation
-		pattern: /(^|[^\\])\$\{(?:[^{}"']|\{[^}]*\}|(["'])(?:\\[\s\S]|(?!\2)[^\\])*\2)+\}/,
-		lookbehind: true,
+		pattern: /(?<!\\)\$\{(?:[^{}"']|\{[^}]*\}|(["'])(?:\\[\s\S]|(?!\1)[^\\])*\1)+\}/,
 		inside: {
 			'short-variable': {
 				// Negative look-ahead prevent wrong highlighting of functions
-				pattern: /(^\$\{)(?!\w+\()(?:::)?\w+(?:::\w+)*/,
-				lookbehind: true,
+				pattern: /(?<=^\$\{)(?!\w+\()(?:::)?\w+(?:::\w+)*/,
 				alias: 'variable',
 				inside: {
 					'punctuation': /::/
@@ -23,8 +21,7 @@ var interpolation = [
 		}
 	},
 	{
-		pattern: /(^|[^\\])\$(?:::)?\w+(?:::\w+)*/,
-		lookbehind: true,
+		pattern: /(?<!\\)\$(?:::)?\w+(?:::\w+)*/,
 		alias: 'variable',
 		inside: {
 			'punctuation': /::/
@@ -36,8 +33,7 @@ interpolation[0].inside[rest] = languages.puppet = {
 	'heredoc': [
 		// Matches the content of a quoted heredoc string (subject to interpolation)
 		{
-			pattern: /(@\("([^\n"/):]+)"(?:\/[nrts$uL]*)?\).*\n)(?:.*\n)*?[ \t]*(?:\|[ \t]*)?(?:-[ \t]*)?\2/,
-			lookbehind: true,
+			pattern: /(?<=@\("([^\n"/):]+)"(?:\/[nrts$uL]*)?\).*\n)(?:.*\n)*?[ \t]*(?:\|[ \t]*)?(?:-[ \t]*)?\1/,
 			alias: 'string',
 			inside: {
 				// Matches the end tag
@@ -48,8 +44,7 @@ interpolation[0].inside[rest] = languages.puppet = {
 		},
 		// Matches the content of an unquoted heredoc string (no interpolation)
 		{
-			pattern: /(@\(([^\n"/):]+)(?:\/[nrts$uL]*)?\).*\n)(?:.*\n)*?[ \t]*(?:\|[ \t]*)?(?:-[ \t]*)?\2/g,
-			lookbehind: true,
+			pattern: /(?<=@\(([^\n"/):]+)(?:\/[nrts$uL]*)?\).*\n)(?:.*\n)*?[ \t]*(?:\|[ \t]*)?(?:-[ \t]*)?\1/g,
 			alias: 'string',
 			inside: {
 				// Matches the end tag
@@ -71,8 +66,7 @@ interpolation[0].inside[rest] = languages.puppet = {
 	},
 	'regex': {
 		// Must be prefixed with the keyword "node" or a non-word char
-		pattern: /(\bnode\s+|[~=([{,]\s*|[=+]>\s*|^\s*)\/(?:\\[\s\S]|[^\\/])+\/(?:[imx]+\b|\B)/g,
-		lookbehind: true,
+		pattern: /(?<=(?:\bnode\s+|[~=([{,]\s*|[=+]>\s*|^\s*)(?=\/))\/(?:\\[\s\S]|[^\\/])+\/(?:[imx]+\b|\B)/g,
 		inside: {
 			// Extended regexes must have the x flag. They can contain single-line comments.
 			'extended-regex': {
@@ -103,13 +97,7 @@ interpolation[0].inside[rest] = languages.puppet = {
 		}
 	},
 	'attr-name': /(?:\b\w+|\*)(?=\s*=>)/,
-	'function': [
-		{
-			pattern: /(\.)(?!\d)\w+/,
-			lookbehind: true
-		},
-		/\b(?:contain|debug|err|fail|include|info|notice|realize|require|tag|warning)\b|\b(?!\d)\w+(?=\()/
-	],
+	'function': /(?<=\.)(?!\d)\w+|\b(?:contain|debug|err|fail|include|info|notice|realize|require|tag|warning)\b|\b(?!\d)\w+(?=\()/,
 	'number': /\b(?:0x[a-f\d]+|\d+(?:\.\d+)?(?:e-?\d+)?)\b/i,
 	'boolean': boolean,
 	// Includes words reserved for future use

@@ -8,7 +8,6 @@ var string_inside = {
 };
 
 var combinatorsToken = {
-	lookbehind: true,
 	alias: 'keyword'
 };
 
@@ -17,53 +16,41 @@ var factor = languages.factor = {
 		// ! single-line exclamation point comments with whitespace after/around the !
 		// /* comment */, /* comment*/
 		// ![[ comment ]] , ![===[ comment]===]
-		pattern: /(^|\s)(?:! .*|!$|\/\*\s[\s\S]*?\*\/(?!\S)|!\[(={0,6})\[\s[\s\S]*?\]\2\](?!\S))/g,
-		lookbehind: true,
+		pattern: /(?<!\S)(?:! .*|!$|\/\*\s[\s\S]*?\*\/(?!\S)|!\[(={0,6})\[\s[\s\S]*?\]\1\](?!\S))/g,
 		inside: comment_inside
 	},
-	'number': {
-			// basic base 10 integers 9, -9
-			// base prefix integers 0b010 0o70 0xad 0d10 0XAD -0xa9
-			// fractional ratios 1/5 -1/5 and the literal float approximations 1/5. -1/5.
-			// positive mixed numbers 23+1/5 +23+1/5
-			// negative mixed numbers -23-1/5
-			// basic decimal floats -0.01 0. .0 .1 -.1 -1. -12.13 +12.13
-			// and scientific notation with base 10 exponents 3e4 3e-4 .3e-4
-			// NAN literal syntax NAN: 80000deadbeef, NAN: a
-			/*
-				base prefix floats 0x1.0p3 (8.0) 0b1.010p2 (5.0) 0x1.p1 0b1.11111111p11111...
-				"The normalized hex form ±0x1.MMMMMMMMMMMMM[pP]±EEEE allows any floating-point number to be specified precisely.
-				The values of MMMMMMMMMMMMM and EEEE map directly to the mantissa and exponent fields of the binary IEEE 754 representation."
-				<https://docs.factorcode.org/content/article-syntax-floats.html>
-			*/
-			pattern: /(^|\s)(?:[+-]?\d+|[+-]?0(?:[bB][01]+|[oO][0-7]+|d\d+|x[a-fA-F\d]+)|[+-]?\d+\/\d+\.?|\+?\d+\+\d+\/\d+|-\d+-\d+\/\d+|[+-]?(?:\d*\.\d+|\d+\.\d*|\d+)(?:[eE][+-]?\d+)?|NAN:\s+[a-fA-F\d]+|[+-]?0(?:[bB]1\.[01]*|[oO]1\.[0-7]*|[dD]1\.\d*|[xX]1\.[a-fA-F\d]*)[pP]\d+)(?!\S)/,
-			lookbehind: true
-		},
+	// basic base 10 integers 9, -9
+	// base prefix integers 0b010 0o70 0xad 0d10 0XAD -0xa9
+	// fractional ratios 1/5 -1/5 and the literal float approximations 1/5. -1/5.
+	// positive mixed numbers 23+1/5 +23+1/5
+	// negative mixed numbers -23-1/5
+	// basic decimal floats -0.01 0. .0 .1 -.1 -1. -12.13 +12.13
+	// and scientific notation with base 10 exponents 3e4 3e-4 .3e-4
+	// NAN literal syntax NAN: 80000deadbeef, NAN: a
+	/*
+		base prefix floats 0x1.0p3 (8.0) 0b1.010p2 (5.0) 0x1.p1 0b1.11111111p11111...
+		"The normalized hex form ±0x1.MMMMMMMMMMMMM[pP]±EEEE allows any floating-point number to be specified precisely.
+		The values of MMMMMMMMMMMMM and EEEE map directly to the mantissa and exponent fields of the binary IEEE 754 representation."
+		<https://docs.factorcode.org/content/article-syntax-floats.html>
+	*/
+	'number': /(?<!\S)(?:[+-]?\d+|[+-]?0(?:[bB][01]+|[oO][0-7]+|d\d+|x[a-fA-F\d]+)|[+-]?\d+\/\d+\.?|\+?\d+\+\d+\/\d+|-\d+-\d+\/\d+|[+-]?(?:\d*\.\d+|\d+\.\d*|\d+)(?:[eE][+-]?\d+)?|NAN:\s+[a-fA-F\d]+|[+-]?0(?:[bB]1\.[01]*|[oO]1\.[0-7]*|[dD]1\.\d*|[xX]1\.[a-fA-F\d]*)[pP]\d+)(?!\S)/,
 
 	// R/ regexp?\/\\/
 	'regexp': {
-		pattern: /(^|\s)R\/\s(?:\\\S|[^\\/])*\/(?:[idmsr]*|[idmsr]+-[idmsr]+)(?!\S)/,
-		lookbehind: true,
+		pattern: /(?<!\S)R\/\s(?:\\\S|[^\\/])*\/(?:[idmsr]*|[idmsr]+-[idmsr]+)(?!\S)/,
 		alias: 'number',
 		inside: {
 			'variable': /\\\S/,
 			'keyword': /[+?*^$()[\]{}.|]/,
-			'operator': {
-				pattern: /(\/)[idmsr]+(?:-[idmsr]+)?/,
-				lookbehind: true
-			}
+			'operator': /(?<=\/)[idmsr]+(?:-[idmsr]+)?/
 		}
 	},
 
-	'boolean': {
-		pattern: /(^|\s)[tf](?!\S)/,
-		lookbehind: true
-	},
+	'boolean': /(?<!\S)[tf](?!\S)/,
 
 	// SBUF" asd", URL" ://...", P" /etc/"
 	'custom-string': {
-		pattern: /(^|\s)[A-Z\d-]+"\s(?:\\\S|[^\\"])*"/g,
-		lookbehind: true,
+		pattern: /(?<!\S)[A-Z\d-]+"\s(?:\\\S|[^\\"])*"/g,
 		alias: 'string',
 		inside: {
 			'number': /\\\S|%\w|\//
@@ -73,46 +60,38 @@ var factor = languages.factor = {
 	'multiline-string': [
 		{
 			// STRING: name \n content \n ; -> CONSTANT: name "content" (symbol)
-			pattern: /(^|\s)STRING:\s+\S+\n.*\n\s*;(?!\S)/g,
-			lookbehind: true,
+			pattern: /(?<!\S)STRING:\s+\S+\n.*\n\s*;(?!\S)/g,
 			alias: 'string',
 			inside: {
 				'number': string_inside.number,
 				// trailing semicolon on its own line
 				'semicolon-or-setlocal': {
-					pattern: /(\n[ \t]*);(?!\S)/,
-					lookbehind: true,
+					pattern: /(?<=\n[ \t]*(?=;));(?!\S)/,
 					alias: 'function'
 				}
 			}
 		},
 		{
 			// HEREDOC: marker \n content \n marker ; -> "content" (immediate)
-			pattern: /(^|\s)HEREDOC:\s+\S+\n.*\n\s*\S+(?!\S)/g,
-			lookbehind: true,
+			pattern: /(?<!\S)HEREDOC:\s+\S+\n.*\n\s*\S+(?!\S)/g,
 			alias: 'string',
 			inside: string_inside
 		},
 		{
 			// [[ string ]], [==[ string]==]
-			pattern: /(^|\s)\[(={0,6})\[\s[\s\S]*?\]\2\](?!\S)/g,
-			lookbehind: true,
+			pattern: /(?<!\S)\[(={0,6})\[\s[\s\S]*?\]\1\](?!\S)/g,
 			alias: 'string',
 			inside: string_inside
 		}
 	],
 
 	'special-using': {
-		pattern: /(^|\s)USING:(?:\s\S+)*(?=\s+;(?!\S))/,
-		lookbehind: true,
+		pattern: /(?<!\S)USING:(?:\s\S+)*(?=\s+;(?!\S))/,
 		alias: 'function',
 		inside: {
 			// this is essentially a regex for vocab names, which i don't want to specify
 			// but the USING: gets picked up as a vocab name
-			'string': {
-				pattern: /(\s)[^:\s]+/,
-				lookbehind: true
-			}
+			'string': /(?<=\s)[^:\s]+/
 		}
 	},
 
@@ -133,57 +112,37 @@ var factor = languages.factor = {
 	*/
 
 	// current solution is not great
-	'stack-effect-delimiter': [
-		{
-			// opening parenthesis
-			pattern: /(^|\s)(?:call|eval|execute)?\((?=\s)/,
-			lookbehind: true,
-			alias: 'operator'
-		},
-		{
-			// middle --
-			pattern: /(\s)--(?=\s)/,
-			lookbehind: true,
-			alias: 'operator'
-		},
-		{
-			// closing parenthesis
-			pattern: /(\s)\)(?!\S)/,
-			lookbehind: true,
-			alias: 'operator'
-		}
-	],
+	'stack-effect-delimiter': {
+		// opening parenthesis | middle -- | closing parenthesis
+		pattern: /(?<!\S)(?:call|eval|execute)?\((?=\s)|(?<=\s)--(?=\s)|(?<=\s)\)(?!\S)/,
+		alias: 'operator'
+	},
 
 	'combinators': combinatorsToken,
 
 	'kernel-builtin': {
 		pattern: null,
-		lookbehind: true,
 		alias: 'variable'
 	},
 
 	'sequences-builtin': {
 		pattern: null,
-		lookbehind: true,
 		alias: 'variable'
 	},
 
 	'math-builtin': {
 		pattern: null,
-		lookbehind: true,
 		alias: 'variable'
 	},
 
 	'constructor-word': {
 		// <array> but not <=>
-		pattern: /(^|\s)<(?!=+>|-+>)\S+>(?!\S)/,
-		lookbehind: true,
+		pattern: /(?<!\S)<(?!=+>|-+>)\S+>(?!\S)/,
 		alias: 'keyword'
 	},
 
 	'other-builtin-syntax': {
 		pattern: null,
-		lookbehind: true,
 		alias: 'operator'
 	},
 
@@ -215,60 +174,35 @@ var factor = languages.factor = {
 		see <https://docs.factorcode.org/content/article-conventions.html>
 	*/
 	'conventionally-named-word': {
-		pattern: /(^|\s)(?!")(?:(?:change|new|set|with)-\S+|\$\S+|>[^>\s]+|[^:>\s]+>|[^>\s]+>[^>\s]+|\+[^+\s]+\+|[^?\s]+\?|\?[^?\s]+|[^>\s]+>>|>>[^>\s]+|[^<\s]+<<|\([^()\s]+\)|[^!\s]+!|[^*\s]\S*\*|[^.\s]\S*\.)(?!\S)/,
-		lookbehind: true,
+		pattern: /(?<!\S)(?!")(?:(?:change|new|set|with)-\S+|\$\S+|>[^>\s]+|[^:>\s]+>|[^>\s]+>[^>\s]+|\+[^+\s]+\+|[^?\s]+\?|\?[^?\s]+|[^>\s]+>>|>>[^>\s]+|[^<\s]+<<|\([^()\s]+\)|[^!\s]+!|[^*\s]\S*\*|[^\s.]\S*\.)(?!\S)/,
 		alias: 'keyword'
 	},
 
 	'colon-syntax': {
-		pattern: /(^|\s)(?:[A-Z\d-]+#?)?::?\s+(?:;\S+|(?!;)\S+)(?!\S)/g,
-		lookbehind: true,
+		pattern: /(?<!\S)(?:[A-Z\d-]+#?)?::?\s+(?:;\S+|(?!;)\S+)(?!\S)/g,
 		alias: 'function'
 	},
 
 	'semicolon-or-setlocal': {
-		pattern: /(\s)(?:;|:>)(?!\S)/,
-		lookbehind: true,
+		pattern: /(?<=\s)(?:;|:>)(?!\S)/,
 		alias: 'function'
 	},
 
 	// do not highlight leading } or trailing X{ at the begin/end of the file as it's invalid syntax
-	'curly-brace-literal-delimiter': [
-		{
-			// opening
-			pattern: /(^|\s)[a-z]*\{(?=\s)/i,
-			lookbehind: true,
-			alias: 'operator'
-		},
-		{
-			// closing
-			pattern: /(\s)\}(?!\S)/,
-			lookbehind: true,
-			alias: 'operator'
-		},
-
-	],
+	'curly-brace-literal-delimiter': {
+		// opening | closing
+		pattern: /(?<!\S)[a-z]*\{(?=\s)|(?<=\s)\}(?!\S)/i,
+		alias: 'operator'
+	},
 
 	// do not highlight leading ] or trailing [ at the begin/end of the file as it's invalid syntax
-	'quotation-delimiter': [
-		{
-			// opening
-			pattern: /(^|\s)\[(?=\s)/,
-			lookbehind: true,
-			alias: 'operator'
-		},
-		{
-			// closing
-			pattern: /(\s)\](?!\S)/,
-			lookbehind: true,
-			alias: 'operator'
-		},
-	],
-
-	'normal-word': {
-		pattern: /(^|\s)[^"\s]\S*(?!\S)/,
-		lookbehind: true
+	'quotation-delimiter': {
+		// opening | closing
+		pattern: /(?<!\S)\[(?=\s)|(?<=\s)\](?!\S)/,
+		alias: 'operator'
 	},
+
+	'normal-word': /(?<!\S)[^"\s]\S*(?!\S)/,
 
 	/*
 		basic first-class string "a"
@@ -296,7 +230,7 @@ var factor = languages.factor = {
 /** @param {string} str */
 var escape = str => str.replace(/[$+?|.^*()[\]{}\\]/g, '\\$&');
 
-var arrToWordsRegExp = arr => RegExp('(^|\\s)(?:' + arr.map(escape).join('|') + ')(?!\\S)');
+var arrToWordsRegExp = arr => RegExp('(?<!\\S)(?:' + arr.map(escape).join('|') + ')(?!\\S)');
 
 var builtins = {
 	'kernel-builtin': [

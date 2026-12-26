@@ -45,8 +45,7 @@ insertBefore(
 	}),
 	'property', {
 		'mixin-usage': {
-			pattern: /([{;]\s*)[.#](?!\d)[\w-].*?(?=[(;])/,
-			lookbehind: true,
+			pattern: /(?<=[{;]\s*(?!\s))[.#](?!\d)[\w-].*?(?=[(;])/,
 			alias: 'function'
 		}
 	}

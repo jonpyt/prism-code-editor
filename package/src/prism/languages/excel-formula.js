@@ -1,10 +1,7 @@
 import { languages } from '../core.js';
 
 languages['xlsx'] = languages['xls'] = languages['excel-formula'] = {
-	'comment': {
-		pattern: /(\bn\(\s*)"(?:[^"]|"")*"(?=\s*\))/gi,
-		lookbehind: true
-	},
+	'comment': /(?<=\bn\(\s*(?="))"(?:[^"]|"")*"(?=\s*\))/gi,
 	'string': /"(?:[^"]|"")*"(?!")/g,
 	'reference': {
 		// https://www.ablebits.com/office-addins-blog/2015/12/08/excel-reference-another-sheet-workbook/

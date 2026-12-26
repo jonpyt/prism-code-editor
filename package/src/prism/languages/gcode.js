@@ -6,8 +6,7 @@ languages.gcode = {
 	'keyword': /\b[GM]\d+(?:\.\d+)?\b/,
 	'property': /\b[A-Z]/,
 	'checksum': {
-		pattern: /(\*)\d+/,
-		lookbehind: true,
+		pattern: /(?<=\*)\d+/,
 		alias: 'number'
 	},
 	// T0:0:0

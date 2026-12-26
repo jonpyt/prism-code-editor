@@ -26,40 +26,29 @@ var inside = interpolation.inside[rest] = func.inside[rest] = {
 	'interpolation': interpolation,
 	'func': func,
 	'important': /\B!(?:important|optional)\b/i,
-	'keyword': {
-		pattern: /(^|\s)(?:(?:else|for|if|return|unless)(?!\S)|@[\w-]+)/,
-		lookbehind: true
-	},
+	'keyword': /(?<!\S)(?:(?:else|for|if|return|unless)(?!\S)|@[\w-]+)/,
 	'hexcode': /#[a-f\d]{3,6}/i,
 	'entity': /\\[a-f\d]{1,8}/i,
-	'unit': {
-		pattern: /(\b\d+)(?:%|[a-z]+)/,
-		lookbehind: true
-	},
+	'unit': /(?<=\b\d+(?!\d))(?:%|[a-z]+)/,
 	'boolean': boolean,
 	// We want non-word chars around "-" because it is
 	// accepted in property names.
 	'operator': /~|\*\*|[?%!=<>/*+]=?|[-:]=|\.{2,3}|&&|\|\||\B-\B|\b(?:and|in|is(?: a| defined| not|nt)?|not|or)\b/,
 	// 123 -123 .123 -.123 12.3 -12.3
-	'number': {
-		pattern: /(^|[^\w.-])-?(?:\d+(?:\.\d+)?|\.\d+)/,
-		lookbehind: true
-	},
+	'number': /(?<![\w.-])-?(?:\d+(?:\.\d+)?|\.\d+)/,
 	'punctuation': clikePunctuation
 };
 
 languages.stylus = {
 	'atrule-declaration': {
-		pattern: /(^[ \t]*)@.*[^\s{]/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=@)).+[^\s{]/m,
 		inside: {
 			'atrule': /^@[\w-]+/,
 			[rest]: inside
 		}
 	},
 	'variable-declaration': {
-		pattern: /(^[ \t]*)[$\w-]+\s*.?=[ \t]*(?:\{[^{}]*\}|\S.*|$)/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?!\s))[$\w-]+\s*.?=[ \t]*(?:\{[^{}]*\}|\S.*|$)/m,
 		inside: {
 			'variable': /^\S+/,
 			[rest]: inside
@@ -67,8 +56,7 @@ languages.stylus = {
 	},
 
 	'statement': {
-		pattern: /(^[ \t]*)(?:else|for|if|return|unless)[ \t].+/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\b)(?:else|for|if|return|unless)[ \t].+/m,
 		inside: {
 			'keyword': /^\S+/,
 			[rest]: inside
@@ -78,8 +66,7 @@ languages.stylus = {
 	// A property/value pair cannot end with a comma or a brace
 	// It cannot have indented content unless it ended with a semicolon
 	'property-declaration': {
-		pattern: /((?:^|\{)([ \t]*))(?:[\w-]|\{[^\n}]*\})+(?:\s*:\s*|[ \t]+)(?!\s)[^\n{]*(?:;|[^\n{,]$(?!\n(?:\{|\2[ \t])))/m,
-		lookbehind: true,
+		pattern: /(?<=(?:^|\{)([ \t]*)(?!\s))(?:[\w-]|\{[^\n}]*\})+(?:\s*:\s*|[ \t]+)(?!\s)[^\n{]*(?:;|[^\n{,]$(?!\n(?:\{|\1[ \t])))/m,
 		inside: {
 			'property': {
 				pattern: /^[^\s:]+/,

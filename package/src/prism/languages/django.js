@@ -10,8 +10,7 @@ languages.jinja2 = languages.django = {
 		inside: {
 			'comment': /^\{#[\s\S]+/,
 			'tag': {
-				pattern: /(^\{%[+-]?\s*)\w+/,
-				lookbehind: true,
+				pattern: /(?<=^\{%[+-]?\s*\b)\w+/,
 				alias: 'keyword'
 			},
 			'delimiter': {
@@ -20,13 +19,11 @@ languages.jinja2 = languages.django = {
 			},
 			'string': /(["'])(?:\\.|(?!\1)[^\\\n])*\1/g,
 			'filter': {
-				pattern: /(\|)\w+/,
-				lookbehind: true,
+				pattern: /(?<=\|)\w+/,
 				alias: 'function'
 			},
 			'test': {
-				pattern: /(\bis\s+(?:not\s+)?)(?!not\b)\w+/,
-				lookbehind: true,
+				pattern: /(?<=\bis\s+(?:not\s+)?\b)(?!not\b)\w+/,
 				alias: 'function'
 			},
 			'function': /\b(?!\d)\w+(?=\s*\()/,

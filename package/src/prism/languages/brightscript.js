@@ -8,30 +8,20 @@ var expression = {
 expression.inside = languages.brightscript = {
 	'comment': /(?:\brem|').*/i,
 	'directive-statement': {
-		pattern: /(^[ \t]*)#(?:const|else(?:[ \t]+if)?|end[ \t]+if|error|if).*/im,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=#))#(?:const|else(?:[ \t]+if)?|end[ \t]+if|error|if).*/im,
 		alias: 'property',
 		inside: {
-			'error-message': {
-				pattern: /(^#error).+/,
-				lookbehind: true
-			},
+			'error-message': /(?<=^#error).+/i,
 			'directive': {
-				pattern: /^#(?:const|else(?:[ \t]+if)?|end[ \t]+if|error|if)/,
+				pattern: /^#(?:const|else(?:[ \t]+if)?|end[ \t]+if|error|if)/i,
 				alias: 'keyword'
 			},
 			'expression': expression
 		}
 	},
-	'property': {
-		pattern: /([\n{,][ \t]*)(?:(?!\d)\w+|"(?:[^\n"]|"")*"(?!"))(?=[ \t]*:)/g,
-		lookbehind: true
-	},
+	'property': /(?<=[\n{,][ \t]*(?!\s))(?:(?!\d)\w+|"(?:[^\n"]|"")*"(?!"))(?=[ \t]*:)/g,
 	'string': /"(?:[^\n"]|"")*"(?!")/g,
-	'class-name': {
-		pattern: /(\bas[ \t]+)\w+/i,
-		lookbehind: true
-	},
+	'class-name': /(?<=\bas[ \t]+\b)\w+/i,
 	'keyword': /\b(?:as|dim|each|else|elseif|end|exit|for|function|goto|if|in|print|return|step|stop|sub|then|to|while)\b/i,
 	'boolean': /\b(?:false|true)\b/i,
 	'function': /\b(?!\d)\w+(?=[ \t]*\()/,

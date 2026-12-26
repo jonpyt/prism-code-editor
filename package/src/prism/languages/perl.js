@@ -5,31 +5,13 @@ var brackets = /(?:\((?:\\[\s\S]|[^\\()])*\)|\{(?:\\[\s\S]|[^\\{}])*\}|\[(?:\\[\
 var a = `(?![a-zA-Z\\d])\\s*(?:([^\\sa-zA-Z\\d{([<])(?:\\\\[\\s\\S]|(?!\\1)[^\\\\])*\\1|([a-zA-Z\\d])(?:\\\\[\\s\\S]|(?!\\2)[^\\\\])*\\2|${brackets})`;
 
 languages.perl = {
-	'comment': [
-		{
-			// POD
-			pattern: /(^\s*)=\w[\s\S]*?=cut.*/mg,
-			lookbehind: true
-		},
-		{
-			pattern: /(^|[^\\$])#.*/g,
-			lookbehind: true
-		}
-	],
+	'comment': /(?<=^\s*(?==))=\w[\s\S]*?=cut.*|(?<![\\$])#.*/mg,
 	// TODO Could be nice to handle Heredoc too.
 	'string': RegExp(
 		`\\bq[qwx]?${a}|("|\`)(?:\\\\[\\s\\S]|(?!\\3)[^\\\\])*\\3|'(?:\\\\.|[^\\\\\n'])*'`, 'g'
 	),
 	// The lookbehinds prevent -s from breaking
-	'regex': [
-		RegExp(`\\b(?:m|qr)${a}[msixpodualngc]*`, 'g'),
-		{
-			pattern: RegExp(
-				`(^|[^-])\\b(?:s|tr|y)(?![a-zA-Z\\d])\\s*(?:([^\\sa-zA-Z\\d{([<])(?:\\\\[\\s\\S]|(?!\\2)[^\\\\])*\\2(?:\\\\[\\s\\S]|(?!\\2)[^\\\\])*\\2|([a-zA-Z\\d])(?:\\\\[\\s\\S]|(?!\\3)[^\\\\])*\\3(?:\\\\[\\s\\S]|(?!\\3)[^\\\\])*\\3|${brackets}\\s*${brackets})[msixpodualngcer]*|/(?:\\\\.|[^\\\\\n/])*/[msixpodualngc]*(?=\\s*(?:$|[\n,.;})&|*~<>!?^+-]|(?:and|cmp|eq|[gl][et]|ne|not|x|x?or)\\b))`, 'g'
-			),
-			lookbehind: true
-		}
-	],
+	'regex': RegExp(`\\b(?:m|qr)${a}[msixpodualngc]*|(?<!-)\\b(?:s|tr|y)(?![a-zA-Z\\d])\\s*(?:([^\\sa-zA-Z\\d{([<])(?:\\\\[\\s\\S]|(?!\\3)[^\\\\])*\\3(?:\\\\[\\s\\S]|(?!\\3)[^\\\\])*\\3|([a-zA-Z\\d])(?:\\\\[\\s\\S]|(?!\\4)[^\\\\])*\\4(?:\\\\[\\s\\S]|(?!\\4)[^\\\\])*\\4|${brackets}\\s*${brackets})[msixpodualngcer]*|/(?:\\\\.|[^\\\\\n/])*/[msixpodualngc]*(?=\\s*(?:$|[\n,.;})&|*~<>!?^+-]|(?:and|cmp|eq|[gl][et]|ne|not|x|x?or)\\b))`, 'g'),
 
 	// FIXME Not sure about the handling of ::, ', and #
 	'variable': /[&*$@%](?:\{\^[A-Z]+\}|\^[A-Z_]|#?(?=\{)|#?(?:(?:::)*'?(?!\d)[$\w]+(?![$\w]))+(?:::)*|\d+)|(?!%=)[$@%][!"#$%&'*,./:;<=>?@()[\]{}||^_`|~+-]/,
@@ -43,10 +25,7 @@ languages.perl = {
 		pattern: /v\d+(?:\.\d+)*|\d+(?:\.\d+){2,}/,
 		alias: 'string'
 	},
-	'function': {
-		pattern: /(\bsub[ \t]+)\w+/,
-		lookbehind: true
-	},
+	'function': /(?<=\bsub[ \t]+\b)\w+/,
 	'keyword': /\b(?:any|break|continue|default|delete|die|do|else|elsif|eval|for|foreach|given|goto|if|last|local|my|next|our|package|print|redo|require|return|say|state|sub|switch|undef|unless|until|use|when|while)\b/,
 	'number': /\b(?:0x[a-fA-F\d](?:_?[a-fA-F\d])*|0b[01](?:_?[01])*|(?:(?:\d(?:_?\d)*)?\.)?\d(?:_?\d)*(?:[Ee][+-]?\d+)?)\b/,
 	'operator': /-[rwxoRWXOezsfdlpSbctugkTBMAC]\b|->|=>|=~|~~|<=>?|!~|--|\+\+|(?:\*\*|\/\/|&&|\|\||<<|>>|[~%&|^!=<>/*+-])=?|\.(?:=|\.\.?)?|[\\?]|\bx(?:=|\b)|\b(?:and|cmp|eq|[gl][et]|ne|not|x?or)\b/,

@@ -8,8 +8,7 @@ var params = {
 		alias: 'operator'
 	},
 	'command-param-id': {
-		pattern: /(\s)\w+:/,
-		lookbehind: true,
+		pattern: /(?<=\s)\w+:/,
 		alias: 'property'
 	},
 	'command-param-value': [
@@ -18,8 +17,7 @@ var params = {
 			alias: 'selector',
 		},
 		{
-			pattern: /([ \t])\S+/g,
-			lookbehind: true,
+			pattern: /(?<=[ \t])\S+/g,
 			alias: 'operator',
 		},
 		{
@@ -47,10 +45,7 @@ var isBadLine = input => {
 
 languages.nani = languages.naniscript = {
 	// ; ...
-	'comment': {
-		pattern: /^([ \t]*);.*/m,
-		lookbehind: true,
-	},
+	'comment': /(?<=^[ \t]*(?=;)).+/m,
 	// > ...
 	// Define is a control line starting with '>' followed by a word, a space and a text.
 	'define': {
@@ -58,25 +53,19 @@ languages.nani = languages.naniscript = {
 		alias: 'tag',
 		inside: {
 			'value': {
-				pattern: /(^>\w+[ \t]+)(?!\s)[^{}\n]+/,
-				lookbehind: true,
+				pattern: /(?<=^>\w+[ \t]+(?!\s))[^{}\n]+/,
 				alias: 'operator'
 			},
-			'key': {
-				pattern: /(^>)\w+/,
-				lookbehind: true,
-			}
+			'key': /(?<=^>)\w+/,
 		}
 	},
 	// # ...
 	'label': {
-		pattern: /^([ \t]*)#[ \t]*\w+[ \t]*$/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=#))#[ \t]*\w+[ \t]*$/m,
 		alias: 'regex'
 	},
 	'command': {
-		pattern: /^([ \t]*)@\w+(?=[ \t]|$).*/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=@))@\w+(?=[ \t]|$).*/m,
 		alias: 'function',
 		inside: {
 			'command-name': /^@\w+/,
@@ -92,8 +81,7 @@ languages.nani = languages.naniscript = {
 	},
 	// Generic is any line that doesn't start with operators: ;>#@
 	'generic-text': {
-		pattern: /(^[ \t]*)[^#@>;\s].*/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?![#@>;\s])).+/m,
 		alias: 'punctuation',
 		inside: {
 			// \{ ... \} ... \[ ... \] ... \"
@@ -108,8 +96,7 @@ languages.nani = languages.naniscript = {
 				inside: {
 					'start-stop-char': /[[\]]/,
 					'command-params': {
-						pattern: /(^[ \t]*\w+)[\s\S]+/,
-						lookbehind: true,
+						pattern: /(?<=^[ \t]*\w+\b)[\s\S]+/,
 						inside: params
 					},
 					'command-param-name': {

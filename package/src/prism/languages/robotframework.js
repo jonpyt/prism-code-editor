@@ -1,13 +1,10 @@
 import { languages } from '../core.js';
 import { re } from '../utils/shared.js';
 
-var comment = {
-	pattern: /(^[ \t]*|  |\t)#.*/mg,
-	lookbehind: true
-};
+var comment = /(?<=^ ?|  |\t ?)#.*/mg;
 
 var variable = {
-	pattern: /((?:^|[^\\])(?:\\\\)*)[$@&%]\{(?:[^{}\n]|\{[^{}\n]*\})*\}/,
+	pattern: /((?<!\\)(?:\\\\)*)[$@&%]\{(?:[^{}\n]|\{[^{}\n]*\})*\}/,
 	lookbehind: true,
 	inside: {
 		'punctuation': /^..|\}$/g
@@ -25,8 +22,7 @@ var createSection = (name, inside) => {
 	Object.assign(extendecInside, inside)
 
 	extendecInside['tag'] = {
-		pattern: /(\n(?:  |\t)[ \t]*)\[[-\w]+\]/,
-		lookbehind: true,
+		pattern: /(?<=\n(?:  |\t)[ \t]*(?=\[))\[[-\w]+\]/,
 		inside: {
 			'punctuation': /[[\]]/
 		}
@@ -43,14 +39,12 @@ var createSection = (name, inside) => {
 
 
 var docTag = {
-	pattern: /(\[Documentation\](?:  |\t)[ \t]*)(?![ \t]|#)(?:.|\n[ \t]*\.{3})+/,
-	lookbehind: true,
+	pattern: /(?<=\[Documentation\](?:  |\t)[ \t]*(?![ \t#]))(?:.|\n[ \t]*\.{3})+/,
 	alias: 'string'
 };
 
 var testNameLike = {
-	pattern: /(\n ?)(?!#)(?:\S(?:[ \t]\S)*)+/,
-	lookbehind: true,
+	pattern: /(?<=\n ?)(?!#)(?:\S(?:[ \t]\S)*)+/,
 	alias: 'function',
 	inside: {
 		'variable': variable
@@ -58,8 +52,7 @@ var testNameLike = {
 };
 
 var testPropertyLike = {
-	pattern: /(\n(?: |\t)[ \t]*)(?!\[|\.{3}|#)(?:\S(?:[ \t]\S)*)+/,
-	lookbehind: true,
+	pattern: /(?<=\n[ \t]+(?!\s))(?!\[|\.{3}|#)(?:\S(?:[ \t]\S)*)+/,
 	inside: {
 		'variable': variable
 	}
@@ -68,14 +61,10 @@ var testPropertyLike = {
 languages.robot = languages.robotframework = {
 	'settings': createSection('Settings', {
 		'documentation': {
-			pattern: /(\n ?Documentation(?:  |\t)[ \t]*)(?![ \t]|#)(?:.|\n[ \t]*\.{3})+/,
-			lookbehind: true,
+			pattern: /(?<=\n ?Documentation(?:  |\t)[ \t]*(?![ \t#]))(?:.|\n[ \t]*\.{3})+/,
 			alias: 'string'
 		},
-		'property': {
-			pattern: /(\n ?)(?!\.{3}|#)(?:\S(?:[ \t]\S)*)+/,
-			lookbehind: true
-		}
+		'property': /(?<=\n ?)(?!\.{3}|#)(?:\S(?:[ \t]\S)*)+/
 	}),
 	'variables': createSection('Variables'),
 	'test-cases': createSection('Test Cases', {

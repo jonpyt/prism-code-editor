@@ -5,8 +5,8 @@ languages.jexl = {
 	'string': /(["'])(?:\\[\s\S]|(?!\1)[^\\])*\1/,
 	'transform': {
 		pattern: /(\|\s*)[a-zA-Zа-яА-Я_\xc0-\xd6\xd8-\xf6\xf8-\xff$][\wа-яА-Я\xc0-\xd6\xd8-\xf6\xf8-\xff$]*/,
-		alias: 'function',
-		lookbehind: true
+		lookbehind: true,
+		alias: 'function'
 	},
 	'function': /[a-zA-Zа-яА-Я_\xc0-\xd6\xd8-\xf6\xf8-\xff$][\wа-яА-Я\xc0-\xd6\xd8-\xf6\xf8-\xff$]*\s*(?=\()/,
 	'number': /\b\d+(?:\.\d+)?\b|\B\.\d+\b/,

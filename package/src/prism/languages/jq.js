@@ -5,10 +5,10 @@ var content = {
 	pattern: /[\s\S]+/
 };
 var interpolation = /\\\((?:[^()]|\([^)]*\))*\)/.source;
-var string = /(^|[^\\])"(?:[^\\\n"]|\\[^\n(]|__)*"/.source.replace(/__/g, interpolation);
+var string = /(?<!\\)"(?:[^\\\n"]|\\[^\n(]|__)*"/.source.replace(/__/g, interpolation);
 var stringInterpolation = {
 	'interpolation': {
-		pattern: RegExp(/((?:^|[^\\])(?:\\\\)*)/.source + interpolation),
+		pattern: RegExp(/((?<!\\)(?:\\\\)*)/.source + interpolation),
 		lookbehind: true,
 		inside: {
 			'punctuation': /^..|\)$/g,
@@ -21,19 +21,14 @@ content.inside = languages.jq = {
 	'comment': /#.*/,
 	'property': {
 		pattern: RegExp(string + /(?=\s*:(?!:))/.source, 'g'),
-		lookbehind: true,
 		inside: stringInterpolation
 	},
 	'string': {
 		pattern: RegExp(string, 'g'),
-		lookbehind: true,
 		inside: stringInterpolation
 	},
 
-	'function': {
-		pattern: /(\bdef\s+)[a-z_]\w+/i,
-		lookbehind: true
-	},
+	'function': /(?<=\bdef\s+\b)[a-z_]\w+/i,
 
 	'variable': /\B\$\w+/,
 	'property-literal': {

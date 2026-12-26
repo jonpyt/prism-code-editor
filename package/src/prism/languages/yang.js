@@ -6,14 +6,8 @@ languages.yang = {
 	// http://www.yang-central.org/twiki/bin/view/Main/YangExamples
 	'comment': clikeComment,
 	'string': /"(?:\\.|[^\\"])*"|'[^']*'/g,
-	'keyword': {
-		pattern: /(^|[{};\n][ \t]*)[a-z_][\w.-]*/i,
-		lookbehind: true
-	},
-	'namespace': {
-		pattern: /(\s)[a-z_][\w.-]*(?=:)/i,
-		lookbehind: true
-	},
+	'keyword': /(?<=^|[{};\n][ \t]*\b)[a-z_][\w.-]*/i,
+	'namespace': /(?<=\s)[a-z_][\w.-]*(?=:)/i,
 	'boolean': boolean,
 	'operator': /\+/,
 	'punctuation': /[{}:;]/

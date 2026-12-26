@@ -1,32 +1,30 @@
 import { languages } from '../core.js';
 import { boolean, clikeComment, clikeNumber, clikePunctuation } from '../utils/patterns.js';
 
-languages.haxe = {
+var expression = {
+	pattern: /[\s\S]+/
+};
+
+expression.inside = languages.haxe = {
 	'comment': clikeComment,
 	'string-interpolation': {
 		pattern: /'(?:\\[\s\S]|[^\\'])*'/g,
 		inside: {
 			'interpolation': {
-				pattern: /(^|[^\\])\$(?:\w+|\{[^{}]+\})/,
-				lookbehind: true,
+				pattern: /(?<!\\)\$(?:\w+|\{[^{}]+\})/,
 				inside: {
 					'interpolation-punctuation': {
 						pattern: /^.\{?|\}$/g,
 						alias: 'punctuation'
 					},
-					'expression': {
-						pattern: /[\s\S]+/,
-						inside: 'haxe'
-					},
+					'expression': expression
 				}
 			},
 			'string': /[\s\S]+/
 		}
 	},
-	'string': {
-		// Strings can be multi-line
-		pattern: /"(?:\\[\s\S]|[^\\"])*"/g
-	},
+	// Strings can be multi-line
+	'string': /"(?:\\[\s\S]|[^\\"])*"/g,
 	'regex': {
 		pattern: /~\/(?:\\.|[^\\\n/])+\/[a-z]*/g,
 		inside: {
@@ -39,14 +37,7 @@ languages.haxe = {
 			},
 		}
 	},
-	'class-name': [
-		{
-			pattern: /(\b(?:abstract|class|enum|extends|implements|interface|new|typedef)\s+)[A-Z_]\w*/,
-			lookbehind: true,
-		},
-		// based on naming convention
-		/\b[A-Z]\w*/
-	],
+	'class-name': /(?<=\b(?:abstract|class|enum|extends|implements|interface|new|typedef)\s+\b)[A-Z_]\w*|\b[A-Z]\w*/,
 	'preprocessor': {
 		pattern: /#(?:else|elseif|end|if)\b.*/,
 		alias: 'property'

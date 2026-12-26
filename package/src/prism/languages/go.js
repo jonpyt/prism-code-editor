@@ -4,21 +4,14 @@ import { clikeComment, clikePunctuation } from '../utils/patterns.js';
 languages.go = {
 	'comment': clikeComment,
 	'char': /'(?:\\.|[^\\\n']){0,10}'/g,
-	'string': {
-		pattern: /(^|[^\\])"(?:\\.|[^\\\n"])*"|`[^`]*`/g,
-		lookbehind: true
-	},
+	'string': /(?<!\\)"(?:\\.|[^\\\n"])*"|`[^`]*`/g,
 	'keyword': /\b(?:break|case|chan|const|continue|default|defer|else|fallthrough|for|func|go(?:to)?|if|import|interface|map|package|range|return|select|struct|switch|type|var)\b/,
 	'boolean': /\b(?:_|false|true|iota|nil)\b/,
 	'function': /\b\w+(?=\()/,
-	'number': [
-		// binary and octal integers
-		/\b0(?:b[01_]+|o[0-7_]+)i?\b/i,
-		// hexadecimal integers and floats
-		/\b0x(?:[a-f\d_]+(?:\.[a-f\d_]*)?|\.[a-f\d_]+)(?:p[+-]?\d+(?:_\d+)*)?i?(?!\w)/i,
-		// decimal integers and floats
-		/(?:\b\d[\d_]*(?:\.[\d_]*)?|\B\.\d[\d_]*)(?:e[+-]?[\d_]+)?i?(?!\w)/i
-	],
+	// binary and octal integers
+	// hexadecimal integers and floats
+	// decimal integers and floats
+	'number': /\b0(?:b[01_]+|o[0-7_]+)i?\b|\b0x(?:[a-f\d_]+(?:\.[a-f\d_]*)?|\.[a-f\d_]+)(?:p[+-]?\d+(?:_\d+)*)?i?(?!\w)|(?:\b\d[\d_]*(?:\.[\d_]*)?|\B\.\d[\d_]*)(?:e[+-]?[\d_]+)?i?(?!\w)/i,
 	'operator': /--|\+\+|&&|\|\||&\^=?|<-|<<=?|>>=?|[%&|^!=<>/*+-]=?|:=|\.{3}/,
 	'punctuation': clikePunctuation,
 	'builtin': /\b(?:append|bool|byte|cap|close|complex|complex(?:64|128)|copy|delete|error|float(?:32|64)|u?int(?:8|16|32|64)?|imag|len|make|new|panic|print(?:ln)?|real|recover|rune|string|uintptr)\b/

@@ -6,14 +6,8 @@ languages.gawk = languages.awk = {
 		alias: 'comment'
 	},
 	'comment': /#.*/g,
-	'string': {
-		pattern: /(^|[^\\])"(?:\\.|[^\\\n"])*"/g,
-		lookbehind: true
-	},
-	'regex': {
-		pattern: /((?:^|[^\w\s)])\s*)\/(?:\\.|[^\\\n/])*\//g,
-		lookbehind: true
-	},
+	'string': /(?<![\\])"(?:\\.|[^\\\n"])*"/g,
+	'regex': /(?<=(?<![\w\s)])\s*(?=\/))\/(?:\\.|[^\\\n/])*\//g,
 
 	'variable': /\$\w+/,
 	'keyword': /\b(?:BEGIN|BEGINFILE|END|ENDFILE|break|case|continue|default|delete|do|else|exit|for|function|getline|if|in|next|nextfile|printf?|return|switch|while)\b|@(?:include|load)\b/,

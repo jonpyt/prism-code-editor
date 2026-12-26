@@ -25,8 +25,7 @@ paramsInside[rest] = languages.rust = {
 
 	// Closure params should not be confused with bitwise OR |
 	'closure-params': {
-		pattern: /([=(,:]\s*|\bmove\s*)\|[^|]*\||\|[^|]*\|(?=\s*(?:\{|->))/g,
-		lookbehind: true,
+		pattern: /(?<=(?:[=(,:]\s*|\bmove\s*)(?=\|))\|[^|]*\||\|[^|]*\|(?=\s*(?:\{|->))/g,
 		inside: paramsInside
 	},
 
@@ -36,37 +35,26 @@ paramsInside[rest] = languages.rust = {
 	},
 
 	'fragment-specifier': {
-		pattern: /(\$\w+:)[a-z]+/,
-		lookbehind: true,
+		pattern: /(?<=\$\w+:)[a-z]+/,
 		alias: 'punctuation'
 	},
 	'variable': /\$\w+/,
 
 	'function-definition': {
-		pattern: /(\bfn\s+)\w+/,
-		lookbehind: true,
+		pattern: /(?<=\bfn\s+\b)\w+/,
 		alias: 'function'
 	},
 	'type-definition': {
-		pattern: /(\b(?:enum|struct|trait|type|union)\s+)\w+/,
-		lookbehind: true,
+		pattern: /(?<=\b(?:enum|struct|trait|type|union)\s+\b)\w+/,
 		alias: 'class-name'
 	},
-	'module-declaration': [
-		{
-			pattern: /(\b(?:crate|mod)\s+)[a-z][a-z_\d]*/,
-			lookbehind: true,
-			alias: 'namespace'
-		},
-		{
-			pattern: /(\b(?:crate|self|super)\s*)::\s*[a-z][a-z_\d]*\b(?:\s*::(?:\s*[a-z][a-z_\d]*\s*::)*)?/,
-			lookbehind: true,
-			alias: 'namespace',
-			inside: {
-				'punctuation': /::/
-			}
+	'module-declaration': {
+		pattern: /(?<=\b(?:crate|mod)\s+\b)[a-z][a-z_\d]*|(?<=\b(?:crate|self|super)\s*(?=:))::\s*[a-z][a-z_\d]*\b(?:\s*::(?:\s*[a-z][a-z_\d]*\s*::)*)?/,
+		alias: 'namespace',
+		inside: {
+			'punctuation': /::/
 		}
-	],
+	},
 	// https://github.com/rust-lang/reference/blob/master/src/keywords.md
 	// primitives and str
 	// https://doc.rust-lang.org/stable/rust-by-example/primitives.html

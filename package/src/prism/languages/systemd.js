@@ -29,16 +29,12 @@ languages.systemd = {
 		//  2) Line continuations.
 		//     After line continuations, empty lines and comments are ignored so we have to consume them.
 		pattern: RegExp(
-			`(=[ \t]*(?!\\s))(?:[^\\\\\\s]|[ \t]+(?:(?![ \t"])|${quotesSource})|\\\\\n+(?:[#;].*\n+)*(?![#;]))+`, 'g'
+			`(?<==[ \t]*(?!\\s))(?:[^\\\\\\s]|[ \t]+(?:(?![ \t"])|${quotesSource})|\\\\\n+(?:[#;].*\n+)*(?![#;]))+`, 'g'
 		),
-		lookbehind: true,
 		alias: 'attr-value',
 		inside: {
 			'comment': comment,
-			'quoted': {
-				pattern: RegExp('(^|\\s)' + quotesSource, 'g'),
-				lookbehind: true,
-			},
+			'quoted':RegExp('(?<!\\S)' + quotesSource, 'g'),
 			'punctuation': /\\$/m,
 
 			'boolean': /^(?:false|true|no|off|on|yes)$/g

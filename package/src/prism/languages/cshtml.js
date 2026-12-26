@@ -55,8 +55,7 @@ var cs = {
 };
 
 var inlineValue = {
-	pattern: RegExp(/(^|[^@])/.source + inlineCs, 'g'),
-	lookbehind: true,
+	pattern: RegExp(/(?<!@)/.source + inlineCs, 'g'),
 	alias: 'variable',
 	inside: {
 		'keyword': /^@/,
@@ -86,13 +85,12 @@ insertBefore(cshtml, 'prolog', {
 
 	'block': {
 		pattern: RegExp(
-			`(^|[^@])@(?:${curly}|(?:code|functions)\\s*${curly}|(?:for|foreach|lock|switch|using|while)\\s*${
+			`(?<!@)@(?:${curly}|(?:code|functions)\\s*${curly}|(?:for|foreach|lock|switch|using|while)\\s*${
 				round
 			}\\s*${curly}|do\\s*${curly}\\s*while\\s*${round}(?:\\s*;)?|try\\s*${curly}\\s*catch\\s*${round}\\s*${curly}\\s*finally\\s*${
 				curly
 			}|if\\s*${round}\\s*${curly}(?:\\s*else(?:\\s+if\\s*${round})?\\s*${curly})*|helper\\s+\\w+\\s*${round}\\s*${curly})`, 'g'
 		),
-		lookbehind: true,
 		inside: {
 			'keyword': /^@\w*/,
 			'csharp': cs
@@ -100,8 +98,7 @@ insertBefore(cshtml, 'prolog', {
 	},
 
 	'directive': {
-		pattern: /^([ \t]*)@(?:addTagHelper|attribute|implements|inherits|inject|layout|model|namespace|page|preservewhitespace|removeTagHelper|section|tagHelperPrefix|using)(?=\s).*/mg,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=@))@(?:addTagHelper|attribute|implements|inherits|inject|layout|model|namespace|page|preservewhitespace|removeTagHelper|section|tagHelperPrefix|using)(?=\s).*/mg,
 		inside: {
 			'keyword': /^@\w+/,
 			'csharp': cs
@@ -111,8 +108,7 @@ insertBefore(cshtml, 'prolog', {
 	'value': inlineValue,
 
 	'delegate-operator': {
-		pattern: /(^|[^@])@(?=<)/,
-		lookbehind: true,
+		pattern: /(?<!@)@(?=<)/,
 		alias: 'operator'
 	}
 });

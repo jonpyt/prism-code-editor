@@ -24,10 +24,7 @@ languages.po = languages.gettext = {
 		},
 		/#.*/g,
 	],
-	'string': {
-		pattern: /(^|[^\\])"(?:\\.|[^\\"])*"/g,
-		lookbehind: true
-	},
+	'string': /(?<!\\)"(?:\\.|[^\\"])*"/g,
 	'keyword': /^msg(?:ctxt|id|id_plural|str)\b/m,
 	'number': /\b\d+\b/,
 	'punctuation': /[[\]]/

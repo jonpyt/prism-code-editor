@@ -3,21 +3,9 @@ import { boolean } from '../utils/patterns.js';
 
 // NOTES - follows first-first highlight method, block is locked after highlight, different from SyntaxHl
 languages.autohotkey = {
-	'comment': [
-		{
-			pattern: /(^|\s);.*/,
-			lookbehind: true
-		},
-		{
-			pattern: /((?:^|\n)[ \t]*)\/\*[\s\S]*?(?:\n[ \t]*\*\/|$)/g,
-			lookbehind: true
-		}
-	],
-	'tag': {
-		// labels
-		pattern: /^([ \t]*)[^\s,`":]+(?=:[ \t]*$)/m,
-		lookbehind: true
-	},
+	'comment': /(?<!\S);.*|(?<!\S[ \t]*(?=\/))\/\*[\s\S]*?(?:\n[ \t]*\*\/|$)/g,
+	// labels
+	'tag': /(?<=^[ \t]*(?!\s))[^\s,`":]+(?=:[ \t]*$)/m,
 	'string': /"(?:[^\n"]|"")*"/,
 	'variable': /%\w+%/,
 	'number': /\b0x[a-fA-F\d]+\b|(?:\b\d+(?:\.\d*)?|\B\.\d+)(?:[Ee]-?\d+)?/,

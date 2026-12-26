@@ -9,8 +9,7 @@ languages.ebnf = {
 	},
 
 	'definition': {
-		pattern: /^([ \t]*)[a-z]\w*(?:[ \t]+[a-z]\w*)*(?=\s*=)/im,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*\b)[a-z]\w*(?:[ \t]+[a-z]\w*)*(?=\s*=)/im,
 		alias: 'rule keyword'
 	},
 	'rule': /\b[a-z]\w*(?:[ \t]+[a-z]\w*)*\b/i,

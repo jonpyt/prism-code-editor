@@ -30,8 +30,7 @@ interpolationInside[rest] = languages.elixir = {
 	},
 	'atom': {
 		// Look-behind prevents bad highlighting of the :: operator
-		pattern: /(^|[^:]):\w+/,
-		lookbehind: true,
+		pattern: /(?<!:):\w+/,
 		alias: 'symbol'
 	},
 	'module': {
@@ -42,8 +41,7 @@ interpolationInside[rest] = languages.elixir = {
 	'attr-name': /\b\w+\??:(?!:)/,
 	'argument': {
 		// Look-behind prevents bad highlighting of the && operator
-		pattern: /(^|[^&])&\d+/,
-		lookbehind: true,
+		pattern: /(?<!&)&\d+/,
 		alias: 'variable'
 	},
 	'attribute': {
@@ -54,18 +52,6 @@ interpolationInside[rest] = languages.elixir = {
 	'number': /\b(?:0[box][a-f\d_]+|\d[\d_]*)(?:\.[\d_]+)?(?:e[+-]?[\d_]+)?\b/i,
 	'keyword': /\b(?:after|alias|[ae]nd|case|catch|cond|def(?:callback|delegate|exception|impl|macro|module|n?p?|protocol|struct)|do|else|fn|f?or|if|import|not|quote|raise|require|rescue|try|unless|unquote|use|when)\b/,
 	'boolean': /\b(?:false|true|nil)\b/,
-	'operator': [
-		/\bin\b|&&?|\|[|>]?|\\\\|::|\.{2,3}|\+\+?|-[->]?|<[=>-]|>=|!==?|\B!|=(?:==?|[>~])?|[*/^]/,
-		{
-			// We don't want to match <<
-			pattern: /([^<])<(?!<)/,
-			lookbehind: true
-		},
-		{
-			// We don't want to match >>
-			pattern: /([^>])>(?!>)/,
-			lookbehind: true
-		}
-	],
+	'operator': /\bin\b|&&?|\|[|>]?|\\\\|::|\.{2,3}|\+\+?|-[->]?|<[=>-]|>=|!==?|\B!|=(?:==?|[>~])?|[*/^]|(?<!<)<(?!<)|(?<!>)>(?!>)/,
 	'punctuation': /<<|>>|[()[\]{}.,%]/
 };

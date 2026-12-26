@@ -5,8 +5,7 @@ import { boolean, clikePunctuation } from '../utils/patterns.js';
 // https://www.gap-system.org/Manuals/doc/ref/chap27.html
 
 var gap = {
-	pattern: /^(gap>).+(?:\n>.*)*/,
-	lookbehind: true
+	pattern: /(?<=^gap>).+(?:\n>.*)*/,
 };
 
 gap.inside = languages.gap = {
@@ -20,8 +19,7 @@ gap.inside = languages.gap = {
 
 	'comment': /#.*/g,
 	'string': {
-		pattern: /(^|[^\\"'])(?:'(?:\\.|[^\\\n']|){1,10}'|"(?:\\.|[^\\\n"])*"(?!")|"""[\s\S]*?""")/g,
-		lookbehind: true,
+		pattern: /(?<![\\"'])(?:'(?:\\.|[^\\\n']|){1,10}'|"(?:\\.|[^\\\n"])*"(?!")|"""[\s\S]*?""")/g,
 		inside: {
 			'continuation': {
 				pattern: /^>/m,
@@ -35,10 +33,7 @@ gap.inside = languages.gap = {
 
 	'function': /\b[a-z_]\w*(?=\s*\()/i,
 
-	'number': {
-		pattern: /(^|[^\w.]|\.\.)(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?:_[a-z]?)?(?=$|[^\w.]|\.\.)/,
-		lookbehind: true
-	},
+	'number': /(?<=^|[^\w.]|\.\.)(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?(?:_[a-z]?)?(?=$|[^\w.]|\.\.)/,
 
 	'continuation': {
 		pattern: /^>/m,

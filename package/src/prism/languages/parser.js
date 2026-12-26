@@ -3,27 +3,19 @@ import { extend, insertBefore } from '../utils/language.js';
 import { boolean } from '../utils/patterns.js';
 import './markup.js';
 
-var keyword = {
-	pattern: /(^|[^^])(?:\^(?:case|eval|for|if|switch|throw)\b|@(?:BASE|CLASS|GET(?:_DEFAULT)?|OPTIONS|SET_DEFAULT|USE)\b)/,
-	lookbehind: true
-};
+var keyword = /(?<!\^)(?:\^(?:case|eval|for|if|switch|throw)\b|@(?:BASE|CLASS|GET(?:_DEFAULT)?|OPTIONS|SET_DEFAULT|USE)\b)/;
 
 var variable = {
-	pattern: /(^|[^^])\B\$(?:\w+|(?=[.{]))(?:(?:\.|::?)\w+)*(?:\.|::?)?/,
-	lookbehind: true,
+	pattern: /(?<!\^)\B\$(?:\w+|(?=[.{]))(?:(?:\.|::?)\w+)*(?:\.|::?)?/,
 	inside: {
 		'punctuation': /\.|:+/
 	}
 };
 
 var func = {
-	pattern: /(^|[^^])\B[@^]\w+(?:(?:\.|::?)\w+)*(?:\.|::?)?/,
-	lookbehind: true,
+	pattern: /(?<!\^)\B[@^]\w+(?:(?:\.|::?)\w+)*(?:\.|::?)?/,
 	inside: {
-		'keyword': {
-			pattern: /(^@)(?:GET_|SET_)/,
-			lookbehind: true
-		},
+		'keyword': /(?<=^@)(?:GET_|SET_)/,
 		'punctuation': /\.|:+/
 	}
 };
@@ -37,13 +29,9 @@ var punctuation = /[()[\]{};]/;
 
 var expression = {
 	// Allow for 3 levels of depth
-	pattern: /(^|[^^])\((?:[^()]|\((?:[^()]|\([^)]*\))*\))*\)/g,
-	lookbehind: true,
+	pattern: /(?<!\^)\((?:[^()]|\((?:[^()]|\([^)]*\))*\))*\)/g,
 	inside: {
-		'string': {
-			pattern: /(^|[^^])(["'])(?:(?!\2)[^^]|\^[\s\S])*\2/,
-			lookbehind: true
-		},
+		'string': /(?<!^)(["'])(?:(?!\1)[^^]|\^[\s\S])*\1/,
 		'keyword': keyword,
 		'variable': variable,
 		'function': func,
@@ -57,8 +45,7 @@ var expression = {
 
 var parser = languages.parser = extend('html', {
 	'parser-comment': {
-		pattern: /(\s)#.*/,
-		lookbehind: true,
+		pattern: /(?<=\s)#.*/,
 		alias: 'comment'
 	},
 	'expression': expression,

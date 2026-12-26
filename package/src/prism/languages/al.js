@@ -6,10 +6,7 @@ import { clikeComment, clikePunctuation } from '../utils/patterns.js';
 languages.al = {
 	'comment': clikeComment,
 	'string': /'(?:''|[^\n'])*'(?!')|"(?:""|[^\n"])*"(?!")/g,
-	'function': {
-		pattern: /(\b(?:event|procedure|trigger)\s+|(?:^|[^.])\.\s*)[a-z_]\w*(?=\s*\()/i,
-		lookbehind: true
-	},
+	'function': /(?<=(?:\b(?:event|procedure|trigger)\s|(?<!\.)\.)\s*\b)[a-z_]\w*(?=\s*\()/i,
 	'keyword': /\b(?:actions?|addafter|addbefore|addfirst|addlast|area|array|assembly|asserterror|begin|break|case|chartpart|codeunit|column|controladdin|cuegroup|customizes|dataitem|dataset|do|dotnet|downto|elements|else|end|enum|enumextension|event|exit|extends|fieldattribute|fieldelement|fieldgroups?|fields?|filter|fixed|for|foreach|function|grid|group|if|implements|in|indataset|interface|internal|keys?|labels?|layout|local|modify|moveafter|movebefore|movefirst|movelast|of|page|pagecustomization|pageextension|part|procedure|profile|program|protected|query|repeat|repeater|report|requestpage|runonclient|schema|securityfiltering|separator|suppressdispose|systempart|table|tableelement|tableextension|temporary|textattribute|textelement|then|to|trigger|type|until|usercontrol|value|var|while|with|withevents|xmlport)\b/i,
 	'number': /\b(?:0x[a-f\d]+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(?:f|ll?|u(?:ll?)?)?\b/i,
 	'boolean': /\b(?:false|true)\b/i,

@@ -8,10 +8,7 @@ languages.npmignore = languages.hgignore = languages.gitignore = languages.ignor
 		alias: 'string',
 		inside: {
 			'operator': /^!|\*\*?|\?/,
-			'regex': {
-				pattern: /(^|[^\\])\[[^[\]]*\]/,
-				lookbehind: true
-			},
+			'regex': /(?<!\\)\[[^[\]]*\]/,
 			'punctuation': /\//
 		}
 	}

@@ -3,17 +3,12 @@ import { languages } from '../core.js';
 var variable = /\$(?:\w[a-z\d]*(?:_[^\0-\x1f\s"'\\()$]*)?|\{[^\\\s}"']+\})/i;
 
 languages.nginx = {
-	'comment': {
-		pattern: /(^|[\s{};])#.*/g,
-		lookbehind: true
-	},
+	'comment': /(?<![^\s{};])#.*/g,
 	'directive': {
-		pattern: /(^|\s)\w(?:\\.|[^\\\s"'{};]|"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|\s+(?:#.*(?!.)|(?![#\s])))*?(?=\s*[;{])/g,
-		lookbehind: true,
+		pattern: /(?<!\S)\w(?:\\.|[^\\\s"'{};]|"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*'|\s+(?:#.*(?!.)|(?![#\s])))*?(?=\s*[;{])/g,
 		inside: {
 			'string': {
-				pattern: /((?:^|[^\\])(?:\\\\)*)(?:"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*')/g,
-				lookbehind: true,
+				pattern: /(?<=(?<![\\])(?:\\\\)*(?=["']))(?:"(?:\\.|[^\\"])*"|'(?:\\.|[^\\'])*')/g,
 				inside: {
 					'escape': {
 						pattern: /\\["'\\nrt]/,
@@ -22,22 +17,13 @@ languages.nginx = {
 					'variable': variable
 				}
 			},
-			'comment': {
-				pattern: /(\s)#.*/g,
-				lookbehind: true
-			},
+			'comment': /(?<=\s)#.*/g,
 			'keyword': /^\S+/g,
 
 			// other patterns
 
-			'boolean': {
-				pattern: /(\s)(?:off|on)(?!\S)/,
-				lookbehind: true
-			},
-			'number': {
-				pattern: /(\s)\d+[a-z]*(?!\S)/i,
-				lookbehind: true
-			},
+			'boolean': /(?<=\s)(?:off|on)(?!\S)/,
+			'number': /(?<=\s)\d+[a-z]*(?!\S)/i,
 			'variable': variable
 		}
 	},

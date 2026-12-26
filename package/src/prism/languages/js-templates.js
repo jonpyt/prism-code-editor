@@ -1,4 +1,4 @@
-import { languages, tokenize, rest } from '../core.js';
+import { languages, tokenize } from '../core.js';
 import { embeddedIn } from '../utils/templating.js';
 import './javascript.js';
 
@@ -7,7 +7,7 @@ var templateString = js['template-string'];
 
 // see the pattern in prism-javascript.js
 var templateLiteralPattern = templateString.pattern.source;
-var interpolationPattern = templateString.inside.interpolation.pattern;
+var { pattern: interpolationPattern, inside: interpolationInside } = templateString.inside.interpolation;
 
 /**
  * Creates a new pattern to match a template string with a special tag.
@@ -21,8 +21,7 @@ var interpolationPattern = templateString.inside.interpolation.pattern;
  * createTemplate('css', /\bcss/.source);
  */
 var createTemplate = (language, tag) => ({
-	pattern: RegExp('(\\b(?:' + tag + ')\\s*)' + templateLiteralPattern, 'g'),
-	lookbehind: true,
+	pattern: RegExp('(?<=\\b(?:' + tag + ')\\s*(?=`))' + templateLiteralPattern, 'g'),
 	inside: {
 		'template-punctuation': {
 			pattern: /^`|`$/,
@@ -33,15 +32,8 @@ var createTemplate = (language, tag) => ({
 			inside: {
 				'interpolation': {
 					pattern: interpolationPattern,
-					lookbehind: true,
 					alias: 'language-javascript',
-					inside: {
-						'interpolation-punctuation': {
-							pattern: /^..|\}$/g,
-							alias: 'punctuation'
-						},
-						[rest]: 'js'
-					}
+					inside: interpolationInside
 				},
 				[tokenize]: embeddedIn(language)
 			}

@@ -31,10 +31,7 @@ languages.bison = Object.assign({
 			'string': languages.c.string,
 			'property': /\S+(?=:)/,
 			'keyword': /%\w+/,
-			'number': {
-				pattern: /(^|[^@])\b(?:0x[a-f\d]+|\d+)/i,
-				lookbehind: true
-			},
+			'number': /(?<![@])\b(?:0x[a-f\d]+|\d+)/i,
 			'punctuation': /%[%?]|[|:;[\]<>]/
 		}
 	}

@@ -21,8 +21,7 @@ interpolationExpr.inside = languages.v = {
 		alias: 'quoted-string',
 		inside: {
 			'interpolation': {
-				pattern: /((?:^|[^\\])(?:\\\\)*)\$(?:\{[^{}]*\}|\w+(?:\.\w+(?:\([^\(\)]*\))?|\[[^[\]]+\])*)/,
-				lookbehind: true,
+				pattern: /(?<=(?<!\\)(?:\\\\)*(?=\$))\$(?:\{[^{}]*\}|\w+(?:\.\w+(?:\([^\(\)]*\))?|\[[^[\]]+\])*)/,
 				inside: {
 					'interpolation-variable': {
 						pattern: /^\$\w[\s\S]*/,
@@ -37,10 +36,7 @@ interpolationExpr.inside = languages.v = {
 			}
 		}
 	},
-	'class-name': {
-		pattern: /(\b(?:enum|interface|struct|type)\s+)(?:C\.)?\w+/,
-		lookbehind: true
-	},
+	'class-name': /(?<=\b(?:enum|interface|struct|type)\s+\b)(?:C\.)?\w+/,
 	'keyword': /(?:\b(?:__global|asm?|assert|atomic|break|chan|const|continue|defer|else|embed|enum|fn|f?or|goto|go|i[fns]|import|interface|match|module|mut|none|pub|return|r?lock|select|shared|sizeof|static|struct|typeof|type|union|unsafe)|\$(?:else|for|if)|#(?:flag|include))\b/,
 	'boolean': boolean,
 	'generic-function': {
@@ -57,8 +53,7 @@ interpolationExpr.inside = languages.v = {
 	'function': /\b\w+(?=\()/,
 	'number': /\b(?:0x[a-f\d]+(?:_[a-f\d]+)*|0b[01]+(?:_[01]+)*|0o[0-7]+(?:_[0-7]+)*|\d+(?:_\d+)*(?:\.\d+(?:_\d+)*)?)\b/i,
 	'attribute': {
-		pattern: /(^[ \t]*)\[(?:deprecated|direct_array_access|flag|inline|live|ref_only|typedef|unsafe_fn|windows_stdcall)\]/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=\[))\[(?:deprecated|direct_array_access|flag|inline|live|ref_only|typedef|unsafe_fn|windows_stdcall)\]/m,
 		alias: 'annotation',
 		inside: {
 			'punctuation': /[[\]]/,

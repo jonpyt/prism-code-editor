@@ -7,10 +7,7 @@ languages.rip = {
 	'char': /\B`[^\s"'`#/\\<>()[\]{}.,:;]\b/g,
 	'string': /(["'])(?:\\.|(?!\1)[^\\\n])*\1/g,
 
-	'regex': {
-		pattern: /(^|[^/])\/(?!\/)(?:\[[^\n\]]*\]|\\.|[^\\\n/[])+\/(?=\s*(?:$|[\n.,;})]))/g,
-		lookbehind: true
-	},
+	'regex': /(?<!\/)\/(?!\/)(?:\[[^\n\]]*\]|\\.|[^\\\n/[])+\/(?=\s*(?:$|[\n.,;})]))/g,
 
 	'keyword': /(?:=>|->)|\b(?:case|catch|class|else|exit|finally|if|raise|return|switch|try)\b/,
 

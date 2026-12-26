@@ -3,8 +3,7 @@ import { extend, insertBefore } from '../utils/language.js';
 import './javascript.js';
 
 var className = {
-	pattern: /(\b(?:class|extends|implements|instanceof|interface|new|type)\s+)(?!keyof\b)(?!\d)(?:(?!\s)[$\w\xa0-\uffff])+(?:\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?/g,
-	lookbehind: true
+	pattern: /(?<=\b(?:class|extends|implements|instanceof|interface|new|type)\s+(?!\s|\d|keyof\b))(?:(?!\s)[$\w\xa0-\uffff])+(?:\s*<(?:[^<>]|<(?:[^<>]|<[^<>]*>)*>)*>)?/g
 };
 var ts = languages.ts = languages.typescript = extend('js', {
 	'class-name': className

@@ -3,8 +3,7 @@ import { boolean, clikePunctuation } from '../utils/patterns.js';
 
 var interpolation = {
 	// The lookbehind ensures the ${} is not preceded by \ or ''
-	pattern: /(^|(?:^|(?!'').)[^\\])\$\{(?:[^{}]|\{[^}]*\})*\}/,
-	lookbehind: true
+	pattern: /(?<!\\|'')\$\{(?:[^{}]|\{[^}]*\})*\}/
 };
 
 interpolation.inside = languages.nix = {
@@ -15,10 +14,7 @@ interpolation.inside = languages.nix = {
 			'interpolation': interpolation
 		}
 	},
-	'url': {
-		pattern: /\b(?:[a-z]{3,7}:\/\/)[\w%~/.:#=?&+-]+|([^/])(?:[\w%~.:#=?&+-]*(?!\/\/)[\w%~/.:#=?&+-])?(?!\/\/)\/[\w%~/.:#=?&+-]*/,
-		lookbehind: true
-	},
+	'url': /\b(?:[a-z]{3,7}:\/\/)[\w%~/.:#=?&+-]+|(?<!\/)(?:[\w%~.:#=?&+-]*(?!\/\/)[\w%~/.:#=?&+-])?(?!\/\/)\/[\w%~/.:#=?&+-]*/,
 	'antiquotation': {
 		pattern: /\$(?=\{)/,
 		alias: 'important'

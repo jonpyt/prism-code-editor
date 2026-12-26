@@ -1,40 +1,35 @@
 import { languages } from '../core.js';
 import { boolean, clikePunctuation } from '../utils/patterns.js';
 
-languages.fsharp = {
+var annotationContent = {
+	pattern: /[\s\S]+/
+};
+
+annotationContent.inside = languages.fsharp = {
 	'comment': /\/\/.*|\(\*(?!\))[\s\S]*?\*\)/g,
 	'annotation': {
 		pattern: /\[<.+?>\]/g,
 		inside: {
 			'punctuation': /^..|>\]$/g,
-			'class-name': {
-				pattern: /^\w+$|(^|;\s*)[A-Z]\w*(?=\()/,
-				lookbehind: true
-			},
-			'annotation-content': {
-				pattern: /[\s\S]+/,
-				inside: 'fsharp'
-			}
+			'class-name': /^\w+$|(?<=^|;\s*\b)[A-Z]\w*(?=\()/,
+			'annotation-content': annotationContent
 		}
 	},
 	'char': /'(?:[^\\']|\\(?:.|\d{3}|x[a-fA-F\d]{2}|u[a-fA-F\d]{4}|U[a-fA-F\d]{8}))'B?/g,
 	'string': /(?:"""[\s\S]*?"""|@"(?:""|[^"])*"|"(?:\\[\s\S]|[^\\"])*")B?/g,
 	'class-name': {
-		pattern: /(\b(?:exception|inherit|interface|new|of|type)\s+|\w\s*:\s*|\s:\??>\s*)[.\w]+\b(?:\s*(?:->|\*)\s*[.\w]+\b)*(?!\s*[:.])/,
-		lookbehind: true,
+		pattern: /(?<=(?:\b(?:exception|inherit|interface|new|of|type)\s+|\w\s*:\s*|\s:\??>\s*)(?!\s))[.\w]+\b(?:\s*(?:->|\*)\s*[.\w]+\b)*(?!\s*[:.])/,
 		inside: {
 			'operator': /->|\*/,
 			'punctuation': /\./
 		}
 	},
 	'preprocessor': {
-		pattern: /(^[ \t]*)#.*/m,
-		lookbehind: true,
+		pattern: /(?<=^[ \t]*(?=#)).+/m,
 		alias: 'property',
 		inside: {
 			'directive': {
-				pattern: /(^#)\b(?:else|endif|if|light|line|nowarn)\b/,
-				lookbehind: true,
+				pattern: /(?<=^#)\b(?:else|endif|if|light|line|nowarn)\b/,
 				alias: 'keyword'
 			}
 		}
