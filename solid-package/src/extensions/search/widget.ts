@@ -3,7 +3,7 @@ import { addListener, doc, numLines, preventDefault } from "../../core"
 import { Extension, InputSelection } from "../../types"
 import { createReplaceAPI } from "./replace"
 import { addListener2, getLineEnd, getLineStart, updateNode } from "../../utils/local"
-import { getLineBefore, getModifierCode, isMac, isWebKit, regexEscape } from "../../utils"
+import { getLineBefore, getModifierCode, isMac, regexEscape } from "../../utils"
 import { getStyleValue } from "../../utils/other"
 import { TokenStream } from "../../prism/index"
 import { template as _template } from "solid-js/web"
@@ -92,7 +92,7 @@ export const searchWidget = (): Extension => editor => {
 	}
 
 	const startSearch = (selectMatch?: boolean) => {
-		if (selectMatch && !isWebKit) textarea.setSelectionRange(...prevUserSelection)
+		if (selectMatch) textarea.setSelectionRange(...prevUserSelection)
 		const error = replaceAPI.search(
 			findInput.value,
 			matchCase,
@@ -138,7 +138,7 @@ export const searchWidget = (): Extension => editor => {
 			`min(${container.clientWidth - 2}px - 2.4em - var(--padding-left),20em)`,
 		)
 
-	const observer = window.ResizeObserver && new ResizeObserver(resize)
+	const observer = new ResizeObserver(resize)
 
 	const replace = () => {
 		selectNext = true

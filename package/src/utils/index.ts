@@ -1,6 +1,6 @@
 import { InputSelection, PrismEditor } from "../index.js"
 import { numLines, doc } from "../core.js"
-import { addListener2, getLineEnd, getLineStart } from "./local.js"
+import { getLineEnd, getLineStart } from "./local.js"
 import { PrismCodeBlock } from "../client/code-block.js"
 import { escapeHtml } from "../prism/core.js"
 
@@ -173,14 +173,8 @@ const setSelection = (
 	direction?: "backward" | "forward" | "none",
 ) => {
 	let textarea = editor.textarea
-	// Webkit 18.3 and earlier focuses the textarea when changing the selection
-	let removeHandler = addListener2(textarea, "focus", e => {
-		let target = e.relatedTarget as HTMLElement
-		target ? target.focus() : textarea.blur()
-	})
 
 	textarea.setSelectionRange(start, end, direction)
-	removeHandler()
 	textarea.dispatchEvent(new Event("selectionchange"))
 }
 

@@ -163,19 +163,16 @@ const Editor = memo(
 				})
 				addListener(textarea, "input", update)
 				addListener(textarea, "blur", () => {
-					selectionChange = null
 					focused = false
 					updateClass()
 				})
 				addListener(textarea, "focus", () => {
-					selectionChange = updateSelection
 					focused = true
 					updateClass()
 				})
 				// For browsers that support selectionchange on textareas
 				addListener(textarea, "selectionchange", e => {
 					updateSelection(!e.isTrusted)
-					preventDefault(e)
 				})
 			}
 		})
@@ -187,11 +184,8 @@ const Editor = memo(
 			useStableRef(() => {
 				const { value: newVal, language: newLang } = editor.props
 				if (newVal != prevVal) {
-					// Safari focuses the textarea when changing its value or selection if it's in the DOM
-					if (!focused) textarea.remove()
 					textarea.value = prevVal = newVal
 					textarea.selectionEnd = 0
-					if (!focused) lines[0].prepend(textarea)
 				}
 				language = newLang
 				update()
@@ -275,10 +269,6 @@ const numLines = (str: string, start = 0, end = Infinity) => {
 	return count
 }
 
-// @ts-expect-error Allow adding listener to document
-if (doc) addListener(doc, "selectionchange", () => selectionChange?.())
-
-let selectionChange: null | ((force?: true) => void)
 let handleSelectionChange = true
 
 export {

@@ -71,27 +71,25 @@ export const addTooltip = (
 	]
 }
 
-const observer =
-	window.ResizeObserver &&
-	/* @__PURE__ */ new ResizeObserver(e =>
-		e.forEach(entry => {
-			const el = entry.target
-			const wrapper = el.querySelector<HTMLDivElement>(".pce-wrapper")!
-			wrapper.style.paddingBottom = `${
-				el.clientHeight -
-				getStyleValue(wrapper, "marginBottom") -
-				getStyleValue(wrapper, "lineHeight")
-			}px`
-		}),
-	)
+const observer = /* @__PURE__ */ new ResizeObserver(e =>
+	e.forEach(entry => {
+		const el = entry.target
+		const wrapper = el.querySelector<HTMLDivElement>(".pce-wrapper")!
+		wrapper.style.paddingBottom = `${
+			el.clientHeight -
+			getStyleValue(wrapper, "marginBottom") -
+			getStyleValue(wrapper, "lineHeight")
+		}px`
+	}),
+)
 
 /** Allows users to scroll past the last line in the editor by adding padding to the wrapper. */
 export const addOverscroll = (editor: PrismEditor) => {
-	observer && observer.observe(editor.container)
+	observer.observe(editor.container)
 }
 
 /** Removes the ability to scroll past the last line in the editor. */
 export const removeOverscroll = (editor: PrismEditor) => {
-	observer && observer.unobserve(editor.container)
+	observer.unobserve(editor.container)
 	editor.wrapper.style.paddingBottom = ""
 }

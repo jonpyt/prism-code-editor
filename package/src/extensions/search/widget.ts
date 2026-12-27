@@ -4,7 +4,6 @@ import {
 	regexEscape,
 	getModifierCode,
 	isMac,
-	isWebKit,
 	addOverlay,
 	getLineBefore,
 } from "../../utils/index.js"
@@ -65,7 +64,7 @@ export const searchWidget = (): SearchWidget => {
 		const replaceAPI = createReplaceAPI(editor)
 
 		const startSearch = (selectMatch?: boolean) => {
-			if (selectMatch && !isWebKit) textarea.setSelectionRange(...prevUserSelection)
+			if (selectMatch) textarea.setSelectionRange(...prevUserSelection)
 			const error = replaceAPI.search(
 				findInput.value,
 				matchCase,
@@ -135,7 +134,7 @@ export const searchWidget = (): SearchWidget => {
 				`min(${container.clientWidth - 2}px - 2.4em - var(--padding-left),20em)`,
 			)
 
-		const observer = window.ResizeObserver && new ResizeObserver(resize)
+		const observer = new ResizeObserver(resize)
 
 		const replace = () => {
 			selectNext = true

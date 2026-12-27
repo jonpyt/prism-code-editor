@@ -98,6 +98,6 @@ export default defineConfig({
 			entry: entries,
 			formats: ["es"],
 		},
-		target: ["es2021", "safari14"],
+		target: ["es2021", "safari16.4"],
 	},
 })

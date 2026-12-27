@@ -7,7 +7,6 @@ import {
 	mergeProps,
 	on,
 	onMount,
-	untrack,
 } from "solid-js"
 import type {
 	EditorProps,
@@ -26,7 +25,6 @@ import { insert, style, template } from "solid-js/web"
  * @returns The container for the editor.
  */
 const Editor = (props: Partial<EditorProps>) => {
-	let handleSelecionChange = true
 	let activeLine: Element
 	let prevLines: string[] = []
 	let language = ""
@@ -53,7 +51,7 @@ const Editor = (props: Partial<EditorProps>) => {
 	const [tokens, setTokens] = createSignal<TokenStream>([])
 
 	const updateSelection = (force?: boolean) => {
-		if (force || handleSelecionChange) {
+		if (force || handleSelectionChange) {
 			const selection = getInputSelection()
 			const newLine =
 				lines[(activeLineNumber = numLines(value, 0, selection[selection[2] < "f" ? 0 : 1]))]
@@ -105,29 +103,23 @@ const Editor = (props: Partial<EditorProps>) => {
 	})
 	addListener(textarea, "input", update)
 	addListener(textarea, "blur", () => {
-		selectionChange = null
 		setFocused(false)
 	})
 
 	addListener(textarea, "focus", () => {
-		selectionChange = updateSelection
 		setFocused(true)
 	})
 
 	// For browsers that support selectionchange on textareas
 	addListener(textarea, "selectionchange", e => {
 		updateSelection(!e.isTrusted)
-		preventDefault(e)
 	})
 
 	createRenderEffect(() => {
 		let newValue = editorProps.value
-		let isFocused = untrack(focused)
 		if (prevValue != newValue) {
-			if (!isFocused) textarea.remove()
 			textarea.value = prevValue = newValue
 			textarea.selectionEnd = 0
-			if (!isFocused) overlays.prepend(textarea)
 		}
 		language = editorProps.language
 		update()
@@ -167,10 +159,10 @@ const Editor = (props: Partial<EditorProps>) => {
 
 			editorProps.onUpdate?.(value, editor)
 			updateSelection(true)
-			if (handleSelecionChange) setTimeout(setTimeout, 0, () => (handleSelecionChange = true))
+			if (handleSelectionChange) setTimeout(setTimeout, 0, () => (handleSelectionChange = true))
 
 			prevLines = newLines
-			handleSelecionChange = false
+			handleSelectionChange = false
 		}),
 	)
 
@@ -243,9 +235,7 @@ const numLines = (str: string, start = 0, end = Infinity) => {
 	for (; (start = str.indexOf("\n", start) + 1) && start <= end; count++);
 	return count
 }
-// @ts-expect-error Allow adding listener to document
-if (doc) addListener(doc, "selectionchange", () => selectionChange?.())
 
-let selectionChange: null | ((force?: boolean) => void)
+let handleSelectionChange = true
 
 export { Editor, addListener, preventDefault, doc, languageMap, numLines }

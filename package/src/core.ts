@@ -30,7 +30,6 @@ const createEditor = <T extends {} = {}>(
 	let value = ""
 	let activeLineNumber: number
 	let focused = false
-	let handleSelectionChange = true
 	let tokens: TokenStream = []
 	let readOnly: boolean
 	let lineCount = 0
@@ -59,10 +58,8 @@ const createEditor = <T extends {} = {}>(
 		updateExtensions()
 
 		if (isNewVal) {
-			if (!focused) textarea.remove()
 			textarea.value = value
 			textarea.selectionEnd = 0
-			if (!focused) overlays.prepend(textarea)
 		}
 
 		if (isNewVal || isNewLang) {
@@ -205,19 +202,16 @@ const createEditor = <T extends {} = {}>(
 	})
 	addListener(textarea, "input", update)
 	addListener(textarea, "blur", () => {
-		selectionChange = null
 		focused = false
 		updateClassName()
 	})
 	addListener(textarea, "focus", () => {
-		selectionChange = dispatchSelection
 		focused = true
 		updateClassName()
 	})
 	// For browsers that support selectionchange on textareas
 	addListener(textarea, "selectionchange", e => {
 		dispatchSelection(!e.isTrusted)
-		preventDefault(e)
 	})
 
 	getElement(container)?.append(scrollContainer)
@@ -295,12 +289,7 @@ const preventDefault = (e: Event) => {
 	e.stopImmediatePropagation()
 }
 
-const setSelectionChange = (f?: (force?: boolean) => void) => (selectionChange = f)
-
-let selectionChange: null | undefined | ((force?: boolean) => void)
-
-// @ts-expect-error Allow adding listener to document
-if (doc) addListener(doc, "selectionchange", () => selectionChange?.())
+let handleSelectionChange = true
 
 export {
 	createEditor,
@@ -311,6 +300,5 @@ export {
 	preventDefault,
 	editorFromPlaceholder,
 	addListener,
-	setSelectionChange,
 	doc,
 }

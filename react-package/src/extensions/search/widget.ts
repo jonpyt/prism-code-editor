@@ -2,14 +2,7 @@ import { useEffect } from "react"
 import { addListener, doc, numLines, preventDefault } from "../../core"
 import { InputSelection, PrismEditor } from "../../types"
 import { useEditorReplace } from "./replace"
-import {
-	addOverlay,
-	getModifierCode,
-	regexEscape,
-	isMac,
-	isWebKit,
-	getLineBefore,
-} from "../../utils"
+import { addOverlay, getModifierCode, regexEscape, isMac, getLineBefore } from "../../utils"
 import { getStyleValue } from "../../utils/other"
 import {
 	addListener2,
@@ -98,7 +91,7 @@ const useSearchWidget = (editor: PrismEditor) => {
 		const { textarea, container, getSelection, wrapper } = editor
 
 		const startSearch = (selectMatch?: boolean) => {
-			if (selectMatch && !isWebKit) textarea!.setSelectionRange(...prevUserSelection)
+			if (selectMatch) textarea!.setSelectionRange(...prevUserSelection)
 			const error = replaceAPI.search(
 				findInput.value,
 				matchCase,
@@ -244,7 +237,7 @@ const useSearchWidget = (editor: PrismEditor) => {
 				`min(${container!.clientWidth - 2}px - 2.4em - var(--padding-left),20em)`,
 			)
 
-		const observer = window.ResizeObserver && new ResizeObserver(resize)
+		const observer = new ResizeObserver(resize)
 
 		const replace = () => {
 			selectNext = true
