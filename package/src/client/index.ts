@@ -7,7 +7,7 @@ import {
 	numLines,
 	PrismEditor,
 } from "../index.js"
-import { addListener, preventDefault } from "../core.js"
+import { addListener, preventDefault, setSelectionChange } from "../core.js"
 import { highlightTokens, languages, tokenizeText, TokenStream } from "../prism/index.js"
 import { renderEditor } from "../ssr/index.js"
 
@@ -245,11 +245,14 @@ const mountEditorsUnder = <T extends {} = {}>(
 				preventDefault(e)
 		})
 		addListener(textarea, "input", update)
+		if (focused) setSelectionChange(dispatchSelection)
 		addListener(textarea, "blur", () => {
+			setSelectionChange()
 			focused = false
 			updateClassName()
 		})
 		addListener(textarea, "focus", () => {
+			setSelectionChange(dispatchSelection)
 			focused = true
 			updateClassName()
 		})

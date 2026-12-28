@@ -163,16 +163,19 @@ const Editor = memo(
 				})
 				addListener(textarea, "input", update)
 				addListener(textarea, "blur", () => {
+					selectionChange = null
 					focused = false
 					updateClass()
 				})
 				addListener(textarea, "focus", () => {
+					selectionChange = updateSelection
 					focused = true
 					updateClass()
 				})
 				// For browsers that support selectionchange on textareas
 				addListener(textarea, "selectionchange", e => {
 					updateSelection(!e.isTrusted)
+					preventDefault(e)
 				})
 			}
 		})
@@ -270,6 +273,10 @@ const numLines = (str: string, start = 0, end = Infinity) => {
 }
 
 let handleSelectionChange = true
+let selectionChange: (() => void) | null
+
+// Chromium dispatches selectionchange on the document for textareas in shadow DOM.
+doc?.addEventListener("selectionchange", () => selectionChange?.())
 
 export {
 	Editor,

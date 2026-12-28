@@ -103,16 +103,19 @@ const Editor = (props: Partial<EditorProps>) => {
 	})
 	addListener(textarea, "input", update)
 	addListener(textarea, "blur", () => {
+		selectionChange = null
 		setFocused(false)
 	})
 
 	addListener(textarea, "focus", () => {
+		selectionChange = updateSelection
 		setFocused(true)
 	})
 
 	// For browsers that support selectionchange on textareas
 	addListener(textarea, "selectionchange", e => {
 		updateSelection(!e.isTrusted)
+		preventDefault(e)
 	})
 
 	createRenderEffect(() => {
@@ -237,5 +240,9 @@ const numLines = (str: string, start = 0, end = Infinity) => {
 }
 
 let handleSelectionChange = true
+let selectionChange: (() => void) | null
+
+// Chromium dispatches selectionchange on the document for textareas in shadow DOM.
+doc?.addEventListener("selectionchange", () => selectionChange?.())
 
 export { Editor, addListener, preventDefault, doc, languageMap, numLines }

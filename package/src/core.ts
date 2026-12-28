@@ -202,16 +202,19 @@ const createEditor = <T extends {} = {}>(
 	})
 	addListener(textarea, "input", update)
 	addListener(textarea, "blur", () => {
+		setSelectionChange()
 		focused = false
 		updateClassName()
 	})
 	addListener(textarea, "focus", () => {
+		selectionChange = dispatchSelection
 		focused = true
 		updateClassName()
 	})
 	// For browsers that support selectionchange on textareas
 	addListener(textarea, "selectionchange", e => {
 		dispatchSelection(!e.isTrusted)
+		preventDefault(e)
 	})
 
 	getElement(container)?.append(scrollContainer)
@@ -289,7 +292,13 @@ const preventDefault = (e: Event) => {
 	e.stopImmediatePropagation()
 }
 
+const setSelectionChange = (handler?: () => void) => (selectionChange = handler)
+
 let handleSelectionChange = true
+let selectionChange: (() => void) | undefined
+
+// Chromium dispatches selectionchange on the document for textareas in shadow DOM.
+doc?.addEventListener("selectionchange", () => selectionChange?.())
 
 export {
 	createEditor,
@@ -300,5 +309,6 @@ export {
 	preventDefault,
 	editorFromPlaceholder,
 	addListener,
+	setSelectionChange,
 	doc,
 }
