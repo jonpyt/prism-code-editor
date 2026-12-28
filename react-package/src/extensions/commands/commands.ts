@@ -7,19 +7,26 @@ import {
 	insertText,
 	isMac,
 	regexEscape,
+	setSelection,
 } from "../../utils/index.js"
 import { getLineEnd, getLineStart } from "../../utils/local"
 import { getStyleValue } from "../../utils/other.js"
 import { EditorHotkey } from "./types.js"
+import { isModifierKey } from "./utils.js"
 
-let ignoreTab = false
+let ignoreTab: 0 | 1 | 2 = 0
+let ignoreTabUntil = 0
 
 /**
  * Sets whether editors should ignore tab or use it for indentation. Users can toggle
- * this using `Ctrl` + `M` / `Ctrl` + `Shift` + `M` (Mac) when the {@link defaultKeymap}
- * or {@link useDefaultCommands} extension is used.
+ * this using `Ctrl` + `M` / `Ctrl` + `Shift` + `M` (Mac) when {@link defaultKeymap} is
+ * used.
  */
-const setIgnoreTab = (newState: boolean) => (ignoreTab = newState)
+const setIgnoreTab = (newState: boolean) => {
+	ignoreTab = +newState as 0 | 1
+	return newState
+}
+
 const whitespaceEnd = (str: string) => str.search(/\S|$/)
 
 const getIndent = ({ props: { insertSpaces = true, tabSize } }: PrismEditor) =>
@@ -304,6 +311,30 @@ const toggleComment = (editor: PrismEditor, isBlock?: boolean) => {
 }
 
 /**
+ * Command that collapses the editor's selection if there is one.
+ * @param editor Editor to execute the command on.
+ */
+const collapseSelection = (editor: PrismEditor) => {
+	const [start, end, dir] = editor.getSelection()
+
+	if (start < end) {
+		setSelection(editor, dir < "f" ? start : end)
+		return true
+	}
+}
+
+/**
+ * Lets Tab and Shift+Tab move focus until the next key or the specified timeout has
+ * passed.
+ */
+const temporarilyIgnoreTab = (timeout: number) => {
+	ignoreTabUntil = Date.now() + timeout
+}
+
+/** Returns whether Tab should move focus. */
+const shouldIgnoreTab = () => !!ignoreTab || Date.now() < ignoreTabUntil
+
+/**
  * Default keymapping that includes the following commands:
  *
  * - `Alt` + `ArrowUp`: Move line up
@@ -319,6 +350,8 @@ const toggleComment = (editor: PrismEditor, isBlock?: boolean) => {
  * - `Mod` + `Enter`: Insert blank line
  * - `Mod` + `]`: Indent line
  * - `Mod` + `[`: Outdent line
+ * - `Escape`: Collapse selection
+ * - `Escape`: Pause tab capture for 2 seconds
  * - `Tab`: Indent line (Tab capture enabled)
  * - `Shift` + `Tab`: Outdent line (Tab capture enabled)
  * - `Shift` + `Mod` + `K`: Delete line
@@ -331,16 +364,20 @@ const toggleComment = (editor: PrismEditor, isBlock?: boolean) => {
  */
 const defaultKeymap: Record<string, EditorHotkey> = {
 	Tab(editor) {
-		if (!ignoreTab) {
+		if (!shouldIgnoreTab()) {
 			const [start, end] = editor.getSelection()
 			return start == end ? insertTab(editor, start) : indentSelectedLines(editor)
 		}
 	},
-	"8+Tab": editor => !ignoreTab && indentSelectedLines(editor, true),
+	"8+Tab": editor => !shouldIgnoreTab() && indentSelectedLines(editor, true),
 	"1+ArrowDown": editor => moveSelectedLines(editor),
 	"1+ArrowUp": editor => moveSelectedLines(editor, true),
 	"9+ArrowDown": editor => copySelectedLines(editor),
 	"9+ArrowUp": editor => copySelectedLines(editor, true),
+	Escape: editor => collapseSelection(editor) || temporarilyIgnoreTab(2000),
+	any(_editor, e, key) {
+		if (ignoreTabUntil && key != "0+escape" && !isModifierKey(e)) ignoreTabUntil = 0
+	},
 	Enter: editor => insertLineAndIndent(editor),
 	"8+Enter": editor => insertLineAndIndent(editor),
 	"Mod+Enter": editor => insertLineAndIndent(editor, true),
@@ -349,7 +386,7 @@ const defaultKeymap: Record<string, EditorHotkey> = {
 	"8+Mod+k": deleteSelectedLines,
 	"Mod+/": editor => toggleComment(editor),
 	"9+a": editor => toggleComment(editor, true),
-	[isMac ? "10+m" : "2+m"]: () => ((ignoreTab = !ignoreTab), true),
+	[isMac ? "10+m" : "2+m"]: () => (setIgnoreTab(!ignoreTab), true),
 	[`2+${isMac ? "Page" : "Arrow"}Down`]: editor => scrollByOneLine(editor),
 	[`2+${isMac ? "Page" : "Arrow"}Up`]: editor => scrollByOneLine(editor, true),
 }
@@ -366,6 +403,8 @@ export {
 	deleteSelectedLines,
 	toggleComment,
 	setIgnoreTab,
+	temporarilyIgnoreTab,
+	shouldIgnoreTab,
+	collapseSelection,
 	defaultKeymap,
-	ignoreTab,
 }

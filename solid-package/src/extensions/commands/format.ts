@@ -66,8 +66,8 @@ const formatHotkey = (hotkey: string, separator = isMac ? " " : "+") => {
 
 /**
  * Array of keyboard shortcuts and descriptions for {@link defaultKeymap}. Useful for
- * documenting key bindings to users. It consists of tuples containing two string each
- * where the first string is the key binding and the second is the description.
+ * documenting key bindings to users. It consists of tuples where the first string is the
+ * key binding and the second is the description.
  *
  * @example
  * ```jsx
@@ -98,14 +98,16 @@ const defaultKeymapLabels: [string, string][] = [
 	["Mod+/", "Toggle line comment"],
 	["9+a", "Toggle block comment"],
 	[isMac ? "10+m" : "2+m", "Toggle tab capturing"],
+	["Escape", "Collapse selection"],
+	["Escape", "Pause tab capturing"],
 	["Tab", "Indent lines"],
 	["8+Tab", "Outdent lines"],
 ]
 
 /**
  * Array of keyboard shortcuts and descriptions for the {@link autoComplete} extension.
- * Useful for documenting key bindings to users. It consists of tuples containing two
- * string each where the first string is the key binding and the second is the description.
+ * Useful for documenting key bindings to users. It consists of tuples where the first
+ * string is the key binding and the second is the description.
  *
  * @example
  * ```jsx
@@ -143,8 +145,8 @@ const modifiers = isMac ? 5 : 1
 
 /**
  * Array of keyboard shortcuts and descriptions for the {@link searchWidget} extension.
- * Useful for documenting key bindings to users. It consists of tuples containing two
- * string each where the first string is the key binding and the second is the description.
+ * Useful for documenting key bindings to users. It consists of tuples where the first
+ * string is the key binding and the second is the description.
  *
  * @example
  * ```jsx

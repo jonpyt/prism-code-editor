@@ -276,8 +276,10 @@ export {
 	deleteSelectedLines,
 	toggleComment,
 	setIgnoreTab,
+	temporarilyIgnoreTab,
+	collapseSelection,
+	shouldIgnoreTab,
 	defaultKeymap,
-	ignoreTab,
 } from "./commands.js"
 export * from "./types.js"
 export * from "./format.js"
