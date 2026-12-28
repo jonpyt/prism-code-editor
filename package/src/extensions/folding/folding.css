@@ -1,11 +1,11 @@
 .pce-fold {
 	position: sticky;
 	display: inline-grid;
-	margin: 0 0 0 calc(2px - var(--_ns));
+	margin-inline: calc(2px - var(--_ns)) 0;
 	width: calc(var(--_ns) - 2px);
 	place-items: center;
 	z-index: 2;
-	left: calc(2px + var(--padding-left) - var(--_ns));
+	inset-inline-start: calc(2px + var(--padding-left) - var(--_ns));
 }
 
 .pce-fold,
@@ -36,7 +36,7 @@
 
 .pce-unfold {
 	position: absolute;
-	padding-right: inherit;
+	padding-inline-end: inherit;
 	top: 0;
 	color: #0000;
 	z-index: 1;

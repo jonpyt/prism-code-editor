@@ -4,7 +4,7 @@ import { template as _template } from "solid-js/web"
 import { getIndentGuides } from "prism-code-editor/guides"
 
 const template = /* @__PURE__ */ _template(
-	"<div class=guide-indents style=left:var(--padding-left);bottom:auto;right:auto>\t",
+	"<div class=guide-indents style=inset-inline:var(--padding-left)auto;bottom:auto>\t",
 )
 
 const indentTemplate = /* @__PURE__ */ _template(
@@ -44,7 +44,7 @@ const indentGuides = (): Extension => editor => {
 						next = newIndents[i + 1]
 
 						if (top != old?.[0]) style.top = top + "00%"
-						if (left != old?.[1]) style.left = left + "00%"
+						if (left != old?.[1]) style.insetInlineStart = left + "00%"
 						if (height != old?.[2]) style.height = height + "00%"
 
 						const isSingleIndent = prev[0] != top && next?.[0] != top

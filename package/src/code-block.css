@@ -10,6 +10,9 @@ code.pce-wrapper {
 }
 
 .pce-guides .pce-line::after {
+	content: "";
+	position: absolute;
+	inset: 0;
 	pointer-events: none;
 	background: no-repeat var(--padding-left) / calc(var(--indent) - 1px)
 		repeating-linear-gradient(

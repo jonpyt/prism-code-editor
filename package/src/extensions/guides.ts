@@ -33,7 +33,7 @@ const indentGuides = (): Extension => {
 			next = newIndents[i + 1]
 
 			if (top != old?.[0]) style.top = top + "00%"
-			if (left != old?.[1]) style.left = left + "00%"
+			if (left != old?.[1]) style.insetInlineStart = left + "00%"
 			if (height != old?.[2]) style.height = height + "00%"
 
 			const isSingleIndent = prev[0] != top && next?.[0] != top,

@@ -4,7 +4,7 @@ import { PrismEditor } from "../../types.js"
 import { updateNode } from "../../utils/local.js"
 
 const searchTemplate = /* @__PURE__ */ createTemplate(
-	'<div style="color:#0000;contain:strict;padding:0 var(--_pse) 0 var(--padding-left)" aria-hidden=true> ',
+	'<div style=color:#0000;contain:strict;padding-inline:var(--padding-left)var(--_pse) aria-hidden=true> ',
 )
 
 const matchTemplate = /* @__PURE__ */ createTemplate("<span> ")

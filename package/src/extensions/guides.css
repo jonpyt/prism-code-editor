@@ -1,7 +1,6 @@
 div.guide-indents {
-	left: var(--padding-left);
+	inset-inline: var(--padding-left) auto;
 	bottom: auto;
-	right: auto;
 }
 
 .guide-indents div {

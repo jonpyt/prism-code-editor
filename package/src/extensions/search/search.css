@@ -10,9 +10,7 @@
 	color: var(--pce-widget-color);
 	background: var(--pce-widget-bg);
 	position: sticky;
-	top: 0.5em;
-	right: 0.5em;
-	left: 0.5em;
+	inset: 0.5em 0.5em auto 0.5em;
 	z-index: 4;
 	pointer-events: auto;
 }

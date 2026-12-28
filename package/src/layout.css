@@ -16,7 +16,7 @@
 
 .show-line-numbers {
 	--padding-left: calc(var(--_pse) + var(--number-width) + var(--_ns));
-	scroll-padding-left: calc(var(--padding-left) + var(--_sp));
+	scroll-padding-inline-start: calc(var(--padding-left) + var(--_sp));
 	grid: 1fr / 0 1fr;
 	counter-reset: line;
 }
@@ -39,8 +39,6 @@
 	height: 100%;
 	width: 100%;
 	color: #0000;
-	-webkit-user-select: auto;
-	user-select: auto;
 	overflow: hidden;
 	pointer-events: auto;
 	caret-color: var(--pce-cursor);
@@ -60,7 +58,7 @@
 
 .pce-line,
 .pce-textarea {
-	padding: 0 var(--_pse) 0 var(--padding-left);
+	padding-inline: var(--padding-left) var(--_pse);
 	position: relative;
 }
 
@@ -68,8 +66,8 @@
 	counter-increment: line;
 	content: counter(line);
 	display: inline-block;
-	margin: 0 0 0 calc(-1 * var(--padding-left));
-	padding: 0 var(--_ns) 0 0;
+	margin-inline: calc(-1 * var(--padding-left)) 0;
+	padding-inline: 0 var(--_ns);
 	box-sizing: border-box;
 	color: var(--pce-line-number);
 	text-align: end;
@@ -86,7 +84,7 @@
 	position: sticky;
 	height: 100%;
 	z-index: 2;
-	left: 0;
+	inset-inline-start: 0;
 	width: var(--padding-left);
 }
 
@@ -97,19 +95,15 @@
 
 .pce-overlays,
 .pce-overlays > *,
-pre.pce-guides .pce-line::after,
 .pce-no-selection .active-line::after,
 .active-line.match-highlight::after {
 	content: "";
 	position: absolute;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	left: 0;
+	inset: 0;
 }
 
 .show-line-numbers .pce-line::after {
-	left: var(--padding-left);
+	inset-inline-start: var(--padding-left);
 }
 
 .active-line::after {
@@ -119,7 +113,6 @@ pre.pce-guides .pce-line::after,
 }
 
 .pce-wrap {
-	white-space: pre-wrap;
 	white-space: break-spaces;
 	word-break: break-word;
 }
@@ -128,6 +121,6 @@ pre.pce-guides .pce-line::after,
 	background: var(--pce-selection-match);
 }
 
-.pce-nowrap .active-bracket {
+.pce-nowrap:not(.pce-rtl) .active-bracket {
 	display: inline-block;
 }
