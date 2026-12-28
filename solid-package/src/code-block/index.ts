@@ -26,7 +26,7 @@ export type CodeBlockProps = {
 	preserveIndent?: boolean
 	/**
 	 * Whether or not to display indentation guides. Does support `wordWrap` unlike the
-	 * `indentGuides()` editor extension. Does not work with `rtl`. @default false
+	 * `indentGuides()` editor extension. @default false
 	 */
 	guideIndents?: boolean
 	/**
@@ -80,7 +80,7 @@ const line = /* @__PURE__ */ template("<div class=pce-line>")
  * grammar.
  */
 const CodeBlock = (props: CodeBlockProps) => {
-	const hasGuides = () => props.guideIndents && !props.rtl
+	const hasGuides = () => props.guideIndents
 	const preserve = () => props.preserveIndent ?? props.wordWrap
 	const normalized = createMemo(() => {
 		const temp = preserve() ? props.code.replace(/\t/g, " ".repeat(props.tabSize || 2)) : props.code

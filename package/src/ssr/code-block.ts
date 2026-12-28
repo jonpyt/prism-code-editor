@@ -27,7 +27,7 @@ export type CodeBlockOptions = {
 	preserveIndent?: boolean
 	/**
 	 * Whether or not to display indentation guides. Does support `wordWrap` unlike the
-	 * `indentGuides()` editor extension. Does not work with `rtl`. @default false
+	 * `indentGuides()` editor extension. @default false
 	 */
 	guideIndents?: boolean
 	/**
@@ -88,11 +88,11 @@ const renderCodeBlock = <T extends {}>(
 		lineNumbers ? " show-line-numbers" : ""
 	} pce-${wordWrap ? "" : "no"}wrap${rtl ? " pce-rtl" : ""}${
 		preserveIndent ? " pce-preserve" : ""
-	}${guideIndents && !rtl ? " pce-guides" : ""}${
+	}${guideIndents ? " pce-guides" : ""}${
 		userClass ? " " + escapeQuotes(userClass) : ""
 	}" data-props='${escapeHtml(JSON.stringify(rest), /'/g, "&#39;")}' `
 
-	let indents = preserveIndent || (guideIndents && !rtl) ? getIndents(value, tabSize) : null
+	let indents = preserveIndent || guideIndents ? getIndents(value, tabSize) : null
 	if (preserveIndent) value = value.replace(/\t/g, " ".repeat(tabSize))
 	let tokens = tokenizeText(
 		value.includes("\r") ? value.replace(/\r\n?/g, "\n") : value,

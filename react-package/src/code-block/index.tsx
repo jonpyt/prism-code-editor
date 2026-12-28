@@ -26,7 +26,7 @@ export type CodeBlockProps = {
 	preserveIndent?: boolean
 	/**
 	 * Whether or not to display indentation guides. Does support `wordWrap` unlike the
-	 * `IndentGuides` editor extension. Does not work with `rtl`. @default false
+	 * `IndentGuides` editor extension. @default false
 	 */
 	guideIndents?: boolean
 	/**
@@ -100,7 +100,6 @@ const CodeBlock = (props: CodeBlockProps) => {
 		lineNumberStart,
 		className,
 	} = props
-	const hasGuides = !!guideIndents && !rtl
 	const lnOffset = lineNumberStart! - 1 || 0
 
 	const normalizedCode = useMemo(() => {
@@ -115,7 +114,7 @@ const CodeBlock = (props: CodeBlockProps) => {
 	}, [onTokenize, language, normalizedCode])
 
 	const indents = useMemo(() => {
-		if (preserveIndent || hasGuides) {
+		if (preserveIndent || guideIndents) {
 			const lines = normalizedCode.split("\n")
 			const l = lines.length
 			const result = Array<number>(l).fill(0)
@@ -142,7 +141,7 @@ const CodeBlock = (props: CodeBlockProps) => {
 			}
 			return result
 		}
-	}, [preserveIndent || hasGuides, normalizedCode, tabSize])
+	}, [preserveIndent || !!guideIndents, normalizedCode, tabSize])
 
 	const codeLines = useMemo(() => {
 		const keymap: Record<string, number> = {}
@@ -172,7 +171,7 @@ const CodeBlock = (props: CodeBlockProps) => {
 				lineNumbers ? " show-line-numbers" : ""
 			} pce-${wordWrap ? "" : "no"}wrap${rtl ? " pce-rtl" : ""}${
 				preserveIndent ? " pce-preserve" : ""
-			}${hasGuides ? " pce-guides" : ""}${className ? " " + className : ""}`}
+			}${guideIndents ? " pce-guides" : ""}${className ? " " + className : ""}`}
 			ref={useStableRef((el: HTMLPreElement | null) => {
 				if (el) {
 					codeBlock.container = el

@@ -10,3 +10,6 @@
 	transform: translateY(-50%) rotate(90deg);
 }
 
+.pce-rtl.pce-guides .pce-line::after {
+	scale: -1 1;
+}
