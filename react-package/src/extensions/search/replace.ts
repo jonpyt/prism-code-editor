@@ -58,7 +58,7 @@ export const useEditorReplace = (
 
 	const toggleClasses = () => {
 		currentLine?.classList.toggle("match-highlight")
-		currentMatch?.classList.toggle("match")
+		currentMatch?.classList.toggle("pce-match")
 	}
 
 	const removeSelection = useStableRef(() => {
