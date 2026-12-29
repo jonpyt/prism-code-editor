@@ -15,7 +15,7 @@ import {
 import { addTextareaListener } from "../../utils/local.js"
 import { EditHistory, EditorHotkey } from "./types.js"
 import { mod, addEditorHotkey } from "./utils.js"
-import { scroll } from "./commands.js"
+import { onTextareaFocus, scroll } from "./commands.js"
 
 /**
  * Extension that will add automatic closing of brackets, quotes, and tags along
@@ -95,6 +95,7 @@ const editorCommands = (
 			}
 		}
 
+		addTextareaListener(editor, "focus", onTextareaFocus)
 		addEditorHotkey(editor, "Backspace", backspaceCommand)
 		addEditorHotkey(editor, "8+Backspace", backspaceCommand)
 
@@ -261,6 +262,7 @@ export {
 	deleteSelectedLines,
 	toggleComment,
 	setIgnoreTab,
+	ignoreTabOnFocus,
 	temporarilyIgnoreTab,
 	collapseSelection,
 	shouldIgnoreTab,

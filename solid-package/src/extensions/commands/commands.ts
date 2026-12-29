@@ -1,4 +1,5 @@
 import { Language, languageMap } from "../.."
+import { addListener, doc } from "../../core"
 import { PrismEditor } from "../../types.js"
 import {
 	getLanguage,
@@ -16,6 +17,23 @@ import { isModifierKey } from "./utils"
 
 let ignoreTab: 0 | 1 | 2 = 0
 let ignoreTabUntil = 0
+let tabPressed = false
+
+const resetTab = () => {
+	if (ignoreTab > 1) ignoreTab = 0
+}
+
+// Focus changes within a shadow root may never reach the window.
+const onTextareaFocus = (e: FocusEvent) => {
+	if (tabPressed && !ignoreTab) {
+		ignoreTab = 2
+		addListener(e.target as HTMLElement, "blur", resetTab, { once: true })
+	}
+}
+
+const trackTab = (e: KeyboardEvent) => {
+	if (e.key == "Tab") tabPressed = e.type == "keydown" && !e.defaultPrevented
+}
 
 /**
  * Sets whether editors should ignore tab or use it for indentation. Users can toggle
@@ -27,6 +45,25 @@ const setIgnoreTab = (newState: boolean) => {
 	return newState
 }
 
+/**
+ * Lets users tab past editors using {@link defaultKeymap} without affecting indentation
+ * when they click into an editor. Requires the `editorCommands()` extension.
+ *
+ * @returns A cleanup function that restores normal Tab handling.
+ */
+const ignoreTabOnFocus = () => {
+	// @ts-expect-error Allow adding listener to document
+	const remove1 = addListener2(doc!, "keydown", trackTab)
+	// @ts-expect-error Allow adding listener to document
+	const remove2 = addListener2(doc!, "keyup", trackTab)
+
+	return () => {
+		remove1()
+		remove2()
+		resetTab()
+		tabPressed = false
+	}
+}
 const whitespaceEnd = (str: string) => str.search(/\S|$/)
 
 const getIndent = ({ props: { insertSpaces = true, tabSize } }: PrismEditor) =>
@@ -403,6 +440,8 @@ export {
 	deleteSelectedLines,
 	toggleComment,
 	setIgnoreTab,
+	ignoreTabOnFocus,
+	onTextareaFocus,
 	temporarilyIgnoreTab,
 	shouldIgnoreTab,
 	collapseSelection,

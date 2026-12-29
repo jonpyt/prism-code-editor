@@ -12,7 +12,7 @@ import {
 	setSelection,
 } from "../../utils"
 import { languageMap, preventDefault } from "../../core"
-import { scroll } from "./commands"
+import { onTextareaFocus, scroll } from "./commands"
 import { addEditorHotkey, mod } from "./utils"
 import { EditorHotkey } from "./types"
 
@@ -104,6 +104,7 @@ const editorCommands = (
 		})
 
 		cleanUps.push(
+			addTextareaListener(editor, "focus", onTextareaFocus),
 			addEditorHotkey(editor, "Backspace", backspaceCommand),
 			addEditorHotkey(editor, "8+Backspace", backspaceCommand),
 		)
@@ -276,6 +277,7 @@ export {
 	deleteSelectedLines,
 	toggleComment,
 	setIgnoreTab,
+	ignoreTabOnFocus,
 	temporarilyIgnoreTab,
 	collapseSelection,
 	shouldIgnoreTab,
