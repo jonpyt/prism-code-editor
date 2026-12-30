@@ -5,14 +5,13 @@ import {
 	getLanguage,
 	getLineBefore,
 	getLines,
-	getModifierCode,
 	insertText,
 	prevSelection,
 	isMac,
 	setSelection,
 } from "../../utils"
 import { addListener2, addTextareaListener } from "../../utils/local"
-import { addEditorHotkey, mod } from "./utils"
+import { addEditorHotkey } from "./utils"
 import { onTextareaFocus, scroll } from "./commands"
 import { EditorHotkey } from "./types"
 
@@ -191,6 +190,9 @@ const useEditHistory = (editor: PrismEditor, historyLimit = 999) => {
 			}
 		}
 
+		const addBinding = (key: string, offset: number) =>
+			addEditorHotkey(editor, key, () => !editor.props.readOnly && !setEditorState(sp + offset)!)
+
 		const cleanUps = [
 			addListener2(textarea!, "beforeinput", e => {
 				let data = e.data
@@ -216,27 +218,15 @@ const useEditHistory = (editor: PrismEditor, historyLimit = 999) => {
 				prevInputType = inputType
 			}),
 			addListener2(textarea!, "input", () => update(sp + <any>!isMerge)),
-			addListener2(textarea!, "keydown", e => {
-				if (!editor.props.readOnly) {
-					const code = getModifierCode(e)
-					const keyCode = e.keyCode
-					const isUndo = code == mod && keyCode == 90
-					const isRedo =
-						(code == mod + 8 && keyCode == 90) || (!isMac && code == mod && keyCode == 89)
-					if (isUndo) {
-						setEditorState(sp - 1)
-						preventDefault(e)
-					} else if (isRedo) {
-						setEditorState(sp + 1)
-						preventDefault(e)
-					}
-				}
-			}),
 			editor.on("selectionChange", () => {
 				allowMerge = isTyping
 				isTyping = false
 			}),
+			addBinding("mod+z", -1),
+			addBinding("mod+8+z", 1),
 		]
+
+		if (!isMac) cleanUps.push(addBinding("2+y", 1))
 
 		extensions.history = {
 			clear() {

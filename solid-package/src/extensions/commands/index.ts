@@ -5,7 +5,6 @@ import {
 	getLanguage,
 	getLineBefore,
 	getLines,
-	getModifierCode,
 	insertText,
 	isMac,
 	prevSelection,
@@ -13,7 +12,7 @@ import {
 } from "../../utils"
 import { languageMap, preventDefault } from "../../core"
 import { onTextareaFocus, scroll } from "./commands"
-import { addEditorHotkey, mod } from "./utils"
+import { addEditorHotkey } from "./utils"
 import { EditorHotkey } from "./types"
 
 /**
@@ -184,6 +183,9 @@ const editHistory = (historyLimit = 999): Extension => {
 			}
 		}
 
+		const addBinding = (key: string, offset: number) =>
+			addEditorHotkey(editor, key, () => !editor.props.readOnly && !setEditorState(sp + offset)!)
+
 		const clear = () => {
 			update(0)
 			allowMerge = false
@@ -214,23 +216,11 @@ const editHistory = (historyLimit = 999): Extension => {
 				prevInputType = inputType
 			}),
 			addTextareaListener(editor, "input", () => update(sp + <any>!isMerge)),
-			addTextareaListener(editor, "keydown", e => {
-				if (!editor.props.readOnly) {
-					const code = getModifierCode(e)
-					const keyCode = e.keyCode
-					const isUndo = code == mod && keyCode == 90
-					const isRedo =
-						(code == mod + 8 && keyCode == 90) || (!isMac && code == mod && keyCode == 89)
-					if (isUndo) {
-						setEditorState(sp - 1)
-						preventDefault(e)
-					} else if (isRedo) {
-						setEditorState(sp + 1)
-						preventDefault(e)
-					}
-				}
-			}),
+			addBinding("mod+z", -1),
+			addBinding("mod+8+z", 1),
 		]
+
+		if (!isMac) cleanUps.push(addBinding("2+y", 1))
 
 		createEffect(
 			on(editor.selection, () => {

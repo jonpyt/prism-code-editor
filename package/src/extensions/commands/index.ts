@@ -1,12 +1,11 @@
 /** @module commands */
 
-import { InputSelection, BasicExtension, PrismEditor } from "../../index.js"
+import { InputSelection, BasicExtension, PrismEditor, EditorOptions } from "../../index.js"
 import { preventDefault, languageMap } from "../../core.js"
 import {
 	getLanguage,
 	insertText,
 	getLines,
-	getModifierCode,
 	prevSelection,
 	setSelection,
 	isMac,
@@ -14,7 +13,7 @@ import {
 } from "../../utils/index.js"
 import { addTextareaListener } from "../../utils/local.js"
 import { EditHistory, EditorHotkey } from "./types.js"
-import { mod, addEditorHotkey } from "./utils.js"
+import { addEditorHotkey } from "./utils.js"
 import { onTextareaFocus, scroll } from "./commands.js"
 
 /**
@@ -171,6 +170,10 @@ const editHistory = (historyLimit = 999) => {
 		}
 	}
 
+	const addBinding = (key: string, offset: number, options: EditorOptions) => {
+		addEditorHotkey(currentEditor, key, () => !options.readOnly && !setEditorState(sp + offset)!)
+	}
+
 	const self: EditHistory = (editor, options) => {
 		editor.extensions.history = self
 		currentEditor = editor
@@ -206,22 +209,10 @@ const editHistory = (historyLimit = 999) => {
 			prevInputType = inputType
 		})
 		addTextareaListener(editor, "input", () => update(sp + <any>!isMerge))
-		addTextareaListener(editor, "keydown", e => {
-			if (!options.readOnly) {
-				const code = getModifierCode(e)
-				const keyCode = e.keyCode
-				const isUndo = code == mod && keyCode == 90
-				const isRedo =
-					(code == mod + 8 && keyCode == 90) || (!isMac && code == mod && keyCode == 89)
-				if (isUndo) {
-					setEditorState(sp - 1)
-					preventDefault(e)
-				} else if (isRedo) {
-					setEditorState(sp + 1)
-					preventDefault(e)
-				}
-			}
-		})
+
+		addBinding("mod+z", -1, options)
+		addBinding("mod+8+z", 1, options)
+		if (!isMac) addBinding("2+y", 1, options)
 
 		editor.addExtensions({
 			update() {
